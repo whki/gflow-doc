@@ -12,7 +12,10 @@ aside: false
     <h1>Open Source Is Free, Commercial Pricing Is Clear</h1>
     <div class="pricing-seal"><SealStamp :size="76" /></div>
   </div>
-  <p>The GFlow Workflow Platform is <s class="price-was">¥15,000</s> <b class="price-now">50% off at ¥7,500</b> — a limited-time one-time buyout with full source code delivered: an approval work platform + rule orchestration platform + AI agent platform, three platforms in one.<br/>The GFlow Engine is open source forever (Apache-2.0) — no annual fees, no per-seat billing, no feature black boxes, no license verification server.</p>
+  <p>The GFlow Workflow Platform is a one-time buyout with full source code delivered: an approval work platform + rule orchestration platform + AI agent platform, three platforms in one.<br/>
+  <s class="price-was">¥15,000</s> <b class="price-now">50% off at ¥7,500</b> Standard: permanent license + 1 year of updates;
+  <s class="price-was">¥25,000</s> <b class="price-now">50% off at ¥12,500</b> Premium: permanent license + <b>lifetime updates</b> + VIP service (dedicated support &amp; priority response).<br/>
+  The GFlow Engine is open source forever (Apache-2.0) — no annual fees, no per-seat billing, no feature black boxes, no license verification server.</p>
 </div>
 
 <div class="pricing-table-wrap">
@@ -50,10 +53,31 @@ aside: false
     <tr><td>License</td><td>Apache-2.0</td><td>Commercial license (one-time)</td></tr>
     <tr><td>Deliverables</td><td>Open source repository</td><td>Full source code for server + frontend</td></tr>
     <tr><td>Code restrictions</td><td>None</td><td>No encryption / no obfuscation / no verification server</td></tr>
-    <tr><td>Technical support</td><td>Community issues</td><td>One year of remote support · ticket-based response</td></tr>
-    <tr><td>Price</td><td><b>¥ 0</b></td><td class="col-paid"><s class="pt-was">¥ 15,000</s> <b>¥ 7,500 one-time</b><span class="pt-tag">50% OFF</span></td></tr>
+    <tr><td>Technical support</td><td>Community issues</td><td>One year of remote support and up · VIP service on Premium</td></tr>
+    <tr><td>Price</td><td><b>¥ 0</b></td><td class="col-paid"><b>From ¥ 7,500</b><span class="pt-tag">Two editions</span></td></tr>
   </tbody>
 </table>
+
+<div class="tier-table-wrap">
+
+<table class="price-table">
+  <thead>
+    <tr>
+      <th style="width:36%">Commercial editions · one-time buyout</th>
+      <th style="width:32%">Standard</th>
+      <th style="width:32%" class="col-paid">Premium<span class="pt-tag">Recommended</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Price</td><td><s class="pt-was">¥ 15,000</s> <b>¥ 7,500</b><span class="pt-tag">50% OFF</span></td><td class="col-paid"><s class="pt-was">¥ 25,000</s> <b>¥ 12,500</b><span class="pt-tag">50% OFF</span></td></tr>
+    <tr><td>License</td><td class="pt-yes">✓ Permanent · unlimited users / instances</td><td class="pt-yes">✓ Permanent · unlimited users / instances</td></tr>
+    <tr><td>Version updates</td><td>12 months of free updates</td><td class="pt-yes">✓ <b>Lifetime free updates</b></td></tr>
+    <tr><td>Technical support</td><td>One year remote support · ticket-based response</td><td class="pt-yes">✓ <b>VIP service</b> · dedicated support group · priority response</td></tr>
+    <tr><td>Source code</td><td class="pt-yes">✓ Full server + frontend source</td><td class="pt-yes">✓ Full server + frontend source</td></tr>
+  </tbody>
+</table>
+
+</div>
 
 <div class="price-actions">
   <a class="gf-btn gf-btn-primary" href="http://8.134.32.225:8081" target="_blank" rel="noopener">Explore the live demo →</a>
@@ -70,15 +94,19 @@ Yes. The engine, the REST API, and the full set of approval semantics are all op
 
 **Q: Are there any further costs beyond ¥7,500?**
 
-No. It is a one-time buyout that includes one year of technical support. From the second year onward you can optionally renew maintenance to get priority support on new versions; if you do not renew, the delivered code is yours forever.
+No. It is a one-time buyout. The Standard edition includes 12 months of updates and one year of remote support; from the second year onward you can optionally renew maintenance for priority support on new versions. The Premium edition (¥12,500) includes lifetime updates and VIP service, with no further costs either. Whichever edition you pick, and whether or not you renew, the delivered code is yours forever.
 
 **Q: How long does the 50% off discount last?**
 
-The price returns to ¥15,000 when the promotion ends. Purchases completed during the promotion are locked in at the one-time ¥7,500 buyout — delivered licenses and source code are never affected by future price changes.
+Prices return to the regular rates (Standard ¥15,000 / Premium ¥25,000) when the promotion ends. Purchases completed during the promotion are locked in at the discounted one-time buyout price — delivered licenses and source code are never affected by future price changes.
 
 **Q: How do code update rights work?**
 
-The engine (GFlow Engine) is open source, with free code updates forever. For the commercial edition, platform versions released within 12 months of purchase are free to obtain (new features + bug fixes, in sync with open source engine upgrades); after that you can optionally renew to keep receiving platform updates. Whether or not you renew, the delivered code remains yours forever and keeps running as usual — you simply stop receiving new platform versions.
+The engine (GFlow Engine) is open source, with free code updates forever. For the commercial edition there are two tiers: with Standard, platform versions released within 12 months of purchase are free to obtain (new features + bug fixes, in sync with open source engine upgrades), and you can optionally renew to keep receiving them; with Premium, platform version updates are free forever. Whichever tier you choose, and whether or not you renew, the delivered code remains yours forever and keeps running as usual — the worst case is that you stop receiving new platform versions, never that the system stops working.
+
+**Q: Standard or Premium — which should I choose?**
+
+Both editions come with a permanent license — the system keeps running forever — and they are functionally identical, differing only in update rights and service, so Standard never means fewer features. Choose Standard to get started first: it includes 12 months of updates, and if you still want new features after that, simply renew; choose Premium if you would rather keep receiving new versions forever with no renewal to think about, plus dedicated support with priority response.
 
 **Q: How is the license counted? By number of servers? By users?**
 
@@ -200,6 +228,11 @@ GFlow Platform and GFlow Engine evolve on the same core, and the commercial lice
   margin: 32px auto 56px;
   padding: 0 20px;
   overflow-x: auto;
+}
+
+/* Two-tier price table sits right after the comparison table */
+.tier-table-wrap {
+  margin-top: 44px;
 }
 
 .price-actions {

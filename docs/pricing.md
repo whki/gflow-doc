@@ -12,7 +12,10 @@ aside: false
     <h1>开源免费，商用明码</h1>
     <div class="pricing-seal"><SealStamp :size="76" /></div>
   </div>
-  <p>极风工作流平台 <s class="price-was">原价 ¥ 15,000</s> <b class="price-now">限时 5 折 ¥ 7,500</b> 一次性买断、源码交付——审批工作平台 + 规则编排平台 + 智能体平台，一套顶三套。<br/>GFlow Engine 引擎永久开源（Apache-2.0）——没有年费、没有按人数计费、没有功能黑箱、没有授权验证服务器。</p>
+  <p>极风工作流平台 一次性买断、源码交付——审批工作平台 + 规则编排平台 + 智能体平台，一套顶三套。<br/>
+  <s class="price-was">原价 ¥ 15,000</s> <b class="price-now">限时 5 折 ¥ 7,500</b> 标准版：永久授权 + 1 年更新；
+  <s class="price-was">原价 ¥ 25,000</s> <b class="price-now">限时 5 折 ¥ 12,500</b> 尊享版：永久授权 + <b>永久更新</b> + VIP 服务（专属支持与优先响应）。<br/>
+  GFlow Engine 引擎永久开源（Apache-2.0）——没有年费、没有按人数计费、没有功能黑箱、没有授权验证服务器。</p>
 </div>
 
 <div class="pricing-table-wrap">
@@ -50,10 +53,31 @@ aside: false
     <tr><td>许可证</td><td>Apache-2.0</td><td>商业授权（一次性）</td></tr>
     <tr><td>交付物</td><td>开源仓库</td><td>服务端 + 前端全部源码</td></tr>
     <tr><td>代码限制</td><td>无</td><td>无加密 / 无混淆 / 无验证服务器</td></tr>
-    <tr><td>技术支持</td><td>社区 Issue</td><td>一年远程支持 · 工单响应</td></tr>
-    <tr><td>价格</td><td><b>¥ 0</b></td><td class="col-paid"><s class="pt-was">¥ 15,000</s> <b>¥ 7,500 一次性</b><span class="pt-tag">限时 5 折</span></td></tr>
+    <tr><td>技术支持</td><td>社区 Issue</td><td>一年远程支持起 · 尊享版享 VIP 服务</td></tr>
+    <tr><td>价格</td><td><b>¥ 0</b></td><td class="col-paid"><b>¥ 7,500 起</b><span class="pt-tag">两档任选</span></td></tr>
   </tbody>
 </table>
+
+<div class="tier-table-wrap">
+
+<table class="price-table">
+  <thead>
+    <tr>
+      <th style="width:36%">商业版两档 · 一次买断</th>
+      <th style="width:32%">标准版</th>
+      <th style="width:32%" class="col-paid">尊享版<span class="pt-tag">推荐</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>价格</td><td><s class="pt-was">¥ 15,000</s> <b>¥ 7,500</b><span class="pt-tag">限时 5 折</span></td><td class="col-paid"><s class="pt-was">¥ 25,000</s> <b>¥ 12,500</b><span class="pt-tag">限时 5 折</span></td></tr>
+    <tr><td>授权</td><td class="pt-yes">✓ 永久授权 · 不限人数 / 实例</td><td class="pt-yes">✓ 永久授权 · 不限人数 / 实例</td></tr>
+    <tr><td>版本更新</td><td>12 个月免费更新</td><td class="pt-yes">✓ <b>永久免费更新</b></td></tr>
+    <tr><td>技术支持</td><td>一年远程支持 · 工单响应</td><td class="pt-yes">✓ <b>VIP 服务</b> · 专属支持群 · 优先响应</td></tr>
+    <tr><td>源码交付</td><td class="pt-yes">✓ 服务端 + 前端全源码</td><td class="pt-yes">✓ 服务端 + 前端全源码</td></tr>
+  </tbody>
+</table>
+
+</div>
 
 <div class="price-actions">
   <a class="gf-btn gf-btn-primary" href="http://8.134.32.225:8081" target="_blank" rel="noopener">先逛演示环境 →</a>
@@ -70,15 +94,19 @@ aside: false
 
 **Q：¥7,500 之后还有费用吗？**
 
-没有。一次性买断，含一年技术支持。第二年起可自愿续保获取新版本优先支持；不续保，已交付的代码永久是你的。
+没有。一次性买断。标准版含 12 个月更新与一年远程支持，第二年起可自愿续保获取新版本优先支持；尊享版（¥12,500）含永久更新与 VIP 服务，之后同样没有任何费用。无论哪档、是否续保，已交付的代码永久是你的。
 
 **Q：限时 5 折持续到什么时候？**
 
-折扣结束后恢复原价 ¥ 15,000。折扣期内完成购买即按 ¥ 7,500 一次性买断，已交付的授权与源码不受调价影响。
+折扣结束后恢复原价（标准版 ¥ 15,000 / 尊享版 ¥ 25,000）。折扣期内完成购买即按折扣价一次性买断，已交付的授权与源码不受调价影响。
 
 **Q：代码更新权限是怎样的？**
 
-引擎（GFlow Engine）开源，代码永久免费更新。商业版购买后 12 个月内的平台版本更新免费获取（新功能 + 缺陷修复，同步开源引擎升级）；到期后可自愿续费继续获取平台更新。无论是否续费，已交付的代码永久归你、照常运行，只是不再收到平台新版本。
+引擎（GFlow Engine）开源，代码永久免费更新。商业版分两档：标准版购买后 12 个月内的平台版本更新免费获取（新功能 + 缺陷修复，同步开源引擎升级），到期后可自愿续费继续获取；尊享版永久免费获取平台版本更新。无论哪档、是否续费，已交付的代码永久归你、照常运行——最坏情况只是不再收到平台新版本，而不是系统停用。
+
+**Q：标准版和尊享版怎么选？**
+
+两档都是永久授权，系统永久可用；功能完全相同，差别只在更新权与服务——不会买了标准版就少功能。想先用起来、预算优先，选标准版：含 12 个月更新，一年后想继续拿到新功能，自愿续费即可；不想再操心续费、希望一直免费拿到新版本，再加专属支持与优先响应，选尊享版。
 
 **Q：授权按什么计？服务器台数？用户数？**
 
@@ -202,6 +230,11 @@ GFlow Platform 与 GFlow Engine 同内核演进，商业授权含引擎更新同
   margin: 32px auto 56px;
   padding: 0 20px;
   overflow-x: auto;
+}
+
+/* 两档价目表紧跟对比表之后，拉开间距 */
+.tier-table-wrap {
+  margin-top: 44px;
 }
 
 .price-actions {

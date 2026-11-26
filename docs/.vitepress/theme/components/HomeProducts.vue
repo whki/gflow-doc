@@ -31,7 +31,7 @@ const T = computed(() =>
           'For enterprises. A ready-made product out of the box: server + frontend + designers, delivered with source — a business admin configures the first process in 30 minutes.',
         wasPrice: '¥ 15,000',
         offBadge: '50% OFF · Limited time',
-        paidNote: 'One-time license · Source delivery · 1 year of support included',
+        paidNote: 'One-time license · Source delivery · Premium ¥12,500 adds lifetime updates + VIP service',
         paidItems: [
           'Process Designer: tree-style visual orchestration (in-house)',
           'Form Designer: gform-designer + template library (in-house)',
@@ -69,7 +69,7 @@ const T = computed(() =>
           '面向企业。开箱即用的成品：服务端 + 前端 + 设计器，源码交付，业务管理员 30 分钟配出第一个流程。',
         wasPrice: '¥ 15,000',
         offBadge: '限时 5 折',
-        paidNote: '一次性授权 · 源码交付 · 含一年支持',
+        paidNote: '一次性授权 · 源码交付 · 尊享版 ¥12,500 含永久更新 + VIP 服务',
         paidItems: [
           '流程设计器：树形可视化编排（自研）',
           '表单设计器：gform-designer + 模板库（自研）',
@@ -120,7 +120,7 @@ const T = computed(() =>
           <p class="product-desc">{{ T.paidDesc }}</p>
           <div class="product-price">
             <s class="price-was">{{ T.wasPrice }}</s>
-            <span class="price-num paid">¥ 7,500</span>
+            <span class="price-num paid">{{ isEn ? 'From ¥ 7,500' : '¥ 7,500 起' }}</span>
             <span class="price-badge">{{ T.offBadge }}</span>
             <span class="price-note" style="flex-basis: 100%">{{ T.paidNote }}</span>
           </div>

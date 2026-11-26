@@ -14,7 +14,7 @@ GFlow Engine and GFlow Platform share the same DSL and data model; the only diff
 |---|---|---|
 | Form | Go library (embeddable) | Complete application (server + frontend) |
 | Audience | Developers | Enterprises / business administrators |
-| License | Apache-2.0 open source | [Commercial license ¥7,500 · source code delivered](/en/pricing) |
+| License | Apache-2.0 open source | [Commercial license from ¥7,500 · source code delivered](/en/pricing) |
 | Repository | [Gitee](https://gitee.com/rulego/gflow-engine) · [GitHub](https://github.com/rulego/gflow-engine) | Delivered with the license |
 
 **GFlow Engine** is a lightweight approval workflow engine built on the [RuleGo](https://rulego.cc) rule engine. Process definitions reuse the RuleGo rule chain DSL (JSON), and state such as approval tasks, process instances, and history archives is persisted by the engine to a relational database — no separate process middleware to deploy.

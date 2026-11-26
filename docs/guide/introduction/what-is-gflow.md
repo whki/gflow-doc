@@ -14,7 +14,7 @@ GFlow Engine 与 GFlow Platform 共享同一套 DSL 与数据模型，区别只�
 |---|---|---|
 | 形态 | Go 库（可嵌入） | 完整应用（服务端 + 前端） |
 | 面向 | 开发者 | 企业 / 业务管理员 |
-| 许可 | Apache-2.0 开源 | [商业授权 ¥7,500 · 源码交付](/pricing) |
+| 许可 | Apache-2.0 开源 | [商业授权 ¥7,500 起 · 源码交付](/pricing) |
 | 仓库 | [Gitee](https://gitee.com/rulego/gflow-engine) · [GitHub](https://github.com/rulego/gflow-engine) | 随授权交付 |
 
 **GFlow Engine** 是基于 [RuleGo](https://rulego.cc) 规则引擎的轻量级审批工作流引擎。流程定义复用 RuleGo 规则链 DSL（JSON），审批任务、流程实例、历史归档等状态由引擎持久化到关系数据库——无需部署独立的流程中间件。
