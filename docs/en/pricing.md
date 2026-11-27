@@ -37,18 +37,18 @@ aside: false
     <tr><td>Subprocesses / service tasks / HTTP calls / delay-wait / aiAgent nodes</td><td class="pt-yes">✓</td><td class="pt-yes">✓</td></tr>
     <tr><td>Process definition versioning / multi-tenant / REST API · Go API</td><td class="pt-yes">✓</td><td class="pt-yes">✓</td></tr>
     <tr><td colspan="3" class="price-section-title">Four in-house designers / AI agents (commercial edition only)</td></tr>
-    <tr><td>Process Designer</td><td class="pt-no">— hand-write process DSL</td><td class="pt-yes">✓ Tree-style visual orchestration</td></tr>
-    <tr><td>Form Designer</td><td class="pt-no">— implement it yourself</td><td class="pt-yes">✓ gform-designer + template library</td></tr>
-    <tr><td>Rule Chain Designer</td><td class="pt-no">— hand-write rule chain JSON</td><td class="pt-yes">✓ visually orchestrate automation rule chains</td></tr>
-    <tr><td>AI Agent (AI approval)</td><td class="pt-no">— implement it yourself</td><td class="pt-yes">✓ model / agent / skill management</td></tr>
+    <tr><td>Process Designer</td><td class="pt-no">✗ hand-write process DSL</td><td class="pt-yes">✓ Tree-style visual orchestration</td></tr>
+    <tr><td>Form Designer</td><td class="pt-no">✗ implement it yourself</td><td class="pt-yes">✓ gform-designer + template library</td></tr>
+    <tr><td>Rule Chain Designer</td><td class="pt-no">✗ hand-write rule chain JSON</td><td class="pt-yes">✓ visually orchestrate automation rule chains</td></tr>
+    <tr><td>AI Agent (AI approval)</td><td class="pt-no">✗ implement it yourself</td><td class="pt-yes">✓ model / agent / skill management</td></tr>
     <tr><td colspan="3" class="price-section-title">Product-grade capabilities (commercial edition only)</td></tr>
-    <tr><td>Frontend app</td><td class="pt-no">— build your own</td><td class="pt-yes">✓ initiate / todo / done / CC / approval stats / tracking</td></tr>
-    <tr><td><a href="/en/guide/features/form-data-stats">Form data statistics</a></td><td class="pt-no">— build your own reports</td><td class="pt-yes">✓ zero-config dashboards · numeric sums / option distributions · pivots by department, submitter, month · report export</td></tr>
-    <tr><td>Automation orchestration UI</td><td class="pt-no">— implement it yourself</td><td class="pt-yes">✓ triggers + HTTP / service task configuration</td></tr>
-    <tr><td>Organization / users / roles / positions</td><td class="pt-no">— implement IdentityService yourself</td><td class="pt-yes">✓ full admin backend</td></tr>
-    <tr><td>Monitoring / notifications / operation audit</td><td class="pt-no">— build your own from listener callbacks</td><td class="pt-yes">✓ built in</td></tr>
-    <tr><td>IM work notifications (DingTalk / WeCom / Feishu)</td><td class="pt-no">— three protocols, self-integrated</td><td class="pt-yes">✓ to-dos pushed to the person · tap the card, approve login-free · directory sync auto-binding</td></tr>
-    <tr><td>Multi-instance cluster deployment</td><td class="pt-no">— lock / rescue primitives built in, wiring is yours</td><td class="pt-yes">✓ dual-instance active-active · leader election / auto rescue / hot config reload</td></tr>
+    <tr><td>Frontend app</td><td class="pt-no">✗ build your own</td><td class="pt-yes">✓ initiate / todo / done / CC / approval stats / tracking</td></tr>
+    <tr><td><a href="/en/guide/features/form-data-stats">Form data statistics</a></td><td class="pt-no">✗ build your own reports</td><td class="pt-yes">✓ zero-config dashboards · numeric sums / option distributions · pivots by department, submitter, month · report export</td></tr>
+    <tr><td>Automation orchestration UI</td><td class="pt-no">✗ implement it yourself</td><td class="pt-yes">✓ triggers + HTTP / service task configuration</td></tr>
+    <tr><td>Organization / users / roles / positions</td><td class="pt-no">✗ implement IdentityService yourself</td><td class="pt-yes">✓ full admin backend</td></tr>
+    <tr><td>Monitoring / notifications / operation audit</td><td class="pt-no">✗ build your own from listener callbacks</td><td class="pt-yes">✓ built in</td></tr>
+    <tr><td>IM work notifications (DingTalk / WeCom / Feishu)</td><td class="pt-no">✗ three protocols, self-integrated</td><td class="pt-yes">✓ to-dos pushed to the person · tap the card, approve login-free · directory sync auto-binding</td></tr>
+    <tr><td>Multi-instance cluster deployment</td><td class="pt-no">✗ lock / rescue primitives built in, wiring is yours</td><td class="pt-yes">✓ dual-instance active-active · leader election / auto rescue / hot config reload</td></tr>
     <tr><td colspan="3" class="price-section-title">Delivery & services</td></tr>
     <tr><td>License</td><td>Apache-2.0</td><td>Commercial license (one-time)</td></tr>
     <tr><td>Deliverables</td><td>Open source repository</td><td>Full source code for server + frontend</td></tr>

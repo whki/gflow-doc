@@ -37,18 +37,18 @@ aside: false
     <tr><td>子流程 / 服务任务 / HTTP 调用 / 延迟等待 / aiAgent 节点</td><td class="pt-yes">✓</td><td class="pt-yes">✓</td></tr>
     <tr><td>流程定义版本化 / 多租户 / REST API · Go API</td><td class="pt-yes">✓</td><td class="pt-yes">✓</td></tr>
     <tr><td colspan="3" class="price-section-title">四大自研设计器 / 智能体（商业版独有）</td></tr>
-    <tr><td>流程设计器</td><td class="pt-no">— 手写流程 DSL</td><td class="pt-yes">✓ 树形可视化编排</td></tr>
-    <tr><td>表单设计器</td><td class="pt-no">— 自行实现</td><td class="pt-yes">✓ gform-designer + 模板库</td></tr>
-    <tr><td>规则链设计器</td><td class="pt-no">— 手写规则链 JSON</td><td class="pt-yes">✓ 可视化编排自动化规则链</td></tr>
-    <tr><td>智能体（AI 审批）</td><td class="pt-no">— 自行实现</td><td class="pt-yes">✓ 模型 / 智能体 / 技能管理</td></tr>
+    <tr><td>流程设计器</td><td class="pt-no">✗ 手写流程 DSL</td><td class="pt-yes">✓ 树形可视化编排</td></tr>
+    <tr><td>表单设计器</td><td class="pt-no">✗ 自行实现</td><td class="pt-yes">✓ gform-designer + 模板库</td></tr>
+    <tr><td>规则链设计器</td><td class="pt-no">✗ 手写规则链 JSON</td><td class="pt-yes">✓ 可视化编排自动化规则链</td></tr>
+    <tr><td>智能体（AI 审批）</td><td class="pt-no">✗ 自行实现</td><td class="pt-yes">✓ 模型 / 智能体 / 技能管理</td></tr>
     <tr><td colspan="3" class="price-section-title">产品化能力（商业版独有）</td></tr>
-    <tr><td>前端应用</td><td class="pt-no">— 自行开发</td><td class="pt-yes">✓ 发起/待办/已办/抄送/审批统计/跟踪</td></tr>
-    <tr><td><a href="/guide/features/form-data-stats">表单数据统计</a></td><td class="pt-no">— 自行开发报表</td><td class="pt-yes">✓ 零配置看板 · 数字合计/选项占比 · 按部门/发起人/月份透视 · 导出统计报告</td></tr>
-    <tr><td>自动化编排界面</td><td class="pt-no">— 自行实现</td><td class="pt-yes">✓ 触发器 + HTTP/服务任务配置</td></tr>
-    <tr><td>组织架构 / 用户 / 角色 / 岗位</td><td class="pt-no">— 自行实现 IdentityService</td><td class="pt-yes">✓ 完整后台</td></tr>
-    <tr><td>监控 / 通知 / 操作审计</td><td class="pt-no">— 监听器回调自建</td><td class="pt-yes">✓ 内置</td></tr>
-    <tr><td>IM 工作通知(钉钉 / 企业微信 / 飞书)</td><td class="pt-no">— 三套协议自行对接</td><td class="pt-yes">✓ 待办定向到人 · 点卡片免登即批 · 通讯录同步自动绑定</td></tr>
-    <tr><td>多实例集群部署</td><td class="pt-no">— 锁 / 救援原语内嵌，编排自建</td><td class="pt-yes">✓ 双实例 active-active · 选主 / 自动救援 / 配置热生效</td></tr>
+    <tr><td>前端应用</td><td class="pt-no">✗ 自行开发</td><td class="pt-yes">✓ 发起/待办/已办/抄送/审批统计/跟踪</td></tr>
+    <tr><td><a href="/guide/features/form-data-stats">表单数据统计</a></td><td class="pt-no">✗ 自行开发报表</td><td class="pt-yes">✓ 零配置看板 · 数字合计/选项占比 · 按部门/发起人/月份透视 · 导出统计报告</td></tr>
+    <tr><td>自动化编排界面</td><td class="pt-no">✗ 自行实现</td><td class="pt-yes">✓ 触发器 + HTTP/服务任务配置</td></tr>
+    <tr><td>组织架构 / 用户 / 角色 / 岗位</td><td class="pt-no">✗ 自行实现 IdentityService</td><td class="pt-yes">✓ 完整后台</td></tr>
+    <tr><td>监控 / 通知 / 操作审计</td><td class="pt-no">✗ 监听器回调自建</td><td class="pt-yes">✓ 内置</td></tr>
+    <tr><td>IM 工作通知(钉钉 / 企业微信 / 飞书)</td><td class="pt-no">✗ 三套协议自行对接</td><td class="pt-yes">✓ 待办定向到人 · 点卡片免登即批 · 通讯录同步自动绑定</td></tr>
+    <tr><td>多实例集群部署</td><td class="pt-no">✗ 锁 / 救援原语内嵌，编排自建</td><td class="pt-yes">✓ 双实例 active-active · 选主 / 自动救援 / 配置热生效</td></tr>
     <tr><td colspan="3" class="price-section-title">交付与服务</td></tr>
     <tr><td>许可证</td><td>Apache-2.0</td><td>商业授权（一次性）</td></tr>
     <tr><td>交付物</td><td>开源仓库</td><td>服务端 + 前端全部源码</td></tr>
