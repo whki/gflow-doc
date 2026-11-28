@@ -102,11 +102,28 @@ gflow 设计器的「条件分支」产出原生 `switch` 节点，`cases` 用 R
 | 变量 | 说明 |
 |---|---|
 | `msg.<field>` | 流程变量（发起表单字段 + 运行中新增变量） |
+| `msg._starter.deptPathIds` | 发起人主部门及全部祖先 ID，根到叶排列；发起时的只读快照 |
+| `msg._starter.deptPathNames` | 与 ID 数组同下标的组织名称，用于名称整项匹配和路径展示 |
 | `metadata.instance_id` | 实例 ID |
 | `metadata.process_key` / `process_id` | 流程键 / 定义版本 ID |
 | `metadata.business_key` | 业务键 |
 | `metadata.owner` | 发起人 |
 | `metadata.tenant_id` | 租户 ID |
+
+发起人主部门路由示例：
+
+```js
+// 主部门属于某公司或其任意下级公司/部门（推荐按 ID）
+'dept_child_a' in msg._starter.deptPathIds
+
+// 按名称做整项匹配，不做模糊包含
+'子公司甲' in msg._starter.deptPathNames
+
+// 仅主部门本身，不含下级
+last(msg._starter.deptPathIds) == 'dept_child_a'
+```
+
+`_starter` 是引擎保留变量，不能通过发起参数、审批提交或变量 API 覆盖。路径在正式发起（含草稿提交）时生成；之后的调岗、改名和部门移动不影响在途实例，新实例使用最新组织关系。名称路径展示由 `deptPathNames` 按 ` / ` 拼接，不额外保存重复的 path 字符串。
 
 ## 表达式占位符
 

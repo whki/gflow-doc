@@ -19,17 +19,21 @@ A familiar top-down tree structure:
 - The **＋** button inserts a node anywhere: Approval / CC / Conditional branch / Parallel branch / Inclusive branch / Automation / Sub-process / Delay wait / Service task / HTTP call / AI Agent
 - Branch containers can nest further branches. **Conditional/inclusive branches automatically get a trailing "default branch" at creation time** — an empty default branch passes straight through to the end, eliminating the "process deadlocks when no condition matches" failure mode
 
-## Condition Configuration: Variable Autocomplete
+## Condition Configuration: Visual Field and Organization Selection
 
-No need to hand-assemble variable names in the condition drawer. The input box autocompletes three categories of candidates:
+The condition drawer provides controls based on the field type, so built-in variable names do not need to be typed:
 
 - **Form fields**: `msg.days`, `msg.amount` (fields from the form schema bound to the current process)
+- **Initiator's primary department**: choose “this department only / belongs including descendants / does not belong”, then select a company or department from the organization tree. Search, multi-select, and full `Group / Subsidiary / Department` path labels are supported. Selecting a parent covers all of its descendants without selecting each child individually
 - **Engine metadata**: `metadata.instance_id` / `process_key` / `process_id` / `business_key` / `owner` / `tenant_id`
-- Combine multiple conditions with AND/OR and preview the expression in real time
+- Combine conditions with AND/OR. Multiple selected organizations mean any match for positive operators and no match for negative operators
 
 ```js
-// Auto-generated conditional branch expression (a case on the switch node; normalized to the canonical msg.<field> form on save)
+// Ordinary form condition
 msg.days > 3 && msg.leaveType !== 'annual'
+
+// The initiator's primary department belongs to Subsidiary A or any of its descendants
+'dept_child_a' in msg._starter.deptPathIds
 ```
 
 ## Node Configuration Drawer

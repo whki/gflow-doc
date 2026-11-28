@@ -77,7 +77,7 @@ The process suspends here for the specified duration and then automatically cont
 
 ## Branching and Merging
 
-- **Conditional branch**: matches conditions top-down and takes the branch that hits; the condition field supports autocompletion (form fields + built-in variables such as the process instance ID / initiator). The "default branch" can only be set on the last branch
+- **Conditional branch**: matches conditions top-down and takes the branch that hits. Fields are selected visually from form fields, the initiator's primary-department organization tree, and built-in process variables; primary-department routing can match only the department itself or include all descendants. The "default branch" can only be set on the last branch
 - **Routing**: configures multiple OR/AND conditional routes on a single node, with the same condition-field autocompletion as above
 - **Parallel branch (fork) / inclusive branch (inclusive)**: multiple paths execute simultaneously or by condition
 - **Join (join)**: waits for parallel branches to complete and then merges; parallel/join has boundary limitations (e.g. the behavior when some branches fail), see parallel-limitations in the engine repository docs

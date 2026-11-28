@@ -102,11 +102,28 @@ Available variables:
 | Variable | Description |
 |---|---|
 | `msg.<field>` | Process variables (start form fields + variables added at runtime) |
+| `msg._starter.deptPathIds` | Read-only snapshot of the initiator's primary department and all ancestor IDs, ordered root to leaf |
+| `msg._starter.deptPathNames` | Organization names at the same indexes as the ID array, for exact name membership and path display |
 | `metadata.instance_id` | Instance ID |
 | `metadata.process_key` / `process_id` | Process key / definition version ID |
 | `metadata.business_key` | Business key |
 | `metadata.owner` | Process initiator |
 | `metadata.tenant_id` | Tenant ID |
+
+Examples of routing by the initiator's primary department:
+
+```js
+// The primary department belongs to a company or any of its descendants (IDs recommended)
+'dept_child_a' in msg._starter.deptPathIds
+
+// Exact name membership, not fuzzy substring matching
+'Subsidiary A' in msg._starter.deptPathNames
+
+// Only the primary department itself, excluding descendants
+last(msg._starter.deptPathIds) == 'dept_child_a'
+```
+
+`_starter` is an engine-reserved variable and cannot be overwritten through start parameters, approval submissions, or variable APIs. The path is captured at actual start (including draft submission). Later transfers, renames, and department moves do not change an in-flight instance; new instances use the current organization. Full name paths are displayed by joining `deptPathNames` with ` / `; no redundant path string is stored.
 
 ## Expression Placeholders
 
