@@ -23,7 +23,7 @@ cd gflow && make build && make web
 
 `deploy/systemd/` 提供服务单元模板；`deploy/nginx/` 提供前端反代配置（含 `/rulego/`——规则链/智能体编辑器接口）。服务端默认监听 `:8080`。
 
-首次部署先执行 `make db-init`（scripts/init-db.sh）完成建库建表——**程序启动不建核心表，两个脚本缺一不可**，见下文[数据库初始化](#数据库初始化)。注意 init-db.sh 的连接信息取自 `DB_*` 环境变量（默认 `localhost` + postgres/postgres/gflow；MySQL 默认账号 root），**不读 config.yaml**。
+首次部署先执行 `make db-init`（scripts/init-db.sh）完成建库建表——**程序启动不建核心表，两个脚本缺一不可**，见下文[数据库初始化](#数据库初始化)。注意 init-db.sh 的连接信息取自 `DB_*` 环境变量（默认 `localhost` + postgres/postgres/gflow；MySQL 默认账号 root；达梦默认账号 GFLOW、默认端口 5236 且不建库），**不读 config.yaml**。
 
 ## Docker Compose 一键部署
 
@@ -76,7 +76,7 @@ GFlow Platform 支持多实例 active-active 集群部署：同一份代码同�
 - [ ] 修改 `GFLOW_JWT_SECRET`（≥32 字符随机串）、数据库口令，勿用默认值
 - [ ] `server.swagger_enabled: false`（Swagger 含完整 API 面且无需认证，生产保持关闭）、`captcha.enable_universal_code: false`
 - [ ] 默认管理员 `admin / admin123` 首次登录立即改密
-- [ ] PostgreSQL 生产实例 + 定期备份（历史表只增不减）
+- [ ] 生产数据库实例（PostgreSQL / MySQL / 达梦 DM8）+ 定期备份（历史表只增不减）
 - [ ] HTTPS：nginx 前置证书
 - [ ] 多副本集群部署时 `cache.global.type: redis` + `cluster.enabled: true`（分布式门闩、选主、WS 广播、token 黑名单共用该 Redis；Redis 建议 AOF），详见仓库部署文档第七节
 - [ ] 日志收集；`logs/` 目录磁盘水位告警
@@ -84,9 +84,54 @@ GFlow Platform 支持多实例 active-active 集群部署：同一份代码同�
 
 ## 数据库初始化
 
-- **GFlow Platform**：postgres 容器首启自动按序执行 `scripts/engine/00.init_bpm_pg.sql`（引擎 7 张表）与 `scripts/00.init_pg.sql`（应用系统表 + 种子）；裸机部署用 `make db-init`（scripts/init-db.sh）完成同样动作——**程序启动不建核心表，两个脚本缺一不可**；初始化之后的增量 schema 变更由启动期自动迁移接管，见下文[升级与自动迁移](#升级与自动迁移)
-- **仅引擎**：执行 gflow-engine 的 `scripts/00.init_bpm_pg.sql` / `00.init_bpm_mysql.sql`
-- **非内置数据库（达梦、人大金仓等）**：经 `DialectProvider` 扩展接入，见[自定义数据库方言](/guide/deployment/custom-dialect)
+- **GFlow Platform**：postgres 容器首启自动按序执行 `scripts/engine/00.init_bpm_pg.sql`（引擎 7 张表）与 `scripts/00.init_pg.sql`（应用系统表 + 种子）；裸机部署用 `make db-init`（scripts/init-db.sh）完成同样动作——**程序启动不建核心表，两个脚本缺一不可**；达梦部署同样走 init-db.sh（`DB_DRIVER=dm`），见下文[达梦 DM8](#达梦-dm8)。初始化之后的增量 schema 变更由启动期自动迁移接管，见下文[升级与自动迁移](#升级与自动迁移)
+- **仅引擎**：执行 gflow-engine 的 `scripts/00.init_bpm_pg.sql` / `00.init_bpm_mysql.sql` / `00.init_bpm_dm.sql`
+- **非内置数据库（人大金仓、GaussDB 等）**：经 `DialectProvider` 扩展接入，见[自定义数据库方言](/guide/deployment/custom-dialect)
+
+### 达梦 DM8
+
+达梦已内置：宿主二进制自带达梦驱动（纯 Go、无 CGO，体积约 +3.6MB，依赖 `github.com/godoes/gorm-dameng`，MIT，内含达梦官方 Go 驱动），`driver: dm` 或 `dameng` 即可直连，无须自定义 DialectProvider。
+
+**已验证环境**（其它小版本可能有差异，部署前先对齐版本）：
+
+| 项 | 要求 / 说明 |
+|---|---|
+| 版本 | DM8 V8（2025-01 构建，构建号 03134284336-20250117-257733-20132，官方 docker 镜像） |
+| 字符集 | UTF-8 |
+| `COMPATIBLE_MODE` | 必须为 0（仅在该兼容模式下验证；Oracle 兼容模式下空串语义不同） |
+| 页大小 | 16K（实测值） |
+| `CASE_SENSITIVE` | 敏感 / 不敏感实例都支持，程序启动自动探测，无需配置 |
+| `ENABLE_BLOB_CMP_FLAG` | 取值任意（含大字段的集合运算已做分支处理） |
+
+**初始化**（达梦不建库，先由 DBA 建好用户（即模式）并授予 RESOURCE，脚本在该用户模式下建表；执行机要求：装 disql、locale 为 UTF-8、disql 能找到自带动态库——裸机执行报 `libdisql_dll.so` 找不到时，把达梦 bin 目录加进库搜索路径）：
+
+```bash
+# 方式一：init-db.sh（自动按序执行引擎脚本 + 宿主脚本）
+DB_DRIVER=dm DB_USER=GFLOW DB_PASSWORD=你的密码 DB_HOST=<主机> DB_PORT=5236 bash scripts/init-db.sh
+
+# 方式二：手工 disql 依次执行（开头一个反引号表示执行脚本文件；脚本幂等，重复执行只补缺失表）
+disql 'GFLOW/你的密码@<主机>:5236' '`scripts/engine/00.init_bpm_dm.sql'   # 引擎 7 张 wf_* 表
+disql 'GFLOW/你的密码@<主机>:5236' '`scripts/00.init_dm.sql'              # 宿主表 + 种子数据（尾部带迁移账本盖章段）
+```
+
+**连接配置**（`configs/config.yaml`，schema 就是用户名）：
+
+```yaml
+database:
+  driver: dm   # 或 dameng
+  dsn: dm://GFLOW:你的密码@DB主机:5236?schema=GFLOW
+```
+
+**运维行为差异**：
+
+- 被数据库锁阻塞的语句**不响应应用层的超时取消**（驱动行为）。行锁等待上限已由引擎写进语句（`FOR UPDATE WAIT n`）兜底；其余慢 SQL 要靠数据库侧超时控制。
+- 数据比较是否区分大小写随实例：敏感实例同 PostgreSQL，不敏感实例同 MySQL 默认排序规则；两个只在大小写上不同的用户名 / 编码能否共存取决于实例。
+- 中文排序顺序可能与 MySQL 不同（列表按名称排序时的顺序差异）。
+- 空串与 NULL 的关系同 PostgreSQL / MySQL（`''` 不等于 NULL）。
+
+**升级**：启动期版本化迁移对达梦有专用实现（锁、账本、V1/V2 均已有达梦文件）；从 V3 起每个迁移版本 mysql / postgres / dm 三方言各一份，启动只要求当前连接数据库方言的迁移文件——达梦库缺了对应版本会拒绝启动（该库无法自动升级），三方言齐备由测试把关、不影响其它方言的启动，见下文[升级与自动迁移](#升级与自动迁移)。
+
+**验证状态**：引擎与宿主的现有单元测试、端到端用例已在敏感 / 不敏感两种实例上跑通；性能基准尚未在达梦上重新测得，容量规划请先在自己的实例上压测。
 
 ## 升级与自动迁移
 
@@ -104,6 +149,7 @@ GFlow Platform 支持多实例 active-active 集群部署：同一份代码同�
   - `mode: manual`——只读检查并打印待应用清单，不执行（DBA 环境手工执行时用）；
   - `mode: off`——完全跳过迁移检查；
   - `lock_timeout`——账本锁等待时长（默认 30 秒）。
+- 达梦库同样自动迁移：迁移框架对达梦有专用实现（锁、账本、V1/V2 均已有达梦文件）；从 V3 起每个迁移版本 mysql / postgres / dm 三方言各一份，启动只要求当前连接数据库方言的文件，缺了才拒绝启动（该库无法自动升级）；三方言齐备由测试把关，不影响其它方言的启动。
 
 ## 环境要求
 

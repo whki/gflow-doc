@@ -97,7 +97,15 @@ psql -d gflow -f gflow-engine/scripts/00.init_bpm_pg.sql
 mysql -u root -p -e "CREATE DATABASE gflow DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
 mysql --default-character-set=utf8mb4 -u root -p gflow < gflow-engine/scripts/00.init_bpm_mysql.sql
 
+# 引擎仓库（达梦 DM8；达梦不建库，先由 DBA 建好用户（即模式）并授予 RESOURCE，
+# 开头一个反引号表示执行脚本文件，脚本幂等）
+disql '用户名/密码@主机:5236' '`gflow-engine/scripts/00.init_bpm_dm.sql'
+
 # GFlow Platform（PostgreSQL：先引擎 7 张表，再宿主表 + 种子数据，两条都执行）
 psql -d gflow -f gflow/scripts/engine/00.init_bpm_pg.sql
 psql -d gflow -f gflow/scripts/00.init_pg.sql
+
+# GFlow Platform（达梦 DM8：两条都执行；也可用 DB_DRIVER=dm bash scripts/init-db.sh）
+disql '用户名/密码@主机:5236' '`gflow/scripts/engine/00.init_bpm_dm.sql'
+disql '用户名/密码@主机:5236' '`gflow/scripts/00.init_dm.sql'
 ```

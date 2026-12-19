@@ -44,9 +44,23 @@ cp configs/config.yaml.example configs/config.yaml
 ./dist/gflow-server             # listens on :8080 and reads configs/config.yaml automatically
 ```
 
-> You can also set up the database with `make db-init` (which runs scripts/init-db.sh internally and locates the engine script automatically; connection info comes from `DB_*` env vars — defaults to localhost + postgres/postgres/gflow, MySQL default account root — and is NOT read from config.yaml) or with Docker Compose (the postgres container runs both scripts in order automatically on first start).
+> You can also set up the database with `make db-init` (which runs scripts/init-db.sh internally and locates the engine script automatically; connection info comes from `DB_*` env vars — defaults to localhost + postgres/postgres/gflow, MySQL default account root, Dameng default account GFLOW on port 5236 with no database creation — and is NOT read from config.yaml) or with Docker Compose (the postgres container runs both scripts in order automatically on first start).
 
 Open `http://localhost:8080/gflow/` in a browser; the default account is `admin / admin123`. For Docker Compose deployment, see the [Deployment Guide](/en/guide/deployment/production).
+
+### Dameng DM8 Deployment: Replace Step 1 Above (Steps 2 and 3 Unchanged)
+
+DM has no "create database" step: have the DBA create the user (which is the schema) and grant RESOURCE first; the script creates tables in that user's schema. The machine running the scripts needs: disql installed, a UTF-8 locale (otherwise the scripts are parsed as GBK and produce a stream of bogus errors), and disql must be able to find its bundled dynamic libraries (if a bare-metal run reports `libdisql_dll.so` not found, add the Dameng bin directory to the library search path).
+
+```bash
+DB_DRIVER=dm DB_USER=GFLOW DB_PASSWORD=your-password DB_HOST=<host> DB_PORT=5236 bash scripts/init-db.sh
+
+# Or run the two scripts manually with disql (a single leading backtick means "execute this script file"):
+disql 'GFLOW/your-password@<host>:5236' '`scripts/engine/00.init_bpm_dm.sql'   # the engine's 7 wf_* tables
+disql 'GFLOW/your-password@<host>:5236' '`scripts/00.init_dm.sql'              # host tables + seed data
+```
+
+Instance requirements (UTF-8 charset, `COMPATIBLE_MODE=0`, etc.) and operational behavior differences are covered in the [Deployment Guide](/en/guide/deployment/production#dameng-dm8).
 
 ## First Thing After Login: Configure a Process
 

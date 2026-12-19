@@ -51,7 +51,16 @@ psql -d gflow -f gflow-engine/scripts/00.init_bpm_pg.sql
 mysql -u root -p -e "CREATE DATABASE gflow DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
 mysql --default-character-set=utf8mb4 -u root -p gflow < gflow-engine/scripts/00.init_bpm_mysql.sql
 
+# Engine repository (Dameng DM8; DM has no "create database" step — have the DBA create
+# the user (which is the schema) and grant RESOURCE first. A single leading backtick
+# means "execute this script file"; the scripts are idempotent)
+disql 'username/password@host:5236' '`gflow-engine/scripts/00.init_bpm_dm.sql'
+
 # GFlow Platform (PostgreSQL: first the 7 engine tables, then the host tables + seed data — run both)
 psql -d gflow -f gflow/scripts/engine/00.init_bpm_pg.sql
 psql -d gflow -f gflow/scripts/00.init_pg.sql
+
+# GFlow Platform (Dameng DM8: run both; alternatively DB_DRIVER=dm bash scripts/init-db.sh)
+disql 'username/password@host:5236' '`gflow/scripts/engine/00.init_bpm_dm.sql'
+disql 'username/password@host:5236' '`gflow/scripts/00.init_dm.sql'
 ```

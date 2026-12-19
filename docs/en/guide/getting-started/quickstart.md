@@ -34,9 +34,22 @@ mysql -u root -p -e "CREATE DATABASE gflow DEFAULT CHARACTER SET utf8mb4 COLLATE
 mysql --default-character-set=utf8mb4 -u root -p gflow < scripts/00.init_bpm_mysql.sql
 ```
 
-> The initialization scripts are idempotent (`CREATE TABLE IF NOT EXISTS`): re-running them only creates missing tables and never touches existing tables or data. To reset, recreate the database. They also run `SET NAMES utf8mb4` internally; pass `--default-character-set=utf8mb4` on manual imports to keep the client charset consistent.
+**Dameng DM8:**
+
+```bash
+# DM does not have a "create database" step: have the DBA create the user (which is
+# the schema) and grant RESOURCE first; the script creates tables in that schema
+disql username/password@host:5236
+SQL> start scripts/00.init_bpm_dm.sql
+```
+
+> The initialization scripts are idempotent (`CREATE TABLE IF NOT EXISTS`): re-running them only creates missing tables and never touches existing tables or data. To reset, recreate the database. They also run `SET NAMES utf8mb4` internally; pass `--default-character-set=utf8mb4` on manual imports to keep the client charset consistent. A Dameng instance requires the UTF-8 charset and `COMPATIBLE_MODE=0` (verified only in that compatibility mode); `CASE_SENSITIVE` may be either sensitive or insensitive and needs no configuration — see the [Deployment Guide](/en/guide/deployment/production#dameng-dm8) for details.
 
 Tables created: `wf_process` (process definitions), `wf_instance` / `wf_hi_instance` (instance runtime/history), `wf_task` / `wf_hi_task` (task runtime/history), `wf_task_assignee` (candidate pool), `wf_task_comment` (approval comments). See the [Data Model](/en/guide/data-model/) for what each table does.
+
+::: warning Using DM from the engine library alone
+The DM driver and its dialect registration ship built in with the host (GFlow Platform) distribution; the open-source engine package does not carry DM dependencies. When using the engine library on its own, register a DialectProvider yourself before setting `Driver: "dm"` (same path as KingbaseES and other databases) — see [Custom Database Dialects](/en/guide/deployment/custom-dialect).
+:::
 
 ## 2. Start the Engine and Deploy a Process
 

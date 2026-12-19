@@ -25,7 +25,7 @@ cd gflow && make build && make web
 
 `deploy/systemd/` provides systemd service unit templates; `deploy/nginx/` provides the frontend reverse-proxy configuration (including `/rulego/` — the rule-chain/agent editor API). The server listens on `:8080` by default.
 
-For a first deployment, run `make db-init` (scripts/init-db.sh) to create the database and tables — **program startup does not create the core tables; both scripts are required**; see [Database Initialization](#database-initialization) below. Note that init-db.sh takes its connection info from `DB_*` env vars (defaults: localhost + postgres/postgres/gflow; MySQL default account root) and does NOT read config.yaml.
+For a first deployment, run `make db-init` (scripts/init-db.sh) to create the database and tables — **program startup does not create the core tables; both scripts are required**; see [Database Initialization](#database-initialization) below. Note that init-db.sh takes its connection info from `DB_*` env vars (defaults: localhost + postgres/postgres/gflow; MySQL default account root; Dameng default account GFLOW on port 5236 with no database creation) and does NOT read config.yaml.
 
 ## Docker Compose One-Command Deployment
 
@@ -78,7 +78,7 @@ Dependencies: shared PostgreSQL/MySQL + Redis (AOF persistence recommended) + a 
 - [ ] Change `GFLOW_JWT_SECRET` (random, ≥32 chars — weak keys are rejected in release mode) and the database password — never keep the defaults
 - [ ] `server.swagger_enabled: false` (Swagger exposes the full API surface without authentication) and `captcha.enable_universal_code: false`
 - [ ] Change the default `admin / admin123` password on first login
-- [ ] A production PostgreSQL instance with scheduled backups (history tables are append-only)
+- [ ] A production database instance (PostgreSQL / MySQL / Dameng DM8) with scheduled backups (history tables are append-only)
 - [ ] HTTPS: terminate certificates at a fronting nginx
 - [ ] In multi-instance deployments, set `cache.global.type: redis` + `cluster.enabled: true` (the distributed gate, leader election, WS broadcast and token blacklist share that Redis; AOF recommended) — see section 7 of the repository deployment doc
 - [ ] Log collection; disk-usage alerting for the `logs/` directory
@@ -86,9 +86,55 @@ Dependencies: shared PostgreSQL/MySQL + Redis (AOF persistence recommended) + a 
 
 ## Database Initialization
 
-- **GFlow Platform**: the postgres container automatically executes `scripts/engine/00.init_bpm_pg.sql` (7 engine tables) and `scripts/00.init_pg.sql` (application system tables + seed data) in order on first startup; for bare-metal deployments, run `make db-init` (scripts/init-db.sh) to do the same — **program startup does not create the core tables; both scripts are required**. Incremental schema changes after initialization are handled by startup auto-migration — see [Upgrade & Auto-Migration](#upgrade-auto-migration) below
-- **Engine only**: run gflow-engine's `scripts/00.init_bpm_pg.sql` / `00.init_bpm_mysql.sql`
-- **Non-built-in databases (DM, KingbaseES, etc.)**: integrate via the `DialectProvider` extension point — see [Custom Database Dialects](/en/guide/deployment/custom-dialect)
+- **GFlow Platform**: the postgres container automatically executes `scripts/engine/00.init_bpm_pg.sql` (7 engine tables) and `scripts/00.init_pg.sql` (application system tables + seed data) in order on first startup; for bare-metal deployments, run `make db-init` (scripts/init-db.sh) to do the same — **program startup does not create the core tables; both scripts are required**. Dameng deployments use the same init-db.sh with `DB_DRIVER=dm` — see [Dameng DM8](#dameng-dm8) below. Incremental schema changes after initialization are handled by startup auto-migration — see [Upgrade & Auto-Migration](#upgrade-auto-migration) below
+- **Engine only**: run gflow-engine's `scripts/00.init_bpm_pg.sql` / `00.init_bpm_mysql.sql` / `00.init_bpm_dm.sql`
+- **Non-built-in databases (KingbaseES, GaussDB, etc.)**: integrate via the `DialectProvider` extension point — see [Custom Database Dialects](/en/guide/deployment/custom-dialect)
+
+### Dameng DM8
+
+Dameng support is built in: the host binary ships with the DM driver (pure Go, no CGO, about +3.6 MB; dependency `github.com/godoes/gorm-dameng`, MIT, which embeds Dameng's official Go driver). Set `driver: dm` or `dameng` to connect directly — no custom DialectProvider needed.
+
+**Verified environment** (other minor builds may differ — align the version before deployment):
+
+| Item | Requirement / Notes |
+|---|---|
+| Version | DM8 V8 (2025-01 build, build number 03134284336-20250117-257733-20132, official Docker image) |
+| Charset | UTF-8 |
+| `COMPATIBLE_MODE` | Must be 0 (verified only in this compatibility mode; the Oracle compatibility mode changes empty-string semantics) |
+| Page size | 16K (verified value) |
+| `CASE_SENSITIVE` | Both case-sensitive and case-insensitive instances are supported; auto-detected at startup, no configuration needed |
+| `ENABLE_BLOB_CMP_FLAG` | Any value (set operations involving large fields have a dedicated code path) |
+
+**Initialization** (DM has no "create database" step: have the DBA create the user — which is the schema — and grant RESOURCE first; the script creates tables in that user's schema. The machine running the scripts needs: disql installed, a UTF-8 locale, and disql must find its bundled dynamic libraries — if a bare-metal run reports `libdisql_dll.so` not found, add the Dameng bin directory to the library search path):
+
+```bash
+# Option 1: init-db.sh (runs the engine script + host script in order automatically)
+DB_DRIVER=dm DB_USER=GFLOW DB_PASSWORD=your-password DB_HOST=<host> DB_PORT=5236 bash scripts/init-db.sh
+
+# Option 2: run the two scripts manually with disql (a single leading backtick means
+# "execute this script file"; the scripts are idempotent — re-runs only fill in missing tables)
+disql 'GFLOW/your-password@<host>:5236' '`scripts/engine/00.init_bpm_dm.sql'   # the engine's 7 wf_* tables
+disql 'GFLOW/your-password@<host>:5236' '`scripts/00.init_dm.sql'              # host tables + seed data (ends with a migration-ledger stamp section)
+```
+
+**Connection configuration** (`configs/config.yaml`; the schema is the username):
+
+```yaml
+database:
+  driver: dm   # or dameng
+  dsn: dm://GFLOW:your-password@db-host:5236?schema=GFLOW
+```
+
+**Operational behavior differences**:
+
+- Statements blocked by a database lock **do not respond to application-level timeout cancellation** (driver behavior). The engine writes the row-lock wait cap into its statements (`FOR UPDATE WAIT n`) as a backstop; other slow SQL must be controlled by database-side timeouts.
+- Whether data comparisons are case-sensitive follows the instance: a case-sensitive instance behaves like PostgreSQL, a case-insensitive one like MySQL's default collation; whether two usernames/codes that differ only in case can coexist depends on the instance.
+- Chinese sort order may differ from MySQL (ordering differences when lists sort by name).
+- Empty string vs NULL behaves the same as PostgreSQL / MySQL (`''` is not NULL).
+
+**Upgrades**: the versioned startup migration framework has a dedicated Dameng implementation (lock, ledger; V1/V2 already have DM files). From V3 on, every migration version ships one file per dialect — mysql / postgres / dm. At startup only the files for the **currently connected database's** dialect are required: a DM database refuses to start if its dialect's file for a pending version is missing (that database cannot be auto-upgraded); three-dialect completeness is enforced by tests and does not affect startup for other dialects — see [Upgrade & Auto-Migration](#upgrade-auto-migration) below.
+
+**Verification status**: the existing engine and host unit tests and end-to-end cases pass on both case-sensitive and case-insensitive instances; performance benchmarks have not yet been re-run on Dameng, so run your own load tests against your instance for capacity planning.
 
 ## Upgrade & Auto-Migration
 
@@ -106,6 +152,7 @@ Replace the binary and restart — that's the whole upgrade. **Incremental schem
   - `mode: manual` — read-only check that prints the pending list without executing (for DBA-managed environments);
   - `mode: off` — skip migration checks entirely;
   - `lock_timeout` — ledger lock wait (default 30 seconds).
+- Dameng databases migrate the same way: the migration framework has a dedicated Dameng implementation (lock, ledger; V1/V2 already have DM files). From V3 on, every migration version ships one file per dialect — mysql / postgres / dm. At startup only the files for the currently connected database's dialect are required; startup is refused only when one of those is missing (that database cannot be auto-upgraded). Three-dialect completeness is enforced by tests and does not affect startup for other dialects.
 
 ## Requirements
 

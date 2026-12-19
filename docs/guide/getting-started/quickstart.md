@@ -34,9 +34,21 @@ mysql -u root -p -e "CREATE DATABASE gflow DEFAULT CHARACTER SET utf8mb4 COLLATE
 mysql --default-character-set=utf8mb4 -u root -p gflow < scripts/00.init_bpm_mysql.sql
 ```
 
-> 初始化脚本是幂等的（`CREATE TABLE IF NOT EXISTS`）：重复执行只补建缺失的表，不会改动已有表和数据；需要重置时请重建数据库。脚本已内置 `SET NAMES utf8mb4`；手工导入建议带上 `--default-character-set=utf8mb4`，保持客户端与会话字符集一致。
+**达梦 DM8：**
+
+```bash
+# 达梦不建库：先由 DBA 建好用户（即模式）并授予 RESOURCE，脚本在该模式下建表
+disql 用户名/密码@主机:5236
+SQL> start scripts/00.init_bpm_dm.sql
+```
+
+> 初始化脚本是幂等的（`CREATE TABLE IF NOT EXISTS`）：重复执行只补建缺失的表，不会改动已有表和数据；需要重置时请重建数据库。脚本已内置 `SET NAMES utf8mb4`；手工导入建议带上 `--default-character-set=utf8mb4`，保持客户端与会话字符集一致。达梦实例要求 UTF-8 字符集、`COMPATIBLE_MODE=0`（仅在该兼容模式下验证），`CASE_SENSITIVE` 敏感 / 不敏感均可、无需配置，详见[部署指南](/guide/deployment/production#达梦-dm8)。
 
 建表清单：`wf_process`（流程定义）、`wf_instance` / `wf_hi_instance`（实例运行时/历史）、`wf_task` / `wf_hi_task`（任务运行时/历史）、`wf_task_assignee`（候选人池）、`wf_task_comment`（审批意见表）。每张表的作用见[数据模型](/guide/data-model/)。
+
+::: warning 单独引用引擎库接达梦
+达梦驱动与方言注册随宿主（GFlow Platform）发行版内置，引擎开源包不含达梦依赖：单独引用引擎库时配置 `Driver: "dm"` 前需自行注册 DialectProvider（与人大金仓等其它数据库同一路径），见[自定义数据库方言](/guide/deployment/custom-dialect)。
+:::
 
 ## 2. 启动引擎并部署流程
 

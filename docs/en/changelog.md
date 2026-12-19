@@ -1,5 +1,66 @@
 # Changelog
 
+## v1.5.0 · 2026-12-19
+
+### GFlow Engine (Open-Source Engine)
+
+#### New Features
+
+- Dameng DM8 database support: built-in dm dialect with init scripts — PostgreSQL / MySQL / DM8 all work out of the box
+- Process definition drafts: modifications to published processes can be saved as drafts; concurrent deploys retry on version-key conflicts
+
+#### Bug Fixes
+
+- Fields referenced by branch conditions are no longer stripped on submit after being hidden; routing no longer silently falls to the default branch
+- Parallel branch joins: joins proceed once in-branch approvals / sub-processes / delays finish; join wait timeouts no longer mark failures; late-arriving delays are deduplicated; nested parallel gateways are blocked at publish
+- Suspend / resume: due delays no longer advance suspended instances and resume with continuation; child-process writeback no longer advances a suspended parent; waking auto re-drives parent instances of finished sub-processes
+- Publish blocks empty zero-node chains
+- Form change marks filter by schema key set — injected keys no longer count as modifications
+
+### GFlow Platform (Commercial Edition)
+
+#### New Features
+
+- Dameng DM8 support: dialect ships built in, new platform init scripts, one-command initialization via DB_DRIVER=dm
+- Process definition drafts end to end: save draft / discard changes / "unpublished changes" badge in the list / designer banner takeover — the live version stays untouched
+
+#### Bug Fixes
+
+- Security hardening batch: upload filename sanitization and path-traversal blocks, request body size caps, cross-tenant skill-file access block, manual endpoint allowlist, comment visibility checks, skill scope allowlist
+- Old tokens invalidated immediately after password reset / change (including same-second token refresh)
+- Non-super-admins can no longer create or recode built-in system roles; candidate list wildcard permission exemption — super-admin viewing claimable tasks no longer 403
+- Force-complete writes audit; form stats minimum skips empty groups; starter page process groups page through fully; dict pagination clamps
+- UI: dark mode overhaul; approval panel no longer overwritten by slow responses; start drawer clears the previous form; unauthorized processes hidden from the start page; long tree-node names no longer push out actions; designer save button label follows process state
+
+## v1.4.5 · 2026-11-28
+
+### GFlow Engine (Open-Source Engine)
+
+#### New Features
+
+- Starter primary-department org routing: start conditions can route by the starter's primary department, with a department snapshot injected at submit for validation
+- Sub-process result variables merge back into the main process by default; failed sub-processes return only the end reason
+- Automatic retry for transient httpCall / serviceTask faults: exponential backoff, business 4xx never retried
+
+#### Bug Fixes
+
+- Approval duration column INT widened to BIGINT — instances completing after 24.8 days of uptime no longer overflow
+- Menu grants auto-include ancestors when only child menus are authorized; no more empty sidebars or 404 pages
+- Sub-process alias resolution self-heals via database fallback on cross-instance deploy misses
+- Definition invalidation reconciliation switched to in-place hot reload, no longer cancels in-flight drives
+- rulego kernel upgraded to v1.0.1
+
+### GFlow Platform (Commercial Edition)
+
+#### New Features
+
+- Online user manual entry: new header link; manual service prefers disk, falls back to embedded
+
+#### Bug Fixes
+
+- Task statistics end-date boundary truncated to milliseconds; cross-day records no longer miscounted
+- Length validation on user-field inputs; oversized synced nicknames auto-truncated
+
 ## v1.4.4 · 2026-11-12
 
 ### GFlow Engine (Open-Source Engine)

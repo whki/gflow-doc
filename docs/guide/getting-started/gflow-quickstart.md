@@ -40,9 +40,23 @@ cp configs/config.yaml.example configs/config.yaml
 ./dist/gflow-server             # 监听 :8080，自动读取 configs/config.yaml
 ```
 
-> 也可以用 `make db-init`（内部执行 scripts/init-db.sh，自动定位引擎脚本；连接信息取自 `DB_*` 环境变量，默认 localhost + postgres/postgres/gflow，MySQL 默认账号 root，不读 config.yaml）或 Docker Compose（postgres 容器首启自动按序执行两个脚本）完成建库。
+> 也可以用 `make db-init`（内部执行 scripts/init-db.sh，自动定位引擎脚本；连接信息取自 `DB_*` 环境变量，默认 localhost + postgres/postgres/gflow，MySQL 默认账号 root，达梦默认账号 GFLOW、默认端口 5236 且不建库，不读 config.yaml）或 Docker Compose（postgres 容器首启自动按序执行两个脚本）完成建库。
 
 浏览器打开 `http://localhost:8080/gflow/`，默认账号 `admin / admin123`。Docker Compose 部署见[部署指南](/guide/deployment/production)。
+
+### 达梦 DM8 部署：替换上面第 1 步（第 2、3 步不变）
+
+达梦不建库：先由 DBA 建好用户（即模式）并授予 RESOURCE，脚本在该用户模式下建表。执行机要求：装 disql、locale 为 UTF-8（否则脚本按 GBK 解析出一堆假报错）、disql 能找到自带动态库（裸机执行报 `libdisql_dll.so` 找不到时，把达梦 bin 目录加进库搜索路径）。
+
+```bash
+DB_DRIVER=dm DB_USER=GFLOW DB_PASSWORD=你的密码 DB_HOST=<主机> DB_PORT=5236 bash scripts/init-db.sh
+
+# 或手工 disql 依次执行（开头一个反引号表示执行脚本文件）：
+disql 'GFLOW/你的密码@<主机>:5236' '`scripts/engine/00.init_bpm_dm.sql'   # 引擎 7 张 wf_* 表
+disql 'GFLOW/你的密码@<主机>:5236' '`scripts/00.init_dm.sql'              # 宿主表 + 种子数据
+```
+
+实例要求（UTF-8 字符集、`COMPATIBLE_MODE=0` 等）与运维行为差异见[部署指南](/guide/deployment/production#达梦-dm8)。
 
 ## 登录后的第一件事：配一个流程
 
