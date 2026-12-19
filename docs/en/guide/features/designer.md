@@ -11,6 +11,14 @@ A homegrown tree-based process designer — interactions business administrators
 3. **Process design**: arrange nodes on a tree canvas (the focus of this page)
 4. **Publish**: the version auto-increments; drafts never affect the live process
 
+### Approver de-duplication in basic settings
+
+When the same approver appears at several nodes of a process (for example a manager in both "Department approval" and "Final review"), turn on **approver de-duplication**: once that approver has approved at an earlier node, the later occurrence is approved automatically and no second to-do is created.
+
+- Off by default; existing behavior is unchanged
+- Only a recorded **approval** counts. Votes voided by a return or rejection do not, so the approver reviews again when the flow re-runs
+- The automatic approval stays on the timeline, noted as auto-approved because the approver is a repeat
+
 ## Tree Canvas
 
 A familiar top-down tree structure:
