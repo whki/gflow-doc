@@ -32,8 +32,8 @@ const caps = computed(() =>
         {
           icon: '↩',
           red: true,
-          title: 'Return anywhere',
-          desc: 'Send a request back to the initiator or any past node; variables and form snapshots travel with it, and the flow stays editable after return.',
+          title: 'Return & return-to-initiator',
+          desc: 'Return to any completed upstream node for rework; when materials need fixing, a reject can return the request to the initiator — it stops on their "needs revision" task for a resubmit or abandon, on desktop and mobile alike.',
           tags: ['returned', 'return to initiator'],
         },
         {
@@ -111,8 +111,8 @@ const caps = computed(() =>
         {
           icon: '↩',
           red: true,
-          title: '任意退回',
-          desc: '可退回到发起人、任一历史节点，变量与表单快照随行带回，退回后流程继续可编辑。',
+          title: '退回与退回发起人',
+          desc: '回退可退到任一已完成的上游节点重办；需要改材料时驳回可「退回发起人」——单据停在发起人的「待修改」待办，修改表单重新提交或放弃，桌面端与移动端同步。',
           tags: ['returned', '退回发起人'],
         },
         {

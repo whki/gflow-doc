@@ -10,7 +10,7 @@ const { isEn, link } = useI18n()
 const T = computed(() =>
   isEn.value
     ? {
-        announce: 'GFlow v1.4.1 released — full transition audit trail · IM notifications · open integrations',
+        announce: 'GFlow v1.5.0 released — return to initiator · approver dedup · DM8 database support',
         titleA: 'AI pre-screens · Humans approve ·',
         titleB: 'automation follows.',
         subtitle: 'GFlow Workflow Platform',
@@ -45,7 +45,7 @@ const T = computed(() =>
         ],
       }
     : {
-        announce: 'GFlow v1.4.1 发布：流转全程留痕 · IM 消息直达 · 开放外部系统集成',
+        announce: 'GFlow v1.5.0 发布：退回发起人 · 审批人去重 · 达梦数据库适配',
         titleA: 'AI 先审 · 人再签 ·',
         titleB: '签完自动办。',
         subtitle: 'GFlow 极风工作流平台',
@@ -118,7 +118,7 @@ const T = computed(() =>
 
         <div class="hero-meta">
           <span class="hero-chip">Go <b>1.24+</b></span>
-          <span class="hero-chip">PostgreSQL / MySQL</span>
+          <span class="hero-chip">{{ isEn ? 'PostgreSQL / MySQL / DM8' : 'PostgreSQL / MySQL / 达梦 DM8' }}</span>
           <span class="hero-chip">{{ isEn ? 'Multi-tenant' : '多租户' }}</span>
           <span class="hero-chip">{{ isEn ? 'Single-binary deployment' : '单二进制部署' }}</span>
         </div>
