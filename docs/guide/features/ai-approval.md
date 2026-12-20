@@ -68,7 +68,7 @@ flowchart LR
 
 配置 `decision` 即启用：节点自动在发给智能体的 user 消息末尾注入**裁决协议**，要求智能体在输出最后一行单独输出 `AI_DECISION: PASS` 或 `AI_DECISION: REJECT`，引擎用正则提取标记路由——**不依赖智能体输出是合法 JSON**，围栏、说明文字都不影响：
 
-- `REJECT` → 拒绝策略：`terminate`（默认，终止实例）或 `toStarter`（退回发起人）
+- `REJECT` → 拒绝策略：`terminate`（默认，终止实例）或 `toStarter`（退回发起人：流程停在发起人的「待修改」任务上，发起人修改后重新提交；一张单最多退回 3 次，之后再次被拒即终止，见[审批语义](/guide/features/approval-semantics#退回发起人-tostarter)）
 - `PASS` → 通过，流程继续下一节点
 - 标记缺失/无法识别 → **未裁决策略**（`unresolved`）：
   - `human`（默认）：给 `failureHandler` 建审批待办，同意→继续下一节点，拒绝→按拒绝策略；未配兜底人则放行并在记录标记「AI未裁决」

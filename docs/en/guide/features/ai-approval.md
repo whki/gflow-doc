@@ -56,7 +56,7 @@ In `contextSources`, `formData` / `processInfo` / `prevComments` / `initiator` a
 
 Configuring `decision` enables it: the node automatically appends a **verdict protocol** to the end of the user message sent to the agent, requiring the agent to output `AI_DECISION: PASS` or `AI_DECISION: REJECT` alone on the last line of its output; the engine extracts the marker with a regex and routes on it — **it does not depend on the agent's output being valid JSON**, so code fences or explanatory text cause no problems:
 
-- `REJECT` → reject strategy: `terminate` (default, terminates the instance) or `toStarter` (sends it back to the initiator)
+- `REJECT` → reject strategy: `terminate` (default, terminates the instance) or `toStarter` (return to initiator: the process stops on the initiator's "needs revision" task and restarts after the initiator resubmits; a document can be returned at most 3 times — see [approval semantics](/en/guide/features/approval-semantics#return-to-initiator-tostarter))
 - `PASS` → approved; the process continues to the next node
 - Marker missing/unrecognizable → **unresolved strategy** (`unresolved`):
   - `human` (default): creates an approval todo for the `failureHandler` list; approve → continue to the next node, reject → apply the reject strategy. If no fallback person is configured, the process passes through and the record is tagged "AI unresolved"

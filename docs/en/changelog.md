@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.5.0 · 2026-12-19
+## v1.5.0 · 2026-12-20
 
 ### GFlow Engine (Open-Source Engine)
 
@@ -8,9 +8,11 @@
 
 - Dameng DM8 database support: built-in dm dialect with init scripts — PostgreSQL / MySQL / DM8 all work out of the box
 - Process definition drafts: modifications to published processes can be saved as drafts; concurrent deploys retry on version-key conflicts
+- Return to initiator: when an approval reject or an AI-node rejection is set to "return to initiator", the process stops on the initiator's "needs revision" task with the return reason; the initiator resubmits after editing the form, or abandons
 
 #### Bug Fixes
 
+- Node output merged into instance variables now skips engine-reserved keys; a payload carrying reserved keys no longer drops the whole node output
 - Fields referenced by branch conditions are no longer stripped on submit after being hidden; routing no longer silently falls to the default branch
 - Parallel branch joins: joins proceed once in-branch approvals / sub-processes / delays finish; join wait timeouts no longer mark failures; late-arriving delays are deduplicated; nested parallel gateways are blocked at publish
 - Suspend / resume: due delays no longer advance suspended instances and resume with continuation; child-process writeback no longer advances a suspended parent; waking auto re-drives parent instances of finished sub-processes
@@ -23,10 +25,12 @@
 
 - Dameng DM8 support: dialect ships built in, new platform init scripts, one-command initialization via DB_DRIVER=dm
 - Process definition drafts end to end: save draft / discard changes / "unpublished changes" badge in the list / designer banner takeover — the live version stays untouched
+- Return to initiator: the initiator edits the form on the detail page and resubmits, or abandons; todo and "My applications" tag the document "Needs revision", on desktop and mobile alike, with the return reason delivered in the in-app notification
 
 #### Bug Fixes
 
 - Security hardening batch: upload filename sanitization and path-traversal blocks, request body size caps, cross-tenant skill-file access block, manual endpoint allowlist, comment visibility checks, skill scope allowlist
+- The mobile detail status tag now follows the instance's own end reason; a document abandoned after a return no longer shows as "Rejected"
 - Old tokens invalidated immediately after password reset / change (including same-second token refresh)
 - Non-super-admins can no longer create or recode built-in system roles; candidate list wildcard permission exemption — super-admin viewing claimable tasks no longer 403
 - Force-complete writes audit; form stats minimum skips empty groups; starter page process groups page through fully; dict pagination clamps

@@ -45,11 +45,19 @@ The full delegate loop (Zhang Wei → Li Na):
 
 ## Return
 
-When the previous step was approved in error, use "Return" to send the document back:
+When an upstream step was approved in error, use "Return" to send the document back:
 
-- Only the **last completed approval node** can be targeted — no picking arbitrary nodes, no returning straight to the initiator
+- The target can be **any completed upstream approval node**; the dialog lists only the nodes you may return to
 - The returned task is marked as returned, the target node gets a fresh todo, and form data and variables travel back with it
-- To send work back to the initiator, use "Reject" with the node's reject configured as `reject.strategy: toStarter`
+
+## Return to the initiator
+
+When the initiator has to revise the application, set the approval node's reject strategy to "Return to initiator" (`reject.strategy: toStarter`) in the designer; the approver then clicks "Reject" to send it back. The AI node's reject strategy offers the same option. After the return:
+
+- The process **stops with the initiator**: the document shows up in the initiator's todo list tagged "Needs revision" (the same tag appears under "My applications"), the detail page shows the return reason (the approver's reject comment or the AI's rejection reason), and an in-app notification is sent
+- The initiator edits the form right on the detail page (the whole form is editable) and clicks **Resubmit** — approval starts over from the first node. Clicking **Abandon** ends the document as withdrawn; it can still be restarted from that document later
+- While the document awaits revision the detail page offers no withdraw, urge or suspend — use "Abandon" to stop instead — and approvers can no longer act on it
+- When an AI node returns straight to the initiator, resubmitting unchanged input gets rejected again; a document can be returned at most 3 times, and the next rejection terminates it
 
 ## Comment attachments
 

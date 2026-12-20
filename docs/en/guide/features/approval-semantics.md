@@ -151,11 +151,11 @@ Remove-sign only touches subtasks that have **not yet been acted on** — member
 
 ### Return (Send Back)
 
-A task can be returned to the **last completed approval node** for re-processing:
+A task can be returned to a **completed upstream approval node** for re-processing:
 
-- The return target is fixed to the most recently completed `userTask` (you cannot pick a target across nodes, nor return directly to the initiator)
+- The return target is any completed upstream `userTask` (the rework region must not cross a parallel gateway); returning straight to the initiator is not supported
 - The returned task is archived as `returned`, the target node's task is rebuilt, and the form data and variables are carried back along with it
-- When you need to "return to the initiator", configure the node's reject as `reject.strategy: toStarter`
+- To "return to the initiator", configure the node's reject as `reject.strategy: toStarter` (see the Reject section below)
 
 ### Transfer / Delegate
 
@@ -207,13 +207,25 @@ The node's `configuration.reject` decides where the flow goes when an approval i
 | strategy | Behavior |
 |---|---|
 | `terminate` | Terminates the instance (default) |
-| `toStarter` | Jumps back to the start node (returns to the initiator to revise and resubmit). Not supported when any parallel gateway (fork/join/inclusive) is downstream of the chain start; rejected at deploy time |
+| `toStarter` | Return to initiator: the process stops on the initiator's "needs revision" task; the initiator resubmits after editing the form, or abandons (see below). Not supported when any parallel gateway (fork/join/inclusive) is downstream of the chain start; rejected at deploy time |
 | `toPrev` | Jumps to the previous `userTask` node for rework. Not supported when the rollback path crosses a parallel gateway (fork/join/inclusive); rejected at deploy time |
 | `toNode` | Jumps to the node named by `target` (required; must be a node ID that exists on the chain **and** be an upstream node of the current one; rollback paths crossing a parallel gateway fork/join/inclusive are rejected at deploy time) |
 
 Cross-branch rollback is rejected outright because re-entering a fork/inclusive re-dispatches tasks on every branch, and re-entering a join waits forever for sibling-branch messages that never arrive. The restriction is enforced at deploy time; legacy definitions that bypassed validation degrade at runtime to the Reject/Failure edge fallback (or termination) instead of double-dispatching.
 
 If the jump target is unreachable (conditions unmet, edge missing, etc.), it falls back to the node's Reject / Failure outgoing edges; with no outgoing edges either, the instance terminates. In multi-person modes, any single rejection triggers the reject (OR-sign first-to-act wins; countersign is a one-vote veto).
+
+### Return to initiator (toStarter)
+
+Instead of jumping back to the start node, `toStarter` creates a **"needs revision" task** for the initiator and stops the process there:
+
+- The task hangs on the start node (`taskDefKey` is the start node ID) with the initiator as assignee; if the initiator is away, the offboarding delegation rules reroute it to a delegate, who edits and resubmits. Its variables carry the reserved key `_starterResubmit` holding the return reason (the approver's reject comment or the AI's rejection reason); the key cannot be written through the task / instance variable APIs
+- On the return, the previous round's tasks in the rework region are archived and voided, and sub-instances of sub-processes in that region are voided as well
+- **Resubmit** (`POST /workflow/tasks/{id}/resubmit-returned`): the submitted form values are merged into the task snapshot (the whole form is editable, with no field-permission filtering), the task is archived with `end_reason=resubmitted`, and after the transaction commits the process is re-driven from the start node so approval nodes create tasks again
+- **Abandon** (`POST /workflow/tasks/{id}/abandon-returned`): the task is archived with `end_reason=abandoned` and the instance terminates as "withdrawn by applicant: revision abandoned"; it can be restarted from that document later
+- While the task is pending it cannot be completed through the approval APIs, nor proxy-audited, transferred, delegated or returned, and it never counts for recall eligibility; the detail response gives the assignee neither approval actions nor the initiator's withdraw / urge / suspend buttons; the instance cannot be re-driven. Neither action is available while the instance is suspended
+- The detail response carries `actionPermissions.starterResubmit` / `starterAbandon` and `currentUserActivityTask.returnReason`; on the timeline the row reads "Needs revision", then "Resubmitted" or "Abandoned". Dispatching fires a `task.assigned` event whose `reason` is the return reason, which the gflow in-app notification uses to inform the initiator
+- The AI node's `toStarter` follows the same contract: after the initiator resubmits the AI node decides again (unchanged input reuses the cached output); a document can be returned at most 3 times, and the next rejection terminates it
 
 ## CC
 
