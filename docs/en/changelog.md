@@ -6,36 +6,46 @@
 
 #### New Features
 
-- Dameng DM8 database support: built-in dm dialect with init scripts — PostgreSQL / MySQL / DM8 all work out of the box
-- Process definition drafts: modifications to published processes can be saved as drafts; concurrent deploys retry on version-key conflicts
-- Return to initiator: when an approval reject or an AI-node rejection is set to "return to initiator", the process stops on the initiator's "needs revision" task with the return reason; the initiator resubmits after editing the form, or abandons
+- Dameng DM8 database support: PostgreSQL / MySQL / DM8 all work out of the box
+- Process definition drafts: modifications to published processes can be saved as drafts and take effect on publish
+- Return to initiator: an approval reject or an AI-node rejection can send the document back to the initiator — it stops on the initiator's "needs revision" task with the return reason
+- After a return, the initiator resubmits after editing the form (approval starts over) or abandons
+
+#### Improvements
+
+- More reliable reject/return rework
+- Upcoming approval nodes are now visible on the timeline and re-ordered after a return
 
 #### Bug Fixes
 
-- Node output merged into instance variables now skips engine-reserved keys; a payload carrying reserved keys no longer drops the whole node output
-- Fields referenced by branch conditions are no longer stripped on submit after being hidden; routing no longer silently falls to the default branch
-- Parallel branch joins: joins proceed once in-branch approvals / sub-processes / delays finish; join wait timeouts no longer mark failures; late-arriving delays are deduplicated; nested parallel gateways are blocked at publish
-- Suspend / resume: due delays no longer advance suspended instances and resume with continuation; child-process writeback no longer advances a suspended parent; waking auto re-drives parent instances of finished sub-processes
-- Publish blocks empty zero-node chains
-- Form change marks filter by schema key set — injected keys no longer count as modifications
+- Parallel branch joins are more reliable — the join proceeds once in-branch items finish and no longer stalls
+- Suspend/resume is more reliable — due delays and approvals continue automatically after waking up
+- Documents waiting on a sub-process or delay are no longer visible to unrelated users
+- Approval times no longer show an ±8-hour skew; external time fields use the standard timezone-aware format
 
 ### GFlow Platform (Commercial Edition)
 
 #### New Features
 
-- Dameng DM8 support: dialect ships built in, new platform init scripts, one-command initialization via DB_DRIVER=dm
-- Process definition drafts end to end: save draft / discard changes / "unpublished changes" badge in the list / designer banner takeover — the live version stays untouched
-- Return to initiator: the initiator edits the form on the detail page and resubmits, or abandons; todo and "My applications" tag the document "Needs revision", on desktop and mobile alike, with the return reason delivered in the in-app notification
+- Dameng DM8 support: one-command initialization via DB_DRIVER=dm
+- Process definition drafts end to end: save draft / discard changes / "unpublished changes" badge in the list / designer banner takeover
+- Return to initiator: the document stops on the initiator's "needs revision" task with the return reason
+- The initiator resubmits after editing the form (approval starts over) or abandons, on desktop and mobile alike
+- Approver deduplication: when an approver has already approved earlier in the flow, their next occurrence is approved automatically (process-level switch, off by default)
+- External form data sources: dropdown fields accept API and dictionary sources, and single-line text inputs get autocomplete suggestions
+
+#### Improvements
+
+- Dark-mode polish
+- Initiate-page and mobile display improvements
+- Friendlier error messages
 
 #### Bug Fixes
 
-- Security hardening batch: upload filename sanitization and path-traversal blocks, request body size caps, cross-tenant skill-file access block, manual endpoint allowlist, comment visibility checks, skill scope allowlist
-- The mobile detail status tag now follows the instance's own end reason; a document abandoned after a return no longer shows as "Rejected"
-- Old tokens invalidated immediately after password reset / change (including same-second token refresh)
-- Non-super-admins can no longer create or recode built-in system roles; candidate list wildcard permission exemption — super-admin viewing claimable tasks no longer 403
-- Force-complete writes audit; form stats minimum skips empty groups; starter page process groups page through fully; dict pagination clamps
-- UI: dark mode overhaul; approval panel no longer overwritten by slow responses; start drawer clears the previous form; unauthorized processes hidden from the start page; long tree-node names no longer push out actions; designer save button label follows process state
-
+- Mobile document status labels are more accurate
+- Dictionary fields over the column limit get a friendly message instead of a system error
+- Old sessions are invalidated immediately after a password reset or change
+- Upload and access-control hardening
 ## v1.4.5 · 2026-11-28
 
 ### GFlow Engine (Open-Source Engine)
