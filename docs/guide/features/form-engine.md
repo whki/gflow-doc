@@ -104,7 +104,7 @@
 ## 与流程的联动
 
 - **条件路由**：设计器条件抽屉自动联想表单字段（`msg.days`），见[流程设计器](/guide/features/designer)
-- **字段权限**：`userTask` 的 `additionalInfo.formPermissions` 按字段 key 控制三种视图的可见/可编辑
+- **字段权限**：`userTask` 的 `additionalInfo.formPermissions` 按字段 key 控制三种视图的可见/可编辑；字段级 `fillableBy: "approver"` 表示仅审批人填写（发起 / 退回重提不可写，审批节点缺省可编辑）
 - **模板引用**：`formKey` 指向 `forms` 表里的模板（`code / name / schema_json`），多个流程共享一份表单定义，改一处全部生效
 
 ## 外部表单
