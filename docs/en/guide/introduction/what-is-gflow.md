@@ -29,7 +29,7 @@ GFlow Engine and GFlow Platform share the same DSL and data model; the only diff
 - **Complete Chinese-style approval semantics**: OR-sign (any), countersign (all, one-vote veto), sequential approval, vote (majority/ratio/vote-count), dynamic add-sign/remove-sign, transfer, delegate, claim/grab, return to the previous node, withdraw, suspend/resume, and overdue reminders.
 - **7 core tables**: Runtime and history are kept on separate tracks; the [data model](/en/guide/data-model/) is clear at a glance.
 - **Multi-tenant**: `tenant_id` isolation across the entire chain, with rule chain execution pools partitioned by tenant.
-- **Pluggable identity system**: Implement `IdentityService` to connect your real users/roles/departments (approvers resolved by role, department, or multi-level manager).
+- **Pluggable identity system**: Implement `IdentityService` to connect your real users/roles/departments (approvers resolved by role, department, department head, direct manager, and multi-level chains).
 - **Pluggable database dialects**: PostgreSQL / MySQL / Dameng DM8 are built in; other databases can be adapted on your own through the `DialectProvider` dialect extension point.
 - **Process definition versioning**: The same `process_key` keeps multiple published versions with an increasing `version`; existing instances keep running on the old version.
 - **Lightweight deployment**: No mandatory external middleware (Redis distributed locking is optional), a single Go binary — well suited for embedding into existing applications.

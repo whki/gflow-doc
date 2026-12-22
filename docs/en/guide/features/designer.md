@@ -13,7 +13,7 @@ A homegrown tree-based process designer — interactions business administrators
 
 ### Approver de-duplication in basic settings
 
-When the same approver appears at several nodes of a process (for example a manager in both "Department approval" and "Final review"), turn on **approver de-duplication**: once that approver has approved at an earlier node, the later occurrence is approved automatically and no second to-do is created.
+When the same approver appears at several nodes of a process (for example a department head in both "Department approval" and "Final review"), turn on **approver de-duplication**: once that approver has approved at an earlier node, the later occurrence is approved automatically and no second to-do is created.
 
 - Off by default; existing behavior is unchanged
 - Only a recorded **approval** counts. Votes voided by a return or rejection do not, so the approver reviews again when the flow re-runs
@@ -50,11 +50,13 @@ Taking the approval node as an example:
 
 | Option | Description |
 |---|---|
-| Approver | Specific members / roles / direct supervisor / multi-level supervisor / initiator's choice / initiator (department candidate pools are supported by the engine DSL but not yet exposed in the designer) |
+| Approver | Specific members / department head (primary department · first-level department · specified departments) / direct manager / role / department / multi-level department head / multi-level direct manager / initiator's choice / initiator |
 | Approval method | Single / OR-sign / countersign (unanimous) / sequential / vote (majority · percentage · count); the vote threshold defaults to majority and can be fine-tuned by hand-writing `voteRule` JSON |
 | Form permissions | Per-field hidden / read-only / editable (written into the DSL `formPermissions`) |
 | Action permissions | Approve/reject are always available; every other action (transfer / return / delegate / add-remove sign / expedite / comment / awaken) has its own toggle, off by default; "Upload attachment" lets handlers attach [evidence files](/en/guide/features/approval-actions#comment-attachments) in the approve/reject/return dialogs — attachments land with the comment row and show on the timeline |
 | Timeout | Deadline duration + overdue action (remind / auto-approve / auto-reject), measured from the moment each task is created and handled uniformly by gflow's scheduled sweeps |
+
+> **Department head** and **direct manager** are two independent relationships. Department heads come from `departments.leader_id` on the department tree (primary scope walks up from the initiator's primary department; first-level takes the top-level department's head; specified takes each selected department's head, deduplicated). Direct managers come from the person's `users.manager_id` chain (maintained in User Management or filled by directory sync). When either type resolves to nobody, the node's "empty approver" policy applies.
 
 ## Field Permissions
 

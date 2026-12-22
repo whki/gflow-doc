@@ -20,7 +20,7 @@ const matrixGroups = [
   },
   {
     title: '审批人类型',
-    items: ['指定成员', '角色', '部门', '直属主管', '多级主管', '发起人自选', '发起人本人'],
+    items: ['指定成员', '部门负责人', '直属上级', '角色', '指定部门', '连续多级部门负责人', '连续多级直属上级', '发起人自选', '发起人本人'],
   },
   {
     title: '实例级操作',
@@ -28,7 +28,7 @@ const matrixGroups = [
   },
   {
     title: '自审策略（审批人=发起人）',
-    items: ['不过滤 none（缺省）', '移除发起人 skip', '保留发起人 autoApprove', '转直属主管', '转部门主管'],
+    items: ['不过滤 none（缺省）', '移除发起人 skip', '保留发起人 autoApprove', '转直属上级', '转部门负责人'],
   },
 ]
 </script>
@@ -113,7 +113,7 @@ flowchart LR
 | `none` | 缺省，不过滤，发起人照常出现在审批人中 |
 | `skip` | 移除发起人，直接到下一节点（`initiatorSelf` 审批人配 `skip` 会无人可审，部署期校验拒绝）；角色/部门候选池中发起人是成员时同样从候选中剔除 |
 | `autoApprove` | 发起人的任务创建即由系统按通过办结，审批记录注明「发起人自动通过」；或签场景下发起人的票计入或签判定（候选池认领型任务不受影响，认领后正常审批） |
-| `delegateToManager` | 发起人的任务转交其直接上级；角色/部门候选池中发起人是成员时替换为上级参与候选 |
+| `delegateToManager` | 发起人的任务转交其直属上级（人员资料 `users.manager_id`；未设置直属上级时回退部门负责人链）；角色/部门候选池中发起人是成员时替换为直属上级参与候选 |
 | `delegateToDeptManager` | 发起人的任务转交部门负责人；角色/部门候选池中发起人是成员时替换为部门负责人参与候选 |
 
 ## 审批人解析
@@ -124,14 +124,18 @@ flowchart LR
 |---|---|
 | `user` | `userIds` 直接给用户 ID |
 | `role` / `dept` | 按角色/部门查用户，产生待认领任务 |
-| `manager` | 发起人的第 `levels` 级主管（默认 1 级） |
-| `multiLevelManager` | 发起人的多级主管：`levels > 0` 固定审批到第 N 级，`levels < 0` 直到最上层 |
+| `manager`（部门负责人） | 按 `scope` 解析：缺省/`primary` 从发起人主部门沿部门树向上取第一个非本人且启用的部门负责人，`levels=N` 取第 N 级（默认 1，仅 `primary` 生效）；`firstLevel` 取发起人主部门所在一级（顶层）部门负责人；`specified` 取 `deptIds` 所列各部门负责人并去重 |
+| `directManager`（直属上级） | 沿人员资料中的直属上级链（`users.manager_id`）解析，`levels=N` 取第 N 级（缺省 1）；直属上级不存在、已停用或为本人时自动上溯；找不到时按节点 `emptyApproverPolicy` 处理 |
+| `multiLevelManager`（连续多级部门负责人） | 沿部门负责人链展开：`levels > 0` 取第 1~N 级全部参与审批，`levels < 0` 逐级向上直到最上层 |
+| `multiLevelDirectManager`（连续多级直属上级） | 沿人员直属上级链展开，`levels` 语义同 `multiLevelManager` |
 | `initiatorSelect` | 发起人提交时自选：`expression` 表达式模板（如 `${msg.selectedUsers}`）从流程变量解析审批人 |
 | `initiatorSelf` | 发起人本人（自审场景） |
 
+> 部门负责人链与人员直属上级是两套独立关系：前者取部门树的 `departments.leader_id`，后者取用户资料的 `users.manager_id`。两类审批人解析不到可用人选时都按节点 `emptyApproverPolicy` 兜底。
+
 ## 审批人为空兜底（emptyApproverPolicy）
 
-解析结果为**空集合**（角色下暂无成员、发起人未自选到人、自审过滤后无人）时，节点按 `configuration.emptyApproverPolicy` 兜底，实例按策略兜底处理，不会因审批人为空而失败：
+解析结果为**空集合**（角色下暂无成员、发起人未自选到人、自审过滤后无人、部门负责人或直属上级解析不到等）时，节点按 `configuration.emptyApproverPolicy` 兜底，实例按策略兜底处理，不会因审批人为空而失败：
 
 | 策略 | 行为 |
 |---|---|
@@ -188,7 +192,7 @@ flowchart LR
 | 终止 | `terminated` | 管理员强杀，记录 `end_reason` |
 | 完成 | `completed` | 正常走完 end 节点，归档入历史表 |
 
-**后续审批节点预测（`upcoming`）**：活态实例的详情响应带 `upcoming` 字段——从活跃节点沿 Success 出边向前遍历，预测后续审批节点（`nodeId` / `nodeName` / `approverType` / `assignees` / `unresolved`）。预测非承诺：转办、加签都可能改变实际走向；条件分支处截断，发起人自选在变量未落定时 `unresolved` 为 `initiatorSelect`。
+**后续审批节点预测（`upcoming`）**：活态实例的详情响应带 `upcoming` 字段——从活跃节点沿 Success 出边向前遍历，按节点配置解析并预测后续审批节点（`nodeId` / `nodeName` / `approverType` / `assignees` / `unresolved`），支持部门负责人（含各 `scope`）、直属上级、连续多级等全部审批人类型。预测非承诺：转办、加签都可能改变实际走向；条件分支无法按当前变量确定性求值时截断，发起人自选在变量未落定时 `unresolved` 为 `initiatorSelect`，解析不到可用审批人时 `unresolved` 为 `noAssignee`。
 
 ## 超时（timeout）
 

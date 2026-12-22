@@ -85,7 +85,7 @@ Rule of thumb: **reuse across flows → automation; lightweight in-process → s
 ## Typical Composition
 
 ```
-Initiate → Direct supervisor → Conditional branch
+Initiate → Department head → Conditional branch
                       ├─ msg.amount ≤ 5000 → automation(book entry) → CC Finance → End
                       └─ default → Department manager countersign → aiAgent(risk pre-screen)
                                    ├─ low  → automation(book entry) → End
@@ -95,7 +95,7 @@ Initiate → Direct supervisor → Conditional branch
 A time-driven composition (probation confirmation):
 
 ```
-Initiate (onboarding) → HR approval → delay(90 days) → Direct supervisor (probation review)
+Initiate (onboarding) → HR approval → delay(90 days) → Direct manager (probation review)
                          ├─ approved → httpCall(provision IT account) → automation(sync roster + notify) → End
                          └─ rejected (toStarter) → initiator revises and resubmits
 ```

@@ -84,7 +84,7 @@ components.Services.Register(components.ServiceFuncDef{
 ## 典型组合
 
 ```
-发起 → 直属主管 → 条件分支
+发起 → 部门负责人 → 条件分支
                       ├─ msg.amount ≤ 5000 → automation(入账) → 抄送财务 → 结束
                       └─ 默认 → 部门经理会签 → aiAgent(风险预审)
                                    ├─ low  → automation(入账)   → 结束
@@ -94,7 +94,7 @@ components.Services.Register(components.ServiceFuncDef{
 时间维度的组合（试用期转正）：
 
 ```
-发起(入职) → HR 审批 → delay(90 天) → 直属主管(转正评估)
+发起(入职) → HR 审批 → delay(90 天) → 直属上级(转正评估)
                          ├─ 通过 → httpCall(开通 IT 账号) → automation(同步花名册 + 通知) → 结束
                          └─ 驳回(toStarter) → 发起人修改后重新提交
 ```

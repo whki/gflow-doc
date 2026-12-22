@@ -34,7 +34,7 @@ Approval action endpoints (claim / approve / reject / transfer / delegate / add-
 | Method | Path | Description |
 |---|---|---|
 | GET | `/` | Paginated query (runtime and archive tables are automatically merged in the response) |
-| GET | `/{id}` | Instance details (approval timeline plus the `upcoming` forecast of future approval nodes) |
+| GET | `/{id}` | Instance details (variables, current node, and basic fields) |
 | POST | `/start` | **Start an instance** (processKey + businessKey + variables; returns `data.instanceId`) |
 | POST | `/{id}/submit-draft` | **Submit a draft** (only draft instances can be submitted; the creator/initiator scope is strictly enforced by the engine; permission `workflow:instance:start` or `approval:create`) |
 | POST | `/{id}/suspend` · `/{id}/activate` | Suspend / resume |
@@ -51,7 +51,9 @@ Approval action endpoints (claim / approve / reject / transfer / delegate / add-
 | PUT | `/{id}/variables/{variableName}` | Update a single process variable |
 | DELETE | `/{id}/variables/{variableName}` | Delete a single process variable |
 | GET | `/todo` `/done` `/cc` `/applications` | My to-dos / completed / CC / my applications |
-| GET | `/{id}/detail` | Approval details (trail + form + permissions) |
+| GET | `/{id}/detail` | Approval details (trail + form + permissions; live instances include the `upcoming` forecast) |
+
+> The `/detail` response of a live instance carries `upcoming` (upcoming approval node forecast), resolving future approvers with every configured approver type — including department heads (all `scope` values), direct managers, and multi-level chains. Entries that cannot resolve carry `unresolved` (`noAssignee` / `initiatorSelect`, etc.). The forecast is not a promise: transfers/add-signs and runtime conditions can change the actual path.
 
 ## Tasks `/api/v1/workflow/tasks`
 

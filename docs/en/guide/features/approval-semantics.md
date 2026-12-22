@@ -20,7 +20,7 @@ const matrixGroups = [
   },
   {
     title: 'Approver types',
-    items: ['Specific members', 'Role', 'Department', 'Direct manager', 'Multi-level manager', 'Initiator-selected', 'The initiator themselves'],
+    items: ['Specific members', 'Department head', 'Direct manager', 'Role', 'Department', 'Multi-level department head', 'Multi-level direct manager', 'Initiator-selected', 'The initiator themselves'],
   },
   {
     title: 'Instance-level operations',
@@ -113,7 +113,7 @@ When the initiator appears in the approval chain, the node's configured `selfApp
 | `none` | Default, no filtering; the initiator stays in the approver list as usual |
 | `skip` | Remove the initiator and go straight to the next node (an `initiatorSelf` approver paired with `skip` leaves nobody to review and is rejected by deploy-time validation); in a role/dept claim pool the initiator is likewise removed from the candidates |
 | `autoApprove` | The initiator's task is auto-approved by the system on creation and archived as approved with a system comment; in or-sign mode the initiator's ticket counts toward the decision (claim-pool tasks are unaffected: claim, then approve manually) |
-| `delegateToManager` | The initiator's task is handed to their direct manager; in a role/dept claim pool the initiator is replaced by the manager among the candidates |
+| `delegateToManager` | The initiator's task is handed to their direct manager (from `users.manager_id`; falls back to the department-head chain when unset); in a role/dept claim pool the initiator is replaced by the direct manager among the candidates |
 | `delegateToDeptManager` | The initiator's task is handed to the department head; in a role/dept claim pool the initiator is replaced by the department head among the candidates |
 
 ## Approver Resolution
@@ -124,14 +124,18 @@ Tasks are created from the node's `configuration.approver` `type`. The candidate
 |---|---|
 | `user` | `userIds` provides user IDs directly |
 | `role` / `dept` | Looks up users by role/department, producing to-be-claimed tasks |
-| `manager` | The initiator's Nth-level manager via `levels` (level 1 by default) |
-| `multiLevelManager` | The initiator's managers across multiple levels: `levels > 0` pins approval at level N, `levels < 0` walks up to the top |
+| `manager` (department head) | Resolves by `scope`: default/`primary` walks up from the initiator's primary department to the first active department head who is not the initiator, with `levels=N` taking the Nth level (default 1, effective for `primary` only); `firstLevel` takes the head of the top-level department containing the initiator's primary department; `specified` takes the head of each department in `deptIds`, deduplicated |
+| `directManager` (direct manager) | Follows the person's direct-manager chain (`users.manager_id`), with `levels=N` taking the Nth level (default 1); a missing, disabled, or self manager is skipped upward; when none resolves, the node's `emptyApproverPolicy` applies |
+| `multiLevelManager` (multi-level department head) | Walks the department-head chain: `levels > 0` includes levels 1..N all as approvers, `levels < 0` walks up to the top |
+| `multiLevelDirectManager` (multi-level direct manager) | Walks the person's direct-manager chain, with the same `levels` semantics as `multiLevelManager` |
 | `initiatorSelect` | Chosen by the initiator at submission: the `expression` template (e.g. `${msg.selectedUsers}`) resolves the approvers from process variables |
 | `initiatorSelf` | The initiator themselves (self-approval scenario) |
 
+> The department-head chain and the person's direct-manager relationship are independent: the former reads `departments.leader_id` on the department tree, the latter reads `users.manager_id` on the user profile. When either resolves to no usable approver, the node falls back per `emptyApproverPolicy`.
+
 ## Empty-approver Fallback (emptyApproverPolicy)
 
-When resolution yields an **empty set** (a role with no members, no approver selected by the initiator, everyone filtered out by self-approval), the node falls back per `configuration.emptyApproverPolicy` — the instance is handled by the fallback policy and does not fail for lack of an approver:
+When resolution yields an **empty set** (a role with no members, no approver selected by the initiator, everyone filtered out by self-approval, no department head or direct manager resolved, etc.), the node falls back per `configuration.emptyApproverPolicy` — the instance is handled by the fallback policy and does not fail for lack of an approver:
 
 | Policy | Behavior |
 |---|---|
@@ -184,7 +188,7 @@ The initiator can **withdraw** an in-flight application: the instance terminates
 | Terminate | `terminated` | Force-killed by an administrator; `end_reason` is recorded |
 | Complete | `completed` | Finishes normally through the end node and is archived into the history tables |
 
-**Upcoming node forecast (`upcoming`)**: the detail response of a live instance carries an `upcoming` field — walking forward from the active nodes along Success edges, it forecasts the upcoming approval nodes (`nodeId` / `nodeName` / `approverType` / `assignees` / `unresolved`). The forecast is not a promise: transfers and add-signs can change the actual path; it truncates at conditional branches, and initiator-selected nodes report `unresolved: initiatorSelect` until the variables settle.
+**Upcoming node forecast (`upcoming`)**: the detail response of a live instance carries an `upcoming` field — walking forward from the active nodes along Success edges, it resolves and forecasts the upcoming approval nodes (`nodeId` / `nodeName` / `approverType` / `assignees` / `unresolved`) using every configured approver type, including department heads (all `scope` values), direct managers, and multi-level chains. The forecast is not a promise: transfers and add-signs can change the actual path; it truncates when a conditional branch cannot be evaluated deterministically with the current variables, initiator-selected nodes report `unresolved: initiatorSelect` until the variables settle, and nodes with no resolvable approver report `unresolved: noAssignee`.
 
 ## Timeout (timeout)
 

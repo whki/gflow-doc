@@ -45,7 +45,7 @@ JWT Bearer Token（`Authorization: Bearer <token>`），登录接口换取。所
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | GET | `/` | 分页查询（运行表与归档表自动合并返回） |
-| GET | `/{id}` | 实例详情（含审批时间线与后续审批节点预测 `upcoming`） |
+| GET | `/{id}` | 实例详情（变量、当前节点等基础信息） |
 | POST | `/start` | **发起实例**（processKey + businessKey + variables；返回 `data.instanceId` 与 `data.duplicated`）——同流程同 businessKey 重复发起幂等返回既有实例（`duplicated: true`），跨流程撞 businessKey 返回 409 |
 | POST | `/{id}/submit-draft` | **提交草稿**（仅 draft 实例可提交；创建者/发起人范围由引擎强校验，权限 `workflow:instance:start` 或 `approval:create`） |
 | POST | `/{id}/suspend` · `/{id}/activate` | 挂起 / 恢复 |
@@ -63,7 +63,9 @@ JWT Bearer Token（`Authorization: Bearer <token>`），登录接口换取。所
 | PUT | `/{id}/variables/{variableName}` | 更新单个流程变量 |
 | DELETE | `/{id}/variables/{variableName}` | 删除单个流程变量 |
 | GET | `/todo` `/done` `/cc` `/applications` | 我的待办 / 已办 / 抄送 / 我发起的 |
-| GET | `/{id}/detail` | 审批详情（轨迹 + 表单 + 权限） |
+| GET | `/{id}/detail` | 审批详情（轨迹 + 表单 + 权限；活态实例含后续审批节点预测 `upcoming`） |
+
+> 活态实例的审批详情响应带 `upcoming`（后续审批节点预测），按节点配置的审批人类型解析后续审批人，支持部门负责人（含各 `scope`）、直属上级、连续多级等全部类型；解析不到时条目以 `unresolved` 标识（`noAssignee` / `initiatorSelect` 等）。预测非承诺，转办/加签与运行期条件可能改变实际走向。
 
 ## 任务 `/api/v1/workflow/tasks`
 

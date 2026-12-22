@@ -14,17 +14,21 @@ The marker for where a process begins, generated automatically by the Process De
 
 The core node: when the process reaches it, a todo is created for the approvers, and only approval lets the process continue.
 
-**Who approves (`approver`, seven types)**:
+**Who approves (`approver`, nine types)**:
 
 | Type | Description |
 |---|---|
 | `user` — specific members | A fixed list in `userIds`; the people must be chosen before publishing |
 | `role` — specific role | Members are expanded from `roleIds` at runtime, producing "to be claimed" tasks |
 | `dept` — specific department | Members are expanded from `deptIds` at runtime, producing "to be claimed" tasks |
-| `manager` — direct manager | The initiator's Nth-level manager via `levels` (level 1 by default); **the process fails if the org hierarchy is not deep enough** — it is never silently skipped |
-| `multiLevelManager` — multi-level manager | `levels > 0` pins approval at level N; `levels < 0` walks up level by level until the top of the organization (stopping naturally when it runs out) |
+| `manager` — department head | Resolves by `scope`: default/`primary` walks up from the initiator's primary department to the first active head who is not the initiator, with `levels=N` taking the Nth level (default 1, effective for `primary` only); `firstLevel` takes the top-level department's head; `specified` takes the head of each department in `deptIds`, deduplicated. Falls back to `emptyApproverPolicy` when none resolves |
+| `directManager` — direct manager | Follows the person's direct-manager chain (`users.manager_id`) to the Nth level (default 1); a missing, disabled, or self manager is skipped upward; falls back to `emptyApproverPolicy` when none resolves |
+| `multiLevelManager` — multi-level department head | Walks the department-head chain: `levels > 0` includes levels 1..N all as approvers; `levels < 0` walks up to the top |
+| `multiLevelDirectManager` — multi-level direct manager | Walks the person's direct-manager chain, with the same `levels` semantics as `multiLevelManager` |
 | `initiatorSelect` — initiator-selected | `expression` is an expression template (e.g. `${msg.selectedUsers}`); approvers are resolved from process variables at submission, and at least 1 person must resolve; multiple selection is supported |
 | `initiatorSelf` — the initiator themselves | The approver is the initiator |
+
+> **Department heads** (from `departments.leader_id` on the department tree) and **direct managers** (from `users.manager_id` on the user profile, maintained in User Management or filled by directory sync) are two independent relationships. Department heads resolve from the primary department when a person belongs to several departments.
 
 **How multiple approvers count as passed (`approveMode`)**: `single` (default) / `any` OR-sign (any one approves) / `all` countersign (everyone approves, one-vote veto) / `sequential` (reviewed one by one in order) / `vote` (passes at the `voteRule` threshold: `majority` / `percent` / `count`; majority when unset). See [Approval Semantics](/en/guide/features/approval-semantics) for details.
 
@@ -32,7 +36,7 @@ The core node: when the process reaches it, a todo is created for the approvers,
 
 - Timeout (`timeout`): `dueInMinutes` deadline duration + `action` overdue action (`remind` / `autoApprove` / `autoReject`), measured from the moment each task is created and handled uniformly by the platform's overdue sweep
 - Reject (`reject`): `strategy` is `terminate` (default) / `toStarter` back to the initiator / `toPrev` previous node / `toNode` a specified node (with `target`); if the jump target is unreachable it falls back to the node's Reject/Failure outgoing edges, and terminates when there is none
-- Self-approval (`selfApproval`), for when the approver happens to be the initiator: `none` no filtering (default) / `skip` remove the initiator / `autoApprove` keep the initiator / `delegateToManager` hand over to the direct manager / `delegateToDeptManager` hand over to the department head
+- Self-approval (`selfApproval`), for when the approver happens to be the initiator: `none` no filtering (default) / `skip` remove the initiator / `autoApprove` keep the initiator / `delegateToManager` hand over to the direct manager (falls back to the department head when unset) / `delegateToDeptManager` hand over to the department head
 - Empty-approver fallback (`emptyApproverPolicy`), for when no approver resolves: `tenant_admin` route to the tenant admin (default) / `auto_approve` complete as approved by the system / `park` park the task awaiting assignment (an admin assigns it directly in task monitoring)
 - Field permissions: control whether each form field is editable / read-only / hidden for this approver (read-only and hidden fields are never overwritten on submission)
 - Action permissions: show or hide buttons such as transfer, add-sign, return, and urge; at the flow level there are additionally the recall switch (`recall`, enabled by default, governing in-flight recall by approvers only) and the admin proxy-audit switch (`proxyAudit`, enabled by default; only an explicit change disables proxy auditing for that flow)
@@ -40,6 +44,8 @@ The core node: when the process reaches it, a todo is created for the approvers,
 ### CC Node (ccTask)
 
 Notifies relevant people about the process, **without blocking it**. The CC list `ccUserIds` supports two kinds of entries: static user IDs, or `${msg.xxx}` form-variable expression templates — evaluated against process variables at submission; a string result is taken as a single recipient and an array result is flattened item by item (e.g. `"${msg.ccList}"`, letting the initiator decide whom to CC on the initiation page; an empty list simply skips CC).
+
+The two kinds can live in the same list and **stack**: in the designer's CC node, "specific members" and "initiator's own choice" can both be enabled; recipients are merged at runtime and a person is only CC'd once.
 
 **Form permissions**: control which form fields CC recipients can see when viewing the details (read-only / hidden; all fields read-only by default). CC is informational in nature — there is no "edit" semantics.
 
@@ -117,7 +123,7 @@ For developers who write DSL directly; when the designer saves, it also writes f
 }
 ```
 
-- `approver`: the approver configuration. `type` is `user` / `role` / `dept` / `manager` / `multiLevelManager` / `initiatorSelect` / `initiatorSelf`, consuming `userIds` / `roleIds` / `deptIds` / `levels` (`manager` ends at level N; `multiLevelManager` pins level N when positive and walks to the top when negative) / `expression` (`initiatorSelect` takes a `${msg.xxx}` expression template; gflow writes `${msg.selectedUsers}`) depending on the type
+- `approver`: the approver configuration. `type` is `user` / `role` / `dept` / `manager` / `directManager` / `multiLevelManager` / `multiLevelDirectManager` / `initiatorSelect` / `initiatorSelf`, consuming `userIds` / `roleIds` / `deptIds` / `levels` (`manager`/`directManager` take level N; `multiLevelManager`/`multiLevelDirectManager` take levels 1..N when positive and walk to the top when negative) / `scope` (`manager` only: `primary` default / `firstLevel` / `specified`) / `expression` (`initiatorSelect` takes a `${msg.xxx}` expression template; gflow writes `${msg.selectedUsers}`) depending on the type
 - `approveMode`: `single` (default) / `any` / `all` / `sequential` / `vote`; `vote` pairs with `voteRule`: `{ "type": "majority|percent|count", "value": N }` (percent takes 0–100, count is a fixed number of votes, majority ignores value and applies when unset)
 - `selfApproval`: `none` (default) / `skip` / `autoApprove` / `delegateToManager` / `delegateToDeptManager`
 - `emptyApproverPolicy`: the fallback when approver resolution yields an empty set — `tenant_admin` (default, routed to the tenant admins; auto-approves when the initiator is the only admin) / `auto_approve` (completed as approved by the system, with an audit trail) / `park` (parked awaiting assignment); the task variables carry a `fallback_*` trail

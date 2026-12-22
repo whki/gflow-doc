@@ -69,7 +69,7 @@ An in-flight task (active / pending) can be suspended (`suspended`) and resumed;
 
 ## How Add-Sign Is Stored
 
-When the manager adds a front approver zhangwei during approval:
+When the department head adds a front approver zhangwei during approval:
 
 ```
 wf_task: main task (parent_id=NULL, status=active)

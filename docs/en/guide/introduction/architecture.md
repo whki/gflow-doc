@@ -30,7 +30,7 @@ In-flight instances and tasks keep only the minimal set of fields needed for han
 
 ### Identity Decoupled from the Engine
 
-The engine is not bound to any user system. For tasks initiated by role / department / manager, the assignee is always resolved through the `service.IdentityService` interface — in production, inject the host application's own implementation to plug into your real organization structure. GFlow ships with a complete built-in implementation (users / roles / departments / positions / multi-tenancy).
+The engine is not bound to any user system. For tasks initiated by role / department / department head / direct manager, the assignee is always resolved through the `service.IdentityService` interface — in production, inject the host application's own implementation to plug into your real organization structure. GFlow ships with a complete built-in implementation (users / roles / departments / positions / multi-tenancy).
 
 ### The DSL Is the Single Source of Truth
 

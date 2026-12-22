@@ -14,17 +14,21 @@
 
 核心节点：流程走到这里时给审批人创建待办，审批通过才继续往下走。
 
-**谁来审批（`approver`，七种类型）**：
+**谁来审批（`approver`，九种类型）**：
 
 | type | 说明 |
 |---|---|
 | `user` 指定成员 | `userIds` 固定名单，发布前必须选好人 |
 | `role` 指定角色 | 运行时按 `roleIds` 展开成员，产生"待认领"任务 |
 | `dept` 指定部门 | 运行时按 `deptIds` 展开成员，产生"待认领"任务 |
-| `manager` 直属主管 | 发起人的第 `levels` 级主管（默认 1 级）；**组织层级不足时流程失败**，不会静默跳过 |
-| `multiLevelManager` 多级主管 | `levels > 0` 固定审批到第 N 级；`levels < 0` 逐级向上直到最上层（组织到顶自然停止） |
+| `manager` 部门负责人 | 按 `scope` 解析：缺省/`primary` 从发起人主部门沿部门树向上取第一个非本人且启用的负责人，`levels=N` 取第 N 级（默认 1，仅 `primary` 生效）；`firstLevel` 取主部门所在一级（顶层）部门负责人；`specified` 取 `deptIds` 所列各部门负责人并去重。找不到时按 `emptyApproverPolicy` 处理 |
+| `directManager` 直属上级 | 沿人员资料中的直属上级链（`users.manager_id`）取第 `levels` 级（默认 1）；不存在、已停用或为本人时自动上溯，找不到时按 `emptyApproverPolicy` 处理 |
+| `multiLevelManager` 连续多级部门负责人 | 沿部门负责人链展开：`levels > 0` 取第 1~N 级全部参与审批；`levels < 0` 逐级向上直到最上层 |
+| `multiLevelDirectManager` 连续多级直属上级 | 沿人员直属上级链展开，`levels` 语义同 `multiLevelManager` |
 | `initiatorSelect` 发起人自选 | `expression` 为表达式模板（如 `${msg.selectedUsers}`），发起时从流程变量解析审批人，必须至少解析出 1 人，支持多选 |
 | `initiatorSelf` 发起人本人 | 审批人就是发起人自己 |
+
+> **部门负责人**（取部门树 `departments.leader_id`）与**直属上级**（取用户资料 `users.manager_id`，可在用户管理维护或由通讯录同步回填）是两套独立关系。部门负责人按主部门解析，一人多部门时只认主部门。
 
 **多人怎么算过（`approveMode`）**：`single` 单人（缺省）/ `any` 或签（任一通过）/ `all` 会签（全员通过，一票否决）/ `sequential` 顺序审批（按顺序逐个审）/ `vote` 票签（按 `voteRule` 阈值通过：`majority` 过半 / `percent` 百分比 / `count` 固定票数，未配时按过半）。详见[审批语义](/guide/features/approval-semantics)。
 
@@ -32,7 +36,7 @@
 
 - 超时（`timeout`）：`dueInMinutes` 截止时长 + `action` 逾期动作（`remind` 提醒 / `autoApprove` 自动通过 / `autoReject` 自动拒绝），相对每个任务创建时刻计时，由平台逾期巡检统一处理
 - 驳回（`reject`）：`strategy` 取 `terminate` 终止流程（缺省）/ `toStarter` 回发起人 / `toPrev` 上一节点 / `toNode` 指定节点（配 `target`）；跳转目标不可达时按节点 Reject/Failure 出边兜底，无出边则终止
-- 自审（`selfApproval`）：审批人恰好是发起人时——`none` 不过滤（缺省）/ `skip` 移除发起人 / `autoApprove` 保留发起人 / `delegateToManager` 转交直接上级 / `delegateToDeptManager` 转交部门负责人
+- 自审（`selfApproval`）：审批人恰好是发起人时——`none` 不过滤（缺省）/ `skip` 移除发起人 / `autoApprove` 保留发起人 / `delegateToManager` 转交直属上级（未设置时回退部门负责人）/ `delegateToDeptManager` 转交部门负责人
 - 审批人为空兜底（`emptyApproverPolicy`）：解析不到审批人时——`tenant_admin` 转交租户管理员（缺省）/ `auto_approve` 系统按通过办结 / `park` 挂起待指派（管理员在任务监控里直接指派）
 - 字段权限：控制该审批人对表单字段的 可编辑 / 只读 / 隐藏（提交时只读和隐藏字段不会被覆盖）
 - 动作权限：转办、委派、加签、退回、催办等按钮的显隐；流程级另有收回（`recall`，缺省开启，仅作用于审批人在途收回）与管理员代审（`proxyAudit`，缺省开启，显式关闭后该流程不可代审）开关
@@ -40,6 +44,8 @@
 ### 抄送节点（ccTask）
 
 把流程知会给相关人员，**不阻塞流程**。抄送名单 `ccUserIds` 支持两种写法：静态 userId 列表；或 `${msg.xxx}` 表单变量表达式模板项——发起时按流程变量求值，结果为字符串取单值、为数组则自动摊平逐个抄送（如 `"${msg.ccList}"`，由发起人在发起页决定抄给谁，名单为空时不抄送）。
+
+两类写法可以写在同一个列表里**叠加**：设计器的抄送节点中「指定成员」与「发起人自选」可同时配置，运行时合并抄送，重复的人只抄送一次。
 
 **表单权限**：控制抄送人查看详情时能看到的表单字段（只读 / 隐藏，默认全部只读）。抄送是知会性质，没有"编辑"语义。
 
@@ -117,7 +123,7 @@
 }
 ```
 
-- `approver`：审批人，`type` 取 `user` / `role` / `dept` / `manager` / `multiLevelManager` / `initiatorSelect` / `initiatorSelf`，按类型消费 `userIds` / `roleIds` / `deptIds` / `levels`（`manager` 取第 N 级；`multiLevelManager` 正数固定到第 N 级、负数直到最上层）/ `expression`（`initiatorSelect` 填 `${msg.xxx}` 表达式模板，gflow 写 `${msg.selectedUsers}`）
+- `approver`：审批人，`type` 取 `user` / `role` / `dept` / `manager` / `directManager` / `multiLevelManager` / `multiLevelDirectManager` / `initiatorSelect` / `initiatorSelf`，按类型消费 `userIds` / `roleIds` / `deptIds` / `levels`（`manager`/`directManager` 取第 N 级；`multiLevelManager`/`multiLevelDirectManager` 正数取第 1~N 级、负数直到最上层）/ `scope`（仅 `manager`：`primary` 缺省 / `firstLevel` / `specified`）/ `expression`（`initiatorSelect` 填 `${msg.xxx}` 表达式模板，gflow 写 `${msg.selectedUsers}`）
 - `approveMode`：`single`（缺省）/ `any` / `all` / `sequential` / `vote`；`vote` 配 `voteRule`：`{ "type": "majority|percent|count", "value": N }`（percent 取 0~100，count 为票数，majority 不消费 value，缺省按过半）
 - `selfApproval`：`none`（缺省）/ `skip` / `autoApprove` / `delegateToManager` / `delegateToDeptManager`
 - `emptyApproverPolicy`：审批人解析为空集合时的兜底——`tenant_admin`（缺省，转交租户管理员；发起人是唯一管理员时自动通过）/ `auto_approve`（系统按通过办结并留痕）/ `park`（挂起待指派）；任务变量写 `fallback_*` 四件套留痕

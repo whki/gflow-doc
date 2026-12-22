@@ -69,7 +69,7 @@ stateDiagram-v2
 
 ## 加签的存储形态
 
-主管审批中加签「前置审批人 zhangwei」时：
+部门负责人审批中加签「前置审批人 zhangwei」时：
 
 ```
 wf_task: 主任务(parent_id=NULL, status=active)

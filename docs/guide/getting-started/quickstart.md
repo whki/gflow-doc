@@ -187,10 +187,10 @@ func main() {
 
 ## 3. 接入组织架构（IdentityService）
 
-引擎不绑定任何用户体系。按角色/部门/主管发起的审批任务，办理人统一通过 `service.IdentityService` 接口解析：
+引擎不绑定任何用户体系。按角色/部门/部门负责人/直属上级发起的审批任务，办理人统一通过 `service.IdentityService` 接口解析：
 
 ```go
-// 实现 8 个方法，对接你自己的组织架构表
+// 实现 9 个方法，对接你自己的组织架构表
 type OrgIdentityService struct {
 	db *gorm.DB
 }
@@ -205,8 +205,11 @@ func (s *OrgIdentityService) GetUserIDsByRoleID(ctx context.Context, tenantID, r
 }
 // 其余方法：GetUserIDsByDepartmentID / GetDepartmentManagerUserID /
 //          GetUserManagerID / GetUserManagerHierarchy /
-//          GetUserDepartmentID / GetRoleIDsByUserID / GetUserIDsByGroupID
+//          GetUserDepartmentID / GetRoleIDsByUserID / GetUserIDsByGroupID /
+//          GetDepartmentIDsByUserID
 ```
+
+`manager`（部门负责人）按 `scope` 解析：`primary` 沿 `GetUserManagerID` 逐级上溯，`specified` 逐部门调用 `GetDepartmentManagerUserID`，`firstLevel` 使用可选扩展接口 `FirstLevelDepartmentManagerProvider`（`GetFirstLevelDepartmentManagerUserID`，未实现时运行期报错）。`directManager` / `multiLevelDirectManager` 使用可选扩展接口 `UserDirectManagerProvider`（`GetUserDirectManagerID`，按人员资料中的直属上级链解析；未实现时退回 `GetUserManagerID`）。
 
 通过 Builder 注入（与上面构建引擎的同一个 Builder）：
 

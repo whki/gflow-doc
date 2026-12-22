@@ -70,7 +70,7 @@ gflow is designed so that **a business administrator can independently configure
 2. **Form design**: the in-house gform-designer — drag in fields such as leave type, start/end dates, and reason, mark them required or set default values; you can also start from a ready-made template in the template library
 3. **Process design**: a tree-style visual designer
    - Initiator node: everyone or a specified scope
-   - Approval nodes: choose "direct supervisor" or specific members, and configure OR-sign/countersign
+   - Approval nodes: choose "department head", "direct manager", or specific members, and configure OR-sign/countersign (department heads come from the department tree; direct managers come from the user's "direct manager" field in User Management)
    - Conditional branches: click the branch header to configure conditions; candidate variables auto-suggest both form fields (`msg.days`) and engine metadata (`metadata.process_key`, etc.) — remember to check one "default branch" as the fallback
    - You can also add CC / automation / subprocess / delay-wait / service task / HTTP call / AI Agent nodes
 4. **Publish**: the version increments automatically; existing instances keep running on the old version

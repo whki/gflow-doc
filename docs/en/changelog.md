@@ -1,5 +1,28 @@
 # Changelog
 
+## v1.6.0 · 2026-12-22
+
+### GFlow Engine (Open-Source Engine)
+
+#### New Features
+
+- Reporting-line and department-head approver model: `manager` is now "department head" with a new `scope` (`primary` default walks up from the primary department to the first active head who is not the initiator, `levels=N` takes the Nth level; `firstLevel` takes the top-level department head; `specified` takes the head of each department in `deptIds`, deduplicated); new `directManager` ("direct manager", follows the person's `users.manager_id` chain to level N, default 1, skipping missing/disabled/self managers upward); "multi-level manager" renamed "multi-level department head" (`multiLevelManager`), plus new `multiLevelDirectManager` with the same `levels` semantics
+- When no usable approver resolves, the node falls back per `emptyApproverPolicy` (`tenant_admin` default / `auto_approve` / `park`)
+- Upcoming approval-node forecast (`upcoming`) resolves and shows future approvers for every approver type
+
+### GFlow Platform (Commercial Edition)
+
+#### New Features
+
+- User "direct manager" field (`users.manager_id`, nullable): set on user create/edit (department tree + member picker), a new "Direct manager" column and filter in the user list, and "Batch set manager" (including clear); validated for same tenant, active, not self, and no cycles; deleting a user clears other users' manager references
+- Department heads and direct managers are independent relationships: department heads remain `departments.leader_id`, direct managers use `users.manager_id`
+- Directory sync fills direct managers: Feishu `leader_user_id`, DingTalk `manager_userid`, WeCom `direct_leader` (first entry), generic directory snapshot `manager_external_id`; only synced auto-provisioned accounts (username prefixed `{provider}_`) are reconciled — local accounts matched by mobile are untouched; an omitted platform field (nil) keeps the current value, while an empty string, unresolvable ID, or self-reference clears it
+- Database upgrade: new versioned auto-migration `V3__user-manager-id` (mysql / postgres / dm dialects) adds `users.manager_id`; it runs automatically on startup, or can be applied manually with the corresponding SQL
+
+#### Upgrade Notes
+
+- Replacing the binary and restarting auto-applies V3 (`ALTER TABLE users ADD manager_id`); in DBA manual mode run the embedded `V3__user-manager-id.{mysql|postgres|dm}.sql`, or apply the equivalent `ALTER TABLE` and column comment manually on an existing database
+
 ## v1.5.0 · 2026-12-20
 
 ### GFlow Engine (Open-Source Engine)

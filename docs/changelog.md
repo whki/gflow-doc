@@ -1,5 +1,28 @@
 # 更新日志
 
+## v1.6.0 · 2026-12-22
+
+### GFlow Engine（开源引擎）
+
+#### 新功能
+
+- 上下级与部门负责人审批人模型：`manager` 更名为「部门负责人」，新增 `scope`（缺省/`primary` 从主部门沿部门树向上取第一个非本人且启用的负责人、`levels=N` 取第 N 级；`firstLevel` 取主部门所在一级/顶层部门负责人；`specified` 取 `deptIds` 各部门负责人并去重）；新增「直属上级」`directManager`（沿人员资料 `users.manager_id` 链取第 N 级，缺省 1，不存在/停用/为本人自动上溯）；「连续多级主管」更名「连续多级部门负责人」（`multiLevelManager`），新增「连续多级直属上级」`multiLevelDirectManager`（`levels` 语义一致）
+- 审批人解析不到可用人选时按节点 `emptyApproverPolicy` 兜底（`tenant_admin` 缺省 / `auto_approve` / `park`）
+- 审批详情后续待审批节点预测（`upcoming`）按新审批人类型解析并展示后续节点审批人
+
+### GFlow Platform（商业版）
+
+#### 新功能
+
+- 用户新增「直属上级」字段（`users.manager_id`，可空）：创建/编辑可设置直属上级（部门树+成员选择器），用户列表新增「直属上级」列并可按直属上级筛选，支持「批量设置上级」（含清空）；校验同租户、启用、非本人、防成环；删除用户时清空他人的直属上级引用
+- 部门负责人与直属上级是两套独立关系：部门负责人仍由 `departments.leader_id` 维护，直属上级由 `users.manager_id` 维护
+- 通讯录同步回填直属上级：飞书 `leader_user_id`、钉钉 `manager_userid`、企微 `direct_leader`（取首个）、通用身份源快照 `manager_external_id`；仅对同步自建账号（用户名带 `{provider}_` 前缀）对账，手机号匹配的本地账号不触碰；平台未返回字段（nil）保持原值，返回空串/无法解析/自指则置空
+- 数据库升级：新增版本化自动迁移 `V3__user-manager-id`（mysql / postgres / dm 三方言），为 `users` 增加 `manager_id` 列；启动时自动执行，亦可手工执行对应 SQL
+
+#### 升级说明
+
+- 替换二进制重启即自动执行 V3（`ALTER TABLE users ADD manager_id`）；DBA 手工模式可按内嵌 `V3__user-manager-id.{mysql|postgres|dm}.sql` 执行，或对已有库手工执行对应 `ALTER TABLE` 并补列注释
+
 ## v1.5.0 · 2026-12-20
 
 ### GFlow Engine（开源引擎）

@@ -192,10 +192,10 @@ func main() {
 
 ## 3. Plug In Your Org Structure (IdentityService)
 
-The engine is not tied to any user system. For approval tasks initiated by role, department, or manager, the handlers are all resolved through the `service.IdentityService` interface:
+The engine is not tied to any user system. For approval tasks initiated by role, department, department head, or direct manager, the handlers are all resolved through the `service.IdentityService` interface:
 
 ```go
-// Implement the 8 methods to hook up your own org-structure tables
+// Implement the 9 methods to hook up your own org-structure tables
 type OrgIdentityService struct {
 	db *gorm.DB
 }
@@ -210,8 +210,11 @@ func (s *OrgIdentityService) GetUserIDsByRoleID(ctx context.Context, tenantID, r
 }
 // Remaining methods: GetUserIDsByDepartmentID / GetDepartmentManagerUserID /
 //          GetUserManagerID / GetUserManagerHierarchy /
-//          GetUserDepartmentID / GetRoleIDsByUserID / GetUserIDsByGroupID
+//          GetUserDepartmentID / GetRoleIDsByUserID / GetUserIDsByGroupID /
+//          GetDepartmentIDsByUserID
 ```
+
+`manager` (department head) resolves by `scope`: `primary` walks up via `GetUserManagerID`, `specified` calls `GetDepartmentManagerUserID` for each department, and `firstLevel` uses the optional extension interface `FirstLevelDepartmentManagerProvider` (`GetFirstLevelDepartmentManagerUserID`; runtime error if not implemented). `directManager` / `multiLevelDirectManager` use the optional extension interface `UserDirectManagerProvider` (`GetUserDirectManagerID`, following the person's direct-manager chain; falls back to `GetUserManagerID` if not implemented).
 
 Inject it through the Builder (the same one used above to build the engine):
 

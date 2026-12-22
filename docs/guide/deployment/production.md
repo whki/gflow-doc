@@ -142,6 +142,7 @@ database:
 3. 任一语句失败即拒绝启动（不吞错、不留半截 schema），修复后重启续跑；此前手工先跑过补丁的库，"列已存在"类错误按已应用对账，不重复执行。
 
 - **首次部署仍先 `make db-init`**：迁移管理的是基线之后的**增量**版本，不替代初始化脚本。
+- **当前迁移序列**：V1 审批意见附件列、V2 `duration` 扩为 BIGINT、V3 `users.manager_id`（直属上级用户ID，可空）。V3 在启动时自动执行；DBA 手工模式可按内嵌 `V3__user-manager-id.{mysql|postgres|dm}.sql` 执行，或对已有库手工执行 `ALTER TABLE users ADD manager_id VARCHAR(36) NULL` 并补列注释。
 - 账本按基线哨兵起账：基线之前的历史 patch 一概不重放；从未打过补丁的存量库首次启动会按序自动补齐。
 - 已应用版本的脚本事后被改动（checksum 漂移）同样拒绝启动，防止两套迁移清单分叉。
 - 配置开关（`configs/config.yaml` 的 `migration` 段）：

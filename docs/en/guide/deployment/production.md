@@ -145,6 +145,7 @@ Replace the binary and restart — that's the whole upgrade. **Incremental schem
 3. Any failing statement refuses startup (no swallowed errors, no half-applied schema); fix and restart to resume. Databases where the patch was already applied manually are reconciled — "already exists" errors count as applied and are not re-run.
 
 - **First deployment still needs `make db-init`**: migrations manage *incremental* versions after the baseline; they do not replace the initialization scripts.
+- **Current migration sequence**: V1 comment-attachment column, V2 `duration` widened to BIGINT, V3 `users.manager_id` (direct manager user ID, nullable). V3 runs automatically at startup; in DBA manual mode run the embedded `V3__user-manager-id.{mysql|postgres|dm}.sql`, or manually `ALTER TABLE users ADD manager_id VARCHAR(36) NULL` with a column comment on an existing database.
 - The ledger starts from a baseline sentinel: historical patches before the baseline are never replayed; a stock database that never received patches catches up automatically in order on first startup.
 - If an already-applied script is modified afterwards (checksum drift), startup is refused as well — preventing two diverging migration lists.
 - Configuration switches (the `migration` section of `configs/config.yaml`):

@@ -138,6 +138,7 @@ On the active platform card (the green "Active" one), click **Sync now**; the su
 - Pulls the full org tree and members and **binds automatically by mobile number**; unmatched counts are shown in the sync result.
 - Unmatched > 0: fill in the user's mobile number under System Management → Organization → run sync again (idempotent, safe to re-run).
 - Leavers are disabled (never deleted — historical documents keep their references); their in-flight approvals are handed over automatically.
+- The platform's **direct manager** field is synced into the user's "Direct manager" (`users.manager_id`): Feishu `leader_user_id`, DingTalk `manager_userid`, WeCom `direct_leader` (first entry). Reconciliation only applies to synced auto-provisioned accounts (username prefixed `{platform}_`); local accounts matched by mobile are untouched. An omitted platform field keeps the current value; an empty string, an ID that cannot resolve to a local user, or a self-reference clears it.
 
 #### Field permissions decide the sync result
 
@@ -151,7 +152,7 @@ Members present in the org but absent in GFlow get an account automatically duri
 | --- | --- |
 | Username | `{platform}_{external ID}` (e.g. `feishu_ou_xxx`); immutable after creation |
 | Password | Random and unknowable — password login is unavailable by default; daily sign-in is via IM login-free entry (open a card and you're in). After an admin resets the password, the account can also log in on the login page with its username **or mobile number** plus the password |
-| Profile | Name, avatar, mobile number and department membership (first = primary) are maintained by the daily sync |
+| Profile | Name, avatar, mobile number, department membership (first = primary), and direct manager (when returned by the platform) are maintained by the daily sync |
 | Roles | The configured default role is attached at creation (default USER, changeable or off); previously provisioned accounts that ended up with no role get the default role back on the next sync |
 | Leaving | Disabled automatically once absent from the org, with in-flight approvals handed over; restored automatically on return |
 
@@ -237,7 +238,8 @@ Authorization: Bearer <token>
     {
       "external_id": "u2",
       "name": "Bob",
-      "department_ids": ["d10", "d20"]
+      "department_ids": ["d10", "d20"],
+      "manager_external_id": "u1"
     }
   ]
 }
@@ -250,6 +252,7 @@ Authorization: Bearer <token>
 | `leader_external_id` | Department head (optional); backfills the gflow department leader via the binding |
 | `mobile` | Phone number (optional); present numbers auto-bind matching gflow users, missing ones can be auto-provisioned |
 | `department_ids` | Departments the member belongs to (multiple allowed); **the first is the primary position**; empty = directly under the company root |
+| `manager_external_id` | Direct manager's user `external_id` (optional). Omitted/`null` leaves the current direct manager untouched; an empty string explicitly clears it; a non-empty value resolves through the binding and fills `users.manager_id` (unresolvable, self-reference, or cross-tenant clears it). Applies only to synced auto-provisioned accounts; local accounts matched by mobile are untouched |
 
 On the "Generic directory source" card under "Your own systems", click Configure and enter the snapshot URL and access token; everything else matches the platform syncs — auto-provisioning and the default role for synced accounts are supported here too (default USER so a provisioned account can start approvals right away; "No role" turns it off; snapshot cap 16MB — oversized or failing responses fail the whole run and skip disabling, so existing users are never hurt by a glitch).
 
