@@ -79,7 +79,7 @@ With `approveMode: vote`, the pass threshold is written to `configuration.voteRu
 | Field | Type | Description |
 |---|---|---|
 | `type` | string | Threshold type: `majority` / `percent` / `count` |
-| `value` | float | The rule value: `percent` takes 0–100; `count` is a fixed number of votes; `majority` ignores it |
+| `value` | float | The rule value: `percent` takes 1–100; `count` is a fixed number of votes; `majority` ignores it |
 
 Details of the `type` thresholds (when `voteRule` is unset, `majority` applies):
 
@@ -87,7 +87,7 @@ Details of the `type` thresholds (when `voteRule` is unset, `majority` applies):
 |---|---|---|
 | `majority` | Majority approves (`total/2+1`) | Majority rejects |
 | `percent` | Approval share of votes ≥ `value` (in percent, rounded up: 60% of 3 people requires 2 votes) | Rejected once reaching the threshold is mathematically impossible |
-| `count` | Number of approval votes ≥ `value` | Rejected once reaching the threshold is mathematically impossible |
+| `count` | Number of approval votes ≥ `value` (values above the number of voters are clamped to all-approve; a static `user` approver list exceeding its size is rejected at deploy time) | Rejected once reaching the threshold is mathematically impossible |
 
 Typical combinations:
 
@@ -111,10 +111,10 @@ When the initiator appears in the approval chain, the node's configured `selfApp
 | selfApproval | Behavior |
 |---|---|
 | `none` | Default, no filtering; the initiator stays in the approver list as usual |
-| `skip` | Remove the initiator and go straight to the next node (an `initiatorSelf` approver paired with `skip` leaves nobody to review and is rejected by deploy-time validation) |
+| `skip` | Remove the initiator and go straight to the next node (an `initiatorSelf` approver paired with `skip` leaves nobody to review and is rejected by deploy-time validation); in a role/dept claim pool the initiator is likewise removed from the candidates |
 | `autoApprove` | The initiator's task is auto-approved by the system on creation and archived as approved with a system comment; in or-sign mode the initiator's ticket counts toward the decision (claim-pool tasks are unaffected: claim, then approve manually) |
-| `delegateToManager` | The initiator's task is handed to their direct manager |
-| `delegateToDeptManager` | The initiator's task is handed to the department head |
+| `delegateToManager` | The initiator's task is handed to their direct manager; in a role/dept claim pool the initiator is replaced by the manager among the candidates |
+| `delegateToDeptManager` | The initiator's task is handed to the department head; in a role/dept claim pool the initiator is replaced by the department head among the candidates |
 
 ## Approver Resolution
 
@@ -249,8 +249,12 @@ Each `userTask` can finely toggle the actions available to its approver via `add
 
 On the initiator side there are additional instance-level switches such as `suspend` / `withdraw` / `terminate` / `resubmit`. All of these are configured visually, node by node, in the Process Designer.
 
+Designer switches are not UI-only: transfer / delegate / add-sign / remove-sign / return / awaken / upload attachment, plus flow-level withdraw / recall / proxy audit / urge / suspend / terminate are all enforced server-side; a comment posted by an approver whose active node explicitly disables `addComment:false` is rejected by the comment API as well.
+
 **Recall is a flow-level switch**, configured in `ruleChain.additionalInfo.actionPermissions` — a different layer from the per-node actions above: enabled by default (opt-out), only an explicit `false` disables it. The switch governs both in-flight and terminal recall; the reopen window for completed instances is controlled by the flow-level `recallWindowDays` key (7 days by default, valid range 1-365).
+
+**Form permissions (`additionalInfo.formPermissions`)**: when a node configures a field permission table, form fields not listed in it default to read-only (matching the designer); approval submissions and variable API writes to read-only / hidden fields are rejected server-side. An unconfigured table imposes no restriction; without an inline form schema only explicit `r` / `h` keys are enforced.
 
 ## Deploy-Time Validation
 
-At deploy/update time the engine validates every node's `configuration`: unknown values, missing required fields, and mutually exclusive combinations (a vote threshold on a non-vote node, `toNode` without `target`, a rollback target that is not an upstream node or sits across parallel branches, etc.) **reject the deployment outright** with a node-level error message — configuration errors are caught before writing, not at runtime.
+At deploy/update time the engine validates every node's `configuration`: unknown values, missing required fields, and mutually exclusive combinations (a vote threshold on a non-vote node, a vote `count` above the static `user` approver count, `toNode` without `target`, a rollback target that is not an upstream node or sits across parallel branches, etc.) **reject the deployment outright** with a node-level error message — configuration errors are caught before writing, not at runtime.
