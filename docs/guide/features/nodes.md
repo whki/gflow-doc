@@ -124,7 +124,7 @@
 ```
 
 - `approver`：审批人，`type` 取 `user` / `role` / `dept` / `manager` / `directManager` / `multiLevelManager` / `multiLevelDirectManager` / `initiatorSelect` / `initiatorSelf`，按类型消费 `userIds` / `roleIds` / `deptIds` / `levels`（`manager`/`directManager` 取第 N 级；`multiLevelManager`/`multiLevelDirectManager` 正数取第 1~N 级、负数直到最上层）/ `scope`（仅 `manager`：`primary` 缺省 / `firstLevel` / `specified`）/ `expression`（`initiatorSelect` 填 `${msg.xxx}` 表达式模板，gflow 写 `${msg.selectedUsers}`）
-- `approveMode`：`single`（缺省）/ `any` / `all` / `sequential` / `vote`；`vote` 配 `voteRule`：`{ "type": "majority|percent|count", "value": N }`（percent 取 0~100，count 为票数，majority 不消费 value，缺省按过半）
+- `approveMode`：`single`（缺省）/ `any` / `all` / `sequential` / `vote`；`vote` 配 `voteRule`：`{ "type": "majority|percent|count", "value": N }`（percent 取 1~100，count 为票数、超过审批人数按全员通过且静态 `user` 名单部署期校验拒绝，majority 不消费 value，缺省按过半）
 - `selfApproval`：`none`（缺省）/ `skip` / `autoApprove` / `delegateToManager` / `delegateToDeptManager`
 - `emptyApproverPolicy`：审批人解析为空集合时的兜底——`tenant_admin`（缺省，转交租户管理员；发起人是唯一管理员时自动通过）/ `auto_approve`（系统按通过办结并留痕）/ `park`（挂起待指派）；任务变量写 `fallback_*` 四件套留痕
 - `reject`：`{ "strategy": "terminate|toStarter|toPrev|toNode", "target": "nodeId" }`，`terminate` 缺省；`toNode` 必填 `target`（链中存在的节点 ID），目标不可达按 Reject/Failure 出边兜底
