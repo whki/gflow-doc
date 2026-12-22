@@ -126,12 +126,12 @@ flowchart LR
 | `role` / `dept` | 按角色/部门查用户，产生待认领任务 |
 | `manager`（部门负责人） | 按 `scope` 解析：缺省/`primary` 从发起人主部门沿部门树向上取第一个非本人且启用的部门负责人，`levels=N` 取第 N 级（默认 1，仅 `primary` 生效）；`firstLevel` 取发起人主部门所在一级（顶层）部门负责人；`specified` 取 `deptIds` 所列各部门负责人并去重 |
 | `directManager`（直属上级） | 沿人员资料中的直属上级链（`users.manager_id`）解析，`levels=N` 取第 N 级（缺省 1）；直属上级不存在、已停用或为本人时自动上溯；找不到时按节点 `emptyApproverPolicy` 处理 |
-| `multiLevelManager`（连续多级部门负责人） | 沿部门负责人链展开：`levels > 0` 取第 1~N 级全部参与审批，`levels < 0` 逐级向上直到最上层 |
+| `multiLevelManager`（连续多级部门负责人） | 沿发起人主部门所在部门树逐级取各部门负责人展开：`levels > 0` 取第 1~N 级全部参与审批，`levels < 0` 逐级向上直到最上层 |
 | `multiLevelDirectManager`（连续多级直属上级） | 沿人员直属上级链展开，`levels` 语义同 `multiLevelManager` |
 | `initiatorSelect` | 发起人提交时自选：`expression` 表达式模板（如 `${msg.selectedUsers}`）从流程变量解析审批人 |
 | `initiatorSelf` | 发起人本人（自审场景） |
 
-> 部门负责人链与人员直属上级是两套独立关系：前者取部门树的 `departments.leader_id`，后者取用户资料的 `users.manager_id`。两类审批人解析不到可用人选时都按节点 `emptyApproverPolicy` 兜底。
+> 部门负责人链与人员直属上级是两套独立关系：前者取部门树的 `departments.leader_id`，后者取用户资料的 `users.manager_id`。部门负责人（含连续多级）均锚定发起人主部门所在部门树解析，一人多部门时只认主部门，不按各级负责人的主部门重新起算。两类审批人解析不到可用人选时都按节点 `emptyApproverPolicy` 兜底。
 
 ## 审批人为空兜底（emptyApproverPolicy）
 

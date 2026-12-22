@@ -103,7 +103,7 @@ The same schema serves three scenarios:
 ## Integration with Processes
 
 - **Conditional routing**: the designer's condition drawer autocompletes form fields (`msg.days`); see the [Process Designer](/en/guide/features/designer)
-- **Field permissions**: `userTask`'s `additionalInfo.formPermissions` controls visibility and editability per field key across the three views
+- **Field permissions**: `userTask`'s `additionalInfo.formPermissions` controls visibility and editability per field key across the three views; fields not listed in a node's permission table default to read-only (no restriction when no table is configured); field-level `fillableBy: "approver"` marks approver-only fields (not writable at initiation / return-resubmission, editable by default at approval nodes)
 - **Template references**: `formKey` points to a template in the `forms` table (`code / name / schema_json`); multiple processes share a single form definition, and one change takes effect everywhere
 
 ## External Forms

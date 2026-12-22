@@ -126,12 +126,12 @@ Tasks are created from the node's `configuration.approver` `type`. The candidate
 | `role` / `dept` | Looks up users by role/department, producing to-be-claimed tasks |
 | `manager` (department head) | Resolves by `scope`: default/`primary` walks up from the initiator's primary department to the first active department head who is not the initiator, with `levels=N` taking the Nth level (default 1, effective for `primary` only); `firstLevel` takes the head of the top-level department containing the initiator's primary department; `specified` takes the head of each department in `deptIds`, deduplicated |
 | `directManager` (direct manager) | Follows the person's direct-manager chain (`users.manager_id`), with `levels=N` taking the Nth level (default 1); a missing, disabled, or self manager is skipped upward; when none resolves, the node's `emptyApproverPolicy` applies |
-| `multiLevelManager` (multi-level department head) | Walks the department-head chain: `levels > 0` includes levels 1..N all as approvers, `levels < 0` walks up to the top |
+| `multiLevelManager` (multi-level department head) | Walks the department tree containing the initiator's primary department and takes each level's department head: `levels > 0` includes levels 1..N all as approvers, `levels < 0` walks up to the top |
 | `multiLevelDirectManager` (multi-level direct manager) | Walks the person's direct-manager chain, with the same `levels` semantics as `multiLevelManager` |
 | `initiatorSelect` | Chosen by the initiator at submission: the `expression` template (e.g. `${msg.selectedUsers}`) resolves the approvers from process variables |
 | `initiatorSelf` | The initiator themselves (self-approval scenario) |
 
-> The department-head chain and the person's direct-manager relationship are independent: the former reads `departments.leader_id` on the department tree, the latter reads `users.manager_id` on the user profile. When either resolves to no usable approver, the node falls back per `emptyApproverPolicy`.
+> The department-head chain and the person's direct-manager relationship are independent: the former reads `departments.leader_id` on the department tree, the latter reads `users.manager_id` on the user profile. Department heads (including multi-level) always anchor on the department tree containing the initiator's primary department — for multi-department users only the primary department counts, and the chain is never recomputed from each head's own primary department. When either resolves to no usable approver, the node falls back per `emptyApproverPolicy`.
 
 ## Empty-approver Fallback (emptyApproverPolicy)
 

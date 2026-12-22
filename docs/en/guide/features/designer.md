@@ -33,8 +33,9 @@ The condition drawer provides controls based on the field type, so built-in vari
 
 - **Form fields**: `msg.days`, `msg.amount` (fields from the form schema bound to the current process)
 - **Initiator's primary department**: choose “this department only / belongs including descendants / does not belong”, then select a company or department from the organization tree. Search, multi-select, and full `Group / Subsidiary / Department` path labels are supported. Selecting a parent covers all of its descendants without selecting each child individually
+- **Initiator's direct manager**: choose “is / is not”, then pick people with the member picker (multi-select); “is” matches when the direct manager is any listed person, “is not” requires the direct manager to be none of them (an unset direct manager also counts as “is not”). The snapshot is taken at start; later direct-manager changes do not affect in-flight instances
 - **Engine metadata**: `metadata.instance_id` / `process_key` / `process_id` / `business_key` / `owner` / `tenant_id`
-- Combine conditions with AND/OR. Multiple selected organizations mean any match for positive operators and no match for negative operators
+- Combine conditions with AND/OR. Multiple selected organizations/people mean any match for positive operators and no match for negative operators
 
 ```js
 // Ordinary form condition
@@ -42,6 +43,9 @@ msg.days > 3 && msg.leaveType !== 'annual'
 
 // The initiator's primary department belongs to Subsidiary A or any of its descendants
 'dept_child_a' in msg._starter.deptPathIds
+
+// The initiator's direct manager is a specific person (e.g. a dedicated approval line)
+msg._starter.managerId == 'emp_002'
 ```
 
 ## Node Configuration Drawer
@@ -66,7 +70,11 @@ The same form renders a different view at each node:
 { "amount": "r", "reason": "w", "salary": "h" }
 ```
 
-`r` read-only, `w` editable, `h` hidden. The approval detail page renders the form according to the current node's permissions.
+`r` read-only, `w` editable, `h` hidden. The approval detail page renders the form according to the current node's permissions. When a node configures a field-permission table, fields not listed in it are treated as read-only (default read-only); with no table configured there is no restriction.
+
+### Approver-only fields
+
+The field property panel can set "Who fills this in" to **approver only**: the field cannot be filled at initiation or return-resubmission (on the optional-initiation page it shows read-only with an empty value rendered as "To be filled by the approver", or can be hidden entirely), while approval nodes keep it editable by default — and it can still be switched to read-only / hidden per node in the node's "Form permissions". Initiation, resubmission, and the variable APIs are all enforced server-side (filtered or rejected); template-referenced forms get the same treatment.
 
 ## Publishing and Versioning
 

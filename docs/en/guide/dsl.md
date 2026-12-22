@@ -104,13 +104,15 @@ Available variables:
 | `msg.<field>` | Process variables (start form fields + variables added at runtime) |
 | `msg._starter.deptPathIds` | Read-only snapshot of the initiator's primary department and all ancestor IDs, ordered root to leaf |
 | `msg._starter.deptPathNames` | Organization names at the same indexes as the ID array, for exact name membership and path display |
+| `msg._starter.managerId` | The initiator's effective direct-manager user ID (resolved along `users.manager_id`, skipping missing/disabled managers upward, same semantics as the direct-manager approver); read-only snapshot at start, an empty string when unset |
+| `msg._starter.managerName` | The same direct manager's display name |
 | `metadata.instance_id` | Instance ID |
 | `metadata.process_key` / `process_id` | Process key / definition version ID |
 | `metadata.business_key` | Business key |
 | `metadata.owner` | Process initiator |
 | `metadata.tenant_id` | Tenant ID |
 
-Examples of routing by the initiator's primary department:
+Examples of routing by the initiator's primary department / direct manager:
 
 ```js
 // The primary department belongs to a company or any of its descendants (IDs recommended)
@@ -121,9 +123,12 @@ Examples of routing by the initiator's primary department:
 
 // Only the primary department itself, excluding descendants
 last(msg._starter.deptPathIds) == 'dept_child_a'
+
+// The initiator's direct manager is a specific person (e.g. a dedicated approval line); any of several candidates matches
+msg._starter.managerId == 'emp_002'
 ```
 
-`_starter` is an engine-reserved variable and cannot be overwritten through start parameters, approval submissions, or variable APIs. The path is captured at actual start (including draft submission). Later transfers, renames, and department moves do not change an in-flight instance; new instances use the current organization. Full name paths are displayed by joining `deptPathNames` with ` / `; no redundant path string is stored.
+`_starter` is an engine-reserved variable and cannot be overwritten through start parameters, approval submissions, or variable APIs. The department path and direct manager are snapshotted at actual start (including draft submission). Later transfers, renames, department moves, and direct-manager changes do not change an in-flight instance; new instances use the current organization. Full name paths are displayed by joining `deptPathNames` with ` / `; no redundant path string is stored. For users without a direct manager, `managerId` / `managerName` are empty strings and the related conditions simply do not match, falling through to the default branch; expressions referencing unknown `_starter` fields are rejected outright by deploy-time validation.
 
 ## Expression Placeholders
 

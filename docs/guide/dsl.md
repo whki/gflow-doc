@@ -104,13 +104,15 @@ gflow 设计器的「条件分支」产出原生 `switch` 节点，`cases` 用 R
 | `msg.<field>` | 流程变量（发起表单字段 + 运行中新增变量） |
 | `msg._starter.deptPathIds` | 发起人主部门及全部祖先 ID，根到叶排列；发起时的只读快照 |
 | `msg._starter.deptPathNames` | 与 ID 数组同下标的组织名称，用于名称整项匹配和路径展示 |
+| `msg._starter.managerId` | 发起人的有效直属上级用户 ID（沿 `users.manager_id` 解析，缺失/停用自动上溯，与直属上级审批人同口径）；发起时的只读快照，未设置时为空串 |
+| `msg._starter.managerName` | 同一直属上级的姓名，用于展示 |
 | `metadata.instance_id` | 实例 ID |
 | `metadata.process_key` / `process_id` | 流程键 / 定义版本 ID |
 | `metadata.business_key` | 业务键 |
 | `metadata.owner` | 发起人 |
 | `metadata.tenant_id` | 租户 ID |
 
-发起人主部门路由示例：
+发起人主部门 / 直属上级路由示例：
 
 ```js
 // 主部门属于某公司或其任意下级公司/部门（推荐按 ID）
@@ -121,9 +123,12 @@ gflow 设计器的「条件分支」产出原生 `switch` 节点，`cases` 用 R
 
 // 仅主部门本身，不含下级
 last(msg._starter.deptPathIds) == 'dept_child_a'
+
+// 发起人直属上级是某人（如走专属审批线）；多个候选任一命中
+msg._starter.managerId == 'emp_002'
 ```
 
-`_starter` 是引擎保留变量，不能通过发起参数、审批提交或变量 API 覆盖。路径在正式发起（含草稿提交）时生成；之后的调岗、改名和部门移动不影响在途实例，新实例使用最新组织关系。名称路径展示由 `deptPathNames` 按 ` / ` 拼接，不额外保存重复的 path 字符串。
+`_starter` 是引擎保留变量，不能通过发起参数、审批提交或变量 API 覆盖。路径与直属上级在正式发起（含草稿提交）时生成快照；之后的调岗、改名、部门移动和直属上级变更不影响在途实例，新实例使用最新组织关系。名称路径展示由 `deptPathNames` 按 ` / ` 拼接，不额外保存重复的 path 字符串。未设置直属上级的用户 `managerId` / `managerName` 为空串，相关条件不命中走默认分支；条件表达式引用未知的 `_starter` 字段时部署期校验直接拒绝。
 
 ## 表达式占位符
 
