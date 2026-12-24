@@ -30,6 +30,7 @@ import { onMounted } from 'vue'
 <HomeDataModel />
 <HomeArchitecture />
 <HomeQuickstart />
+<HomeBuild />
 <HomePricingTeaser />
 <HomeCta />
 

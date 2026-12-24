@@ -134,7 +134,7 @@ database:
 
 **Upgrades**: the versioned startup migration framework has a dedicated Dameng implementation (lock, ledger; V1/V2 already have DM files). From V3 on, every migration version ships one file per dialect — mysql / postgres / dm. At startup only the files for the **currently connected database's** dialect are required: a DM database refuses to start if its dialect's file for a pending version is missing (that database cannot be auto-upgraded); three-dialect completeness is enforced by tests and does not affect startup for other dialects — see [Upgrade & Auto-Migration](#upgrade-auto-migration) below.
 
-**Verification status**: the existing engine and host unit tests and end-to-end cases pass on both case-sensitive and case-insensitive instances; performance benchmarks have not yet been re-run on Dameng, so run your own load tests against your instance for capacity planning.
+**Verification status**: the existing engine and host unit tests and end-to-end cases pass on both case-sensitive and case-insensitive instances; performance benchmarks have not yet been re-run on Dameng, so run your own load tests against your instance for capacity planning. The Dameng path is also in real production use — GFlow runs with DM8 as its database in production today.
 
 ## Upgrade & Auto-Migration
 
@@ -145,7 +145,7 @@ Replace the binary and restart — that's the whole upgrade. **Incremental schem
 3. Any failing statement refuses startup (no swallowed errors, no half-applied schema); fix and restart to resume. Databases where the patch was already applied manually are reconciled — "already exists" errors count as applied and are not re-run.
 
 - **First deployment still needs `make db-init`**: migrations manage *incremental* versions after the baseline; they do not replace the initialization scripts.
-- **Current migration sequence**: V1 comment-attachment column, V2 `duration` widened to BIGINT, V3 `users.manager_id` (direct manager user ID, nullable). V3 runs automatically at startup; in DBA manual mode run the embedded `V3__user-manager-id.{mysql|postgres|dm}.sql`, or manually `ALTER TABLE users ADD manager_id VARCHAR(36) NULL` with a column comment on an existing database.
+- **Current migration sequence**: V1 comment-attachment column, V2 `duration` widened to BIGINT, V3 `users.manager_id` (direct manager user ID, nullable), V4 `rc_rule_chain.scope` (global-agent marker, existing chains default to `tenant`), V5 grants the agent / skill menus to every tenant's ADMIN role (idempotent; skill-write buttons excluded). V3-V5 run automatically at startup, so existing databases need no manual patch; the per-dialect init scripts already include the columns and grants for fresh installs. In DBA manual mode run the embedded `V3__user-manager-id` / `V4__rule-chain-scope` / `V5__tenant-admin-agent-skill-menus.{mysql|postgres|dm}.sql`, or manually apply the corresponding `ALTER TABLE` / `INSERT` with a column comment on an existing database.
 - The ledger starts from a baseline sentinel: historical patches before the baseline are never replayed; a stock database that never received patches catches up automatically in order on first startup.
 - If an already-applied script is modified afterwards (checksum drift), startup is refused as well — preventing two diverging migration lists.
 - Configuration switches (the `migration` section of `configs/config.yaml`):

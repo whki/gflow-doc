@@ -20,7 +20,7 @@ const T = computed(() =>
           { s: 'Automation follows', t: ': the moment it is approved, booking, notifications and ERP write-back run on rule chains' },
         ],
         notePre: 'Built on the Apache-2.0 open-source GFlow Engine (on a ',
-        notePost: ' base), with the GFlow Workflow Platform on top providing process, form, rule chain and AI agent designers.',
+        notePost: ' base). The GFlow Workflow Platform adds process, form, rule chain and AI agent designers — full source delivered, so you customize on a finished product instead of building from scratch.',
         demoBtn: 'Live demo environment',
         repoBtn: 'Gitee open-source repo',
         docTitle: 'Leave Approval Form',
@@ -38,10 +38,10 @@ const T = computed(() =>
         rowAfter: 'After approval',
         rowAfterV: '✓ Leave ledger updated · ✉ Notifications sent · 0.8s',
         stats: [
-          { num: '6', unit: '', label: 'core data tables · runtime/history split' },
+          { num: '117', unit: '', label: 'features out of the box, ready to use on day one' },
           { num: '12', unit: '+', label: 'Chinese-style approval actions: add-sign · reject · countersign …' },
-          { num: '7', unit: '', label: 'BPM extension node types + RuleGo native node library' },
-          { num: '4', unit: '', label: 'in-house components: process/form/rule chain designers + AI agent' },
+          { num: '4', unit: '', label: 'in-house designers: process · form · rule chain · AI agent' },
+          { num: '¥7,500', unit: '', label: 'one-time buyout, full source included', price: true },
         ],
       }
     : {
@@ -55,7 +55,7 @@ const T = computed(() =>
           { s: '签完自动办', t: '：通过那一刻，入账、通知、回写 ERP 由规则链执行' },
         ],
         notePre: '底层 Apache-2.0 开源引擎 GFlow Engine（',
-        notePost: ' 底座），其上 GFlow 极风工作流平台提供流程、表单、规则链与智能体。',
+        notePost: ' 底座）。GFlow 极风工作流平台在其上提供流程、表单、规则链与智能体——全源码交付，在成品上二次开发，不用从零写。',
         demoBtn: '在线演示环境',
         repoBtn: 'Gitee 开源仓库',
         docTitle: '请假审批单',
@@ -73,10 +73,10 @@ const T = computed(() =>
         rowAfter: '批完自动',
         rowAfterV: '✓ 薪假台账已登记 · ✉ 通知已发 · 0.8s',
         stats: [
-          { num: '6', unit: '张', label: '核心数据表，运行/历史双轨分离' },
+          { num: '117', unit: '项', label: '功能开箱即用，部署当天就能上手' },
           { num: '12', unit: '+', label: '中国式审批动作：加签·驳回·会签…' },
-          { num: '7', unit: '类', label: 'BPM 扩展节点 + RuleGo 原生节点库' },
-          { num: '4', unit: '大', label: '自研部件：流程/表单/规则链设计器 + 智能体' },
+          { num: '4', unit: '个', label: '自研设计器：流程·表单·规则链·智能体' },
+          { num: '¥7,500', unit: '', label: '一次买断，全源码交付', price: true },
         ],
       }
 )
@@ -119,6 +119,7 @@ const T = computed(() =>
         <div class="hero-meta">
           <span class="hero-chip">Go <b>1.24+</b></span>
           <span class="hero-chip">{{ isEn ? 'PostgreSQL / MySQL / DM8' : 'PostgreSQL / MySQL / 达梦 DM8' }}</span>
+          <span v-if="!isEn" class="hero-chip">信创适配</span>
           <span class="hero-chip">{{ isEn ? 'Multi-tenant' : '多租户' }}</span>
           <span class="hero-chip">{{ isEn ? 'Single-binary deployment' : '单二进制部署' }}</span>
         </div>
@@ -161,7 +162,7 @@ const T = computed(() =>
     <!-- 数据条 -->
     <div class="stats-bar">
       <div class="stats-inner">
-        <div v-for="s in T.stats" :key="s.label" class="stat-cell">
+        <div v-for="s in T.stats" :key="s.label" class="stat-cell" :class="{ price: s.price }">
           <div class="stat-num">{{ s.num }}<em>{{ s.unit }}</em></div>
           <div class="stat-label">{{ s.label }}</div>
         </div>

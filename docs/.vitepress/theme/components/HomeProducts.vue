@@ -33,17 +33,15 @@ const T = computed(() =>
         offBadge: '50% OFF · Limited time',
         paidNote: 'One-time license · Source delivery · Premium ¥12,500 adds lifetime updates + VIP service',
         paidItems: [
-          'Process Designer: tree-style visual orchestration (in-house)',
-          'Form Designer: gform-designer + template library (in-house)',
-          'Rule Chain Designer: visual automation orchestration (in-house)',
-          'AI Agent: AI approval · skills · agent management (in-house)',
-          'Complete frontend app: initiate / todo / done / CC / stats / tracking',
-          'Automation orchestration: triggers, HTTP / service task configuration',
-          'Organization, roles, positions and multi-tenant admin console',
-          'Monitoring dashboards, notification center, operation audit',
-          'Full source delivery of server + frontend, unlimited customization',
+          'Four in-house designers: process · form · rule chain · AI agent',
+          'Desktop + mobile app: initiate / todo / done / CC / statistics',
+          'DingTalk / WeCom / Feishu notifications — approve from the card, login-free',
+          'Organization, roles, multi-tenant admin console',
+          'Integration docs + API keys / webhooks to connect your own systems',
+          'Full source delivered — most customization needs no code',
+          'Docs in the box: user manual · spec · feature list · customization manual',
         ],
-        compare: 'See the full comparison',
+        compare: 'Pricing & license',
       }
     : {
         head: {
@@ -71,17 +69,15 @@ const T = computed(() =>
         offBadge: '限时 5 折',
         paidNote: '一次性授权 · 源码交付 · 尊享版 ¥12,500 含永久更新 + VIP 服务',
         paidItems: [
-          '流程设计器：树形可视化编排（自研）',
-          '表单设计器：gform-designer + 模板库（自研）',
-          '规则链设计器：可视化编排自动化规则链（自研）',
-          '智能体：AI 审批 · 技能 · 智能体管理（自研）',
-          '完整前端应用：发起/待办/已办/抄送/统计/跟踪',
-          '自动化编排：触发器、HTTP/服务任务配置',
-          '组织架构、角色、岗位、多租户管理后台',
-          '监控大盘、通知中心、操作审计',
-          '服务端 + 前端全部源码交付，二开无限制',
+          '四个自研设计器：流程 · 表单 · 规则链 · 智能体',
+          '桌面端 + 移动端：发起 / 待办 / 已办 / 抄送 / 统计',
+          '钉钉 / 企微 / 飞书通知，点卡片免登即批',
+          '组织架构、角色、多租户管理后台',
+          '对接文档 + API-Key / Webhook，接自己的系统',
+          '全源码交付，多数定制不用写代码',
+          '随包文档：用户手册 · 规格说明书 · 功能清单 · 二次开发手册',
         ],
-        compare: '查看完整对比',
+        compare: '价格与授权',
       }
 )
 </script>

@@ -17,7 +17,8 @@ The two connect seamlessly through the automation node
 ## Designer Capabilities
 
 - **Drag-and-drop orchestration**: node palette → canvas connections, the same interaction model as the Process Designer
-- **Node ecosystem**: all RuleGo standard components are available — data transformation, scripts, databases, message queues, email, HTTP calls, and more
+- **Node ecosystem**: all RuleGo standard components are available — data transformation, scripts, databases, message queues, email, HTTP calls, and more (the time-series nodes include Apache IoTDB query / write, with built-in help docs)
+- **Single-chain focus**: the chain-level variables panel and cross-chain global search are opt-in capabilities (hosts must pass `workspace.varsPanel` / `workspace.globalSearch` explicitly); GFlow's single-chain editor hides both by default, and fields that support variable values show a "variable" toggle only when the chain declares instance variables
 - **Online debugging**: validate instantly via the rule chain test API — feed in a sample message and inspect each node's output
 - **Deployment toggle**: the `disabled` flag controls whether a rule chain takes effect, updated on save; the list page shows versions and run records
 - **Tenant isolation**: rule chains are isolated by `tenant_id`, consistent with the process engine's execution pools

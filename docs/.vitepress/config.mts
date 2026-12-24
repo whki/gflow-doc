@@ -6,7 +6,7 @@ export const DEMO_URL = 'http://8.134.32.225:8081'
 
 export default withMermaid(defineConfig({
   title: 'GFlow 极风工作流平台',
-  description: 'AI 先审 · 人再签 · 签完自动办——开源引擎 GFlow Engine（Apache-2.0）+ 商业平台 GFlow 极风工作流平台。',
+  description: 'AI 先审 · 人再签 · 签完自动办——开源引擎 GFlow Engine（Apache-2.0）+ 商业平台 GFlow 极风工作流平台。全源码交付，可在成品上二次开发，¥7,500 一次买断。',
 
   ignoreDeadLinks: true,
 
@@ -56,6 +56,8 @@ export default withMermaid(defineConfig({
                 { text: '什么是 GFlow', link: '/guide/introduction/what-is-gflow' },
                 { text: '架构概览', link: '/guide/introduction/architecture' },
                 { text: '与其他方案对比', link: '/guide/introduction/comparison' },
+                { text: '基于 GFlow 二次开发', link: '/guide/introduction/secondary-development' },
+                { text: '二次开发手册', link: '/guide/introduction/customization-manual' },
               ]
             }
           ],
@@ -173,7 +175,7 @@ export default withMermaid(defineConfig({
       lang: 'en-US',
       link: '/en/',
       title: 'GFlow',
-      description: 'Approvals like the wind. Once approved, it runs itself: AI pre-screens, humans approve, execution follows automatically — open-source GFlow Engine (Apache-2.0) + the commercial GFlow Workflow Platform.',
+        description: 'Approvals like the wind. Once approved, it runs itself: AI pre-screens, humans approve, execution follows automatically — open-source GFlow Engine (Apache-2.0) + the commercial GFlow Workflow Platform. Full source delivered, ready to build on, from ¥7,500 as a one-time buyout.',
       themeConfig: {
         nav: [
           { text: 'Home', link: '/en/' },
@@ -213,6 +215,8 @@ export default withMermaid(defineConfig({
                 { text: 'What is GFlow', link: '/en/guide/introduction/what-is-gflow' },
                 { text: 'Architecture Overview', link: '/en/guide/introduction/architecture' },
                 { text: 'Comparison with Other Solutions', link: '/en/guide/introduction/comparison' },
+                { text: 'Build on GFlow: Secondary Development', link: '/en/guide/introduction/secondary-development' },
+                { text: 'Customization Manual', link: '/en/guide/introduction/customization-manual' },
               ]
             }
           ],
@@ -333,7 +337,7 @@ export default withMermaid(defineConfig({
     ['meta', { name: 'theme-color', content: '#0b1512' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:title', content: 'GFlow 极风工作流平台 | AI 先审 · 人再签 · 签完自动办' }],
-    ['meta', { property: 'og:description', content: 'AI 先审 · 人再签 · 签完自动办。开源引擎 GFlow Engine + 商业版极风工作流平台——7 张核心表、四大自研设计器与智能体。' }],
+    ['meta', { property: 'og:description', content: 'AI 先审 · 人再签 · 签完自动办。开源引擎 GFlow Engine + 商业版极风工作流平台——7 张核心表、四大自研设计器与智能体，全源码交付、可在成品上二次开发。' }],
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.loli.net' }],
     ['link', { rel: 'stylesheet', href: 'https://fonts.loli.net/css2?family=Noto+Serif+SC:wght@600;700;900&family=JetBrains+Mono:wght@400;600&display=swap' }],

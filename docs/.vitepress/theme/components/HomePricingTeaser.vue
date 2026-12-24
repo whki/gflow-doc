@@ -26,7 +26,7 @@ const T = computed(() =>
   <section class="home-section paper-section">
     <div class="home-inner">
       <SectionHead
-        eyebrow="Section 09 · Pricing"
+        eyebrow="Section 10 · Pricing"
         :title="T.title"
         :desc="T.desc"
       />

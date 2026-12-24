@@ -3,15 +3,15 @@ layout: page
 sidebar: false
 aside: false
 notice:
-  version: v1.2.0
-  date: 2026-09-14
-  title: GFlow v1.2.0 Released
+  version: v1.5.0
+  date: 2026-12-20
+  title: GFlow v1.5.0 Released
   items:
-    - Approval node config rework: approver, approval mode, fallback and reject rules in one place
-    - Preview who approves each upcoming step when starting or approving
-    - New mobile web app: start requests and handle approvals on your phone
-    - Inbox-style approval center: todo / done / mine / cc in one place
-    - AI approval now reads attachments, including images and documents
+    - Return to initiator: a rejection (or AI refusal) can send the request back to the initiator — revise and resubmit or abandon, on desktop and mobile
+    - Approver dedup: when the same approver shows up again, it auto-passes (per-process switch, off by default)
+    - Process definition drafts: changes to published processes can be saved as drafts and take effect only on publish
+    - Dameng DM8 database support: PostgreSQL / MySQL / DM8 ready out of the box
+    - Experience upgrades: upcoming approval nodes visible ahead of time; form designer gains external data sources and input autocomplete
   link: /en/changelog
   linkText: Full changelog
 ---
@@ -29,6 +29,7 @@ import { onMounted } from 'vue'
 <HomeDataModel />
 <HomeArchitecture />
 <HomeQuickstart />
+<HomeBuild />
 <HomePricingTeaser />
 <HomeCta />
 

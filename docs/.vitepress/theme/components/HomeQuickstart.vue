@@ -115,7 +115,7 @@ const T = computed(() =>
             </div>
             <div class="terminal-body">
               <div><span class="ln-prompt">$ </span>go run .</div>
-              <div class="ln-info">[BPM] engine started · tables migrated (6)</div>
+              <div class="ln-info">[BPM] engine started · tables migrated (7)</div>
               <div class="ln-info">[BPM] deploy expense_approval v1 · active</div>
               <div class="ln-ok">[BPM] instance i-2026…started · task → mgr001</div>
               <div class="ln-ai">[AI&nbsp;] expense ≤ 5000 · auto-approved ✦</div>

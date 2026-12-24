@@ -12,10 +12,22 @@ aside: false
     <h1>Open Source Is Free, Commercial Pricing Is Clear</h1>
     <div class="pricing-seal"><SealStamp :size="76" /></div>
   </div>
-  <p>The GFlow Workflow Platform is a one-time buyout with full source code delivered: an approval work platform + rule orchestration platform + AI agent platform, three platforms in one.<br/>
-  <s class="price-was">¥15,000</s> <b class="price-now">50% off at ¥7,500</b> Standard: permanent license + 1 year of updates;
-  <s class="price-was">¥25,000</s> <b class="price-now">50% off at ¥12,500</b> Premium: permanent license + <b>lifetime updates</b> + VIP service (dedicated support &amp; priority response).<br/>
-  The GFlow Engine is open source forever (Apache-2.0) — no annual fees, no per-seat billing, no feature black boxes, no license verification server.</p>
+  <div class="pricing-body">
+    <p>The GFlow Workflow Platform: one-time buyout, full source code delivered — approval platform + rule orchestration platform + AI agent platform, three platforms in one.</p>
+    <div class="pricing-tiers">
+      <div class="tier-row">
+        <span class="tier-name">Standard</span>
+        <span class="tier-price"><s class="price-was">¥15,000</s><b class="price-now">50% off at ¥7,500</b></span>
+        <span class="tier-desc">permanent license + 1 year of updates</span>
+      </div>
+      <div class="tier-row">
+        <span class="tier-name">Premium</span>
+        <span class="tier-price"><s class="price-was">¥25,000</s><b class="price-now">50% off at ¥12,500</b></span>
+        <span class="tier-desc">permanent license + <b>lifetime updates</b> + VIP service (dedicated support &amp; priority response)</span>
+      </div>
+    </div>
+    <p>The GFlow Engine is open source forever (Apache-2.0) — no annual fees, no per-seat billing, no feature black boxes, no license verification server.</p>
+  </div>
 </div>
 
 <div class="pricing-table-wrap">
@@ -53,6 +65,8 @@ aside: false
     <tr><td>License</td><td>Apache-2.0</td><td>Commercial license (one-time)</td></tr>
     <tr><td>Deliverables</td><td>Open source repository</td><td>Full source code for server + frontend</td></tr>
     <tr><td>Code restrictions</td><td>None</td><td>No encryption / no obfuscation / no verification server</td></tr>
+    <tr><td>Secondary development</td><td class="pt-no">✗ engine embeds, UI is yours to build</td><td class="pt-yes">✓ Full source, four repositories · clean layering · Swagger API docs in the box</td></tr>
+    <tr><td>Documentation</td><td>Docs site + repository README</td><td class="pt-yes">✓ User manual · spec · feature list · deployment &amp; ops · training · customization manual</td></tr>
     <tr><td>Technical support</td><td>Community issues</td><td>One year of remote support and up · VIP service on Premium</td></tr>
     <tr><td>Price</td><td><b>¥ 0</b></td><td class="col-paid"><b>From ¥ 7,500</b><span class="pt-tag">Two editions</span></td></tr>
   </tbody>
@@ -120,9 +134,21 @@ Yes — that is a core commercial-edition capability. Built-in targeted work not
 
 Nothing stays there. The IM side only receives a notification card (title + action link); amounts, reasons and other business details stay inside by default. Documents, attachments and audit trails remain entirely on your self-hosted gflow servers — fully private deployment.
 
+**Q: Do you support Xinchuang (domestic / localized IT) environments?**
+
+Yes. The engine is a single Go binary with no JVM dependency, and both linux-amd64 and linux-arm64 binaries are provided. Dameng DM8 is a built-in dialect that works out of the box alongside PostgreSQL / MySQL.
+
 **Q: Can I modify the source code I receive?**
 
-Yes. Modify the UI, the processes, even the engine — no encryption, no obfuscation, no runtime license checks. Even if the vendor disappears, the system keeps running.
+Yes. Modify the UI, the processes, even the engine — no encryption, no obfuscation, no runtime license checks. Even if the vendor disappears, the system keeps running. Where to start is covered in [Build on GFlow: Secondary Development](/en/guide/introduction/secondary-development).
+
+**Q: We have developers — why not build it ourselves, or just have AI generate it?**
+
+You can, but the expensive part is everything after the demo: how votes are recounted after add-sign or remove-sign on a countersign node, what happens to old votes when a request returns three nodes back, which replica wins when two instances drive the same request at once, how long a disabled account's session stays alive. None of these come up until after go-live, and every one has to be diagnosed in production. GFlow has already been through that stretch, and it is all recorded in the [changelog](/en/changelog), with every release noting what was fixed. Do the math: months of recurring staffing spend become a one-time ¥7,500 buyout, and it buys 117 features, four designers, desktop plus mobile, and the full source. Keep using your AI coding assistant — writing an increment on top of a finished product is fast and accurate. See [Build on GFlow: Secondary Development](/en/guide/introduction/secondary-development).
+
+**Q: Where do I start with secondary development?**
+
+Walk through the [live demo](http://8.134.32.225:8081) (`admin / admin123`) first and check your customization list against the finished product: most customization needs no source changes — the process, form, rule chain and AI agent designers handle it on screen. To connect your own systems, use the REST API, webhooks, JWT trust or an `httpCall` node. When you genuinely need to change the source, the [Customization Manual](/en/guide/introduction/customization-manual) spells out the four-repository structure, the five steps to add an endpoint, the three steps to add a page and the database-change discipline, with Swagger API docs in the box.
 
 **Q: Can I distribute the source code to customers or third parties?**
 
@@ -201,6 +227,61 @@ GFlow Platform and GFlow Engine evolve on the same core, and the commercial lice
   opacity: 0.72;
   margin: 0 auto 8px;
   max-width: 860px;
+}
+
+/* Centered title, left-aligned body block: one line per message
+   (delivery form / the two tiers / the open-source engine) */
+.pricing-body {
+  max-width: 780px;
+  margin: 2px auto 0;
+  text-align: left;
+}
+
+.pricing-tiers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+
+.tier-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  padding: 10px 18px;
+  border: 1px solid var(--gf-line);
+  border-radius: 8px;
+  background: #fffdf9;
+}
+
+.tier-name {
+  font-family: var(--gf-serif);
+  font-weight: 700;
+  font-size: 16.5px;
+  min-width: 92px;
+}
+
+.tier-price {
+  white-space: nowrap;
+}
+
+.tier-price .price-was {
+  margin-right: 8px;
+}
+
+.tier-desc {
+  font-size: 13.5px;
+  opacity: 0.72;
+}
+
+html.dark .tier-row {
+  border-color: rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+html.dark .price-now {
+  color: #e0685f;
 }
 
 /* Hero strikethrough original price + discounted price */

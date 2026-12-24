@@ -82,6 +82,7 @@ Three fixed rules, no ambiguity:
 The Commercial Edition ships a complete AI Agent management console (one of the four homegrown components):
 
 - **Agent and skill management**: each agent independently configures its model (provider/model/endpoint/API key/temperature, etc.), prompt templates, knowledge-base skills, and tool calls. Model providers are maintained on the "Model Providers" page (the `llm_providers` table; the catalog of available models is fetched via `GET /api/v1/llm/catalog`), and the global default LLM connection lives in `configs/config.yaml` at `llm.url / llm.api_key / llm.model` (or the environment variables `GFLOW_LLM_URL` / `GFLOW_LLM_API_KEY` / `GFLOW_LLM_MODEL`)
+- **Graded tool governance**: which tools an agent may use is decided by the platform, not the frontend — the tool catalog API `GET /api/v1/ai/tools` returns the caller's available tools, governed by `ai.tenant` / `ai.tools` / `ai.tenant_tools` / `ai.tools_deny` with `ai.bash.allow` / `ai.bash.deny` as the global Bash command policy; disabled built-in tools are deactivated at startup, tenants cannot use command-line MCP, and **global agents** (`scope=global`, super-admin only) are read-only for tenants
 - **Designer integration**: drag an "AI Agent" node into the process and pick one of the configured agents; node settings span four pages — Agent / Prompt / AI Decision / Error Handling
 - **Traceable results**: AI verdicts and reasons are written into process variables (`msg._ai` or mapped fields), viewable and reviewable in the variables panel of the approval details
 

@@ -38,7 +38,8 @@ GFlow Engine and GFlow Platform share the same DSL and data model; the only diff
 
 - **Teams adding approval capabilities to an existing system**: import one Go library, create 7 tables, and keep your business code as is.
 - **Enterprises that want a complete approval platform**: deploy the GFlow Workflow Platform directly — a business administrator can configure a first process in 30 minutes.
-- **Xinchuang (IT application innovation) / domestic-technology scenarios**: a single Go binary with no JVM dependency — independent and fully under your control.
+- **Development teams and integrators building custom solutions on a finished product**: full source is delivered; most customization is done with the designers and APIs, deeper changes go into the source — what you save is the stretch between demo and production. See [Build on GFlow: Secondary Development](/en/guide/introduction/secondary-development).
+- **Xinchuang (IT application innovation) / domestic-technology scenarios**: a single Go binary with no JVM dependency, with Dameng DM8 built in — independent and fully under your control.
 
 ## Live Demo
 

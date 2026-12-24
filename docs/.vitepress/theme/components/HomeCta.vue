@@ -12,6 +12,8 @@ const T = computed(() =>
     ? {
         title: 'Enough reading — go stamp something',
         desc: 'The demo environment is a complete production build: log in with admin / admin123 and walk from form design to the final approval stamp — you will know exactly what ¥7,500 buys.',
+        extra: 'Want to build your own product on top?',
+        extraLink: 'See how customization works',
         demo: 'Enter the live demo →',
         license: 'Commercial license details',
         code: 'Gitee source',
@@ -22,6 +24,8 @@ const T = computed(() =>
     : {
         title: '别看了，去盖章',
         desc: '演示环境是一套完整成品：用 admin / admin123 登录，从表单设计到审批盖章走一遍，你会知道 7,500 元买到的是什么。',
+        extra: '想在成品上做二次开发？',
+        extraLink: '看怎么只写自己的业务',
         demo: '进入在线演示 →',
         license: '商业授权说明',
         code: 'Gitee 源码',
@@ -41,6 +45,10 @@ const T = computed(() =>
         </div>
         <h2 class="cta-title">{{ T.title }}</h2>
         <p class="cta-desc">{{ T.desc }}</p>
+        <p class="cta-extra">
+          {{ T.extra }}
+          <a :href="link('/guide/introduction/secondary-development')">{{ T.extraLink }} →</a>
+        </p>
         <div class="cta-actions">
           <a class="gf-btn gf-btn-primary" :href="DEMO_URL" target="_blank" rel="noopener">{{ T.demo }}</a>
           <a :href="link('/pricing')" class="gf-btn gf-btn-ghost">{{ T.license }}</a>
@@ -69,6 +77,31 @@ const T = computed(() =>
   justify-content: center;
   gap: 14px;
   flex-wrap: wrap;
+}
+
+/* 二开入口：紧跟 CTA 文案的一行引导 */
+.cta-extra {
+  margin: -16px 0 30px;
+  font-size: 14px;
+  color: rgba(255, 246, 238, 0.62);
+}
+
+.cta-extra a {
+  color: var(--gf-green-bright);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cta-extra a:hover {
+  text-decoration: underline;
+}
+
+html:not(.dark) .dark-section .cta-extra {
+  color: #5b6b60;
+}
+
+html:not(.dark) .dark-section .cta-extra a {
+  color: #04784f;
 }
 
 .cta-contact {

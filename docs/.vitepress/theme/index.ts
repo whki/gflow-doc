@@ -14,6 +14,7 @@ import ShotGallery from './components/ShotGallery.vue'
 import HomeDataModel from './components/HomeDataModel.vue'
 import HomeArchitecture from './components/HomeArchitecture.vue'
 import HomeQuickstart from './components/HomeQuickstart.vue'
+import HomeBuild from './components/HomeBuild.vue'
 import HomePricingTeaser from './components/HomePricingTeaser.vue'
 import HomeCta from './components/HomeCta.vue'
 import SectionHead from './components/SectionHead.vue'
@@ -37,6 +38,7 @@ export default {
     app.component('HomeDataModel', HomeDataModel)
     app.component('HomeArchitecture', HomeArchitecture)
     app.component('HomeQuickstart', HomeQuickstart)
+    app.component('HomeBuild', HomeBuild)
     app.component('HomePricingTeaser', HomePricingTeaser)
     app.component('HomeCta', HomeCta)
     app.component('SectionHead', SectionHead)

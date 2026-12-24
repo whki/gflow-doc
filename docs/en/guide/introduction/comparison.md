@@ -19,6 +19,22 @@ Legend: <b class="mk-yes">✓</b> supported · <b class="mk-part">△</b> partia
 | Process definition format | RuleGo rule chain DSL (JSON) | BPMN 2.0 XML | Closed source |
 | Tech stack | Go | Java | SaaS, closed source |
 
+## Platform-Level Comparison: Customize, Build from Scratch, or Rent
+
+If the goal is to deliver an approval system that fits your own business, there are usually three real options: customize GFlow Platform, build from scratch with a team (or with AI), or rent a SaaS approval product.
+
+| Dimension | Build on GFlow | Build from scratch (incl. AI-generated) | SaaS approval (DingTalk / Feishu) |
+|---|---|---|---|
+| Starting point | A complete, working platform | An empty repository | Whatever the platform offers |
+| Chinese-style approval semantics | <b class="mk-yes">✓</b> out of the box | <b class="mk-part">△</b> implement each one, hit each pitfall | <b class="mk-yes">✓</b> supported |
+| Change the source | <b class="mk-yes">✓</b> full source, four repositories | <b class="mk-yes">✓</b> | <b class="mk-no">✗</b> |
+| Integrate with your own systems | <b class="mk-yes">✓</b> REST API / webhooks / JWT trust | <b class="mk-part">△</b> write it all yourself | <b class="mk-part">△</b> depends on the platform's open API |
+| Data & deployment | Self-hosted, data stays with you | Self-hosted | Data sits with the platform |
+| Docs & acceptance | Manual / spec / feature list / customization manual | — | Help center |
+| Main cost | Only your business-specific part | The whole system, long tail included | Advanced features billed per user by edition |
+
+Why we recommend the first route, and what role AI plays in it, see [Build on GFlow: Secondary Development](/en/guide/introduction/secondary-development).
+
 ## Why It Does Not Parse BPMN 2.0 XML
 
 BPMN is a standard designed for drawing diagrams, while the heart of Chinese-style approval is **task semantics** (the parent-child chain of add-sign, countersign rules, the snapshot carried back on a return). GFlow Engine describes nodes and edges directly in JSON and puts the approval semantics into the node `configuration`:

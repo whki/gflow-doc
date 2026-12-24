@@ -19,6 +19,22 @@
 | 流程定义格式 | RuleGo 规则链 DSL（JSON） | BPMN 2.0 XML | 闭源 |
 | 技术栈 | Go | Java | SaaS 闭源 |
 
+## 平台层对比：二次开发，还是从零开发
+
+如果目标是交付一套贴合自己业务的审批系统，真正的选项通常有三个：基于 GFlow Platform 二次开发、组织人力（或让 AI）从零开发、直接用 SaaS 审批。
+
+| 维度 | 基于 GFlow 二次开发 | 从零开发（含 AI 生成） | SaaS 审批（钉钉 / 飞书） |
+|---|---|---|---|
+| 起点 | 一套可用的完整平台 | 空仓库 | 平台给什么用什么 |
+| 中国式审批语义 | <b class="mk-yes">✓</b> 开箱即用 | <b class="mk-part">△</b> 逐个实现、逐个踩坑 | <b class="mk-yes">✓</b> 支持 |
+| 改源码 | <b class="mk-yes">✓</b> 四仓全源码 | <b class="mk-yes">✓</b> | <b class="mk-no">✗</b> |
+| 对接自有系统 | <b class="mk-yes">✓</b> REST API / Webhook / JWT 互信 | <b class="mk-part">△</b> 全部自己写 | <b class="mk-part">△</b> 取决于平台开放能力 |
+| 数据与部署 | 私有化，数据在自己手里 | 私有化 | 数据在平台侧 |
+| 文档与验收 | 手册 / 规格书 / 功能清单 / 二次开发手册 | — | 帮助中心 |
+| 主要成本 | 业务差异部分 | 整个系统，连同它的长尾 | 高级能力随版本按人付费 |
+
+为什么推荐第一条路线、AI 在其中扮演什么角色，见[基于 GFlow 二次开发](/guide/introduction/secondary-development)。
+
 ## 为什么不解析 BPMN 2.0 XML
 
 BPMN 是为「画图」设计的标准，而中国式审批的核心是**任务语义**（加签的父子链、会签的规则、退回的快照回带）。GFlow Engine 直接以 JSON 描述节点与连线，把审批语义放在节点 `configuration` 里：

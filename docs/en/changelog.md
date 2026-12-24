@@ -1,27 +1,57 @@
 # Changelog
 
-## v1.6.0 · 2026-12-22
-
-### GFlow Engine (Open-Source Engine)
-
-#### New Features
-
-- Reporting-line and department-head approver model: `manager` is now "department head" with a new `scope` (`primary` default walks up from the primary department to the first active head who is not the initiator, `levels=N` takes the Nth level; `firstLevel` takes the top-level department head; `specified` takes the head of each department in `deptIds`, deduplicated); new `directManager` ("direct manager", follows the person's `users.manager_id` chain to level N, default 1, skipping missing/disabled/self managers upward); "multi-level manager" renamed "multi-level department head" (`multiLevelManager`), plus new `multiLevelDirectManager` with the same `levels` semantics
-- When no usable approver resolves, the node falls back per `emptyApproverPolicy` (`tenant_admin` default / `auto_approve` / `park`)
-- Upcoming approval-node forecast (`upcoming`) resolves and shows future approvers for every approver type
+## v1.5.3 · 2026-12-25
 
 ### GFlow Platform (Commercial Edition)
 
 #### New Features
 
-- User "direct manager" field (`users.manager_id`, nullable): set on user create/edit (department tree + member picker), a new "Direct manager" column and filter in the user list, and "Batch set manager" (including clear); validated for same tenant, active, not self, and no cycles; deleting a user clears other users' manager references
-- Department heads and direct managers are independent relationships: department heads remain `departments.leader_id`, direct managers use `users.manager_id`
-- Directory sync fills direct managers: Feishu `leader_user_id`, DingTalk `manager_userid`, WeCom `direct_leader` (first entry), generic directory snapshot `manager_external_id`; only synced auto-provisioned accounts (username prefixed `{provider}_`) are reconciled — local accounts matched by mobile are untouched; an omitted platform field (nil) keeps the current value, while an empty string, unresolvable ID, or self-reference clears it
-- Database upgrade: new versioned auto-migration `V3__user-manager-id` (mysql / postgres / dm dialects) adds `users.manager_id`; it runs automatically on startup, or can be applied manually with the corresponding SQL
+- Agent tools are now governed by identity: which tools (skills, sub-agents, rule chains, MCP, file access, Bash) an admin or a tenant may use is decided by configuration — disabled tools are hidden from the UI and rejected on save
+- Redesigned agent dialog: create and edit share one multi-tab dialog (Basic / Model / Prompt / Tools / Skills); the Tools tab renders only the tools your account can actually use; a new MCP Service card; the list gains a Scope column with All / Global / Tenant filtering; admins can create global agents that every tenant can see and call, while only admins can modify them
+- Bash command control: agents can be given the Bash tool with a restricted command set (allow or deny mode), and the platform enforces a global ceiling via `ai.bash.allow` / `ai.bash.deny`; rule-chain exec nodes likewise only run whitelisted commands
+- Skill zip export / import: the skill list gains an "Export" action that downloads a zip, and importing a zip restores the skill; if one skill fails to import the rest still succeed, and the result lists the failures with reasons; if replacing a same-name skill fails, the old version stays untouched
+- Department heads and direct managers as two approver relationships: department heads are set per department, direct managers on the person; conditional branches can route by the initiator's direct manager or department head with a visual people picker and consecutive multi-level support; Feishu / DingTalk / WeCom directory sync fills direct managers automatically; multi-level heads resolve along the department tree of the initiator's primary department
+- Set direct managers in user management: one by one or in batch, clearable, validated for same tenant, active status, not-self and no cycles; the user list gains a direct-manager column and filter
+- Field-level "approver-only" fields: not writable at initiation (shown read-only or hidden entirely), editable by default at approval nodes, enforced server-side; fields missing from a node's permission table are read-only by default
+- Empty-approver fallback per node (tenant admin / auto approve / park); the approval detail shows the approvers of upcoming nodes in advance
+- Five built-in business roles (department admin / department head / HR / finance / regular employee) carry the base approval-center permissions, so assigning one role is enough on a fresh install
+- Tenant admins now see the Agent Management and Skill Management menus by default; existing tenants are granted them automatically on upgrade
+
+#### Improvements
+
+- Rule-chain editor: the variables panel and cross-chain search panel are now opt-in; the single-chain editor hides both by default; Apache IoTDB nodes get full Chinese UI and help docs
+- Debug logs are shared across replicas via Redis in multi-replica deployments: every replica sees the same debug records and the debug page receives full events no matter which replica it connects to
+- Global skills are read-only for tenants: tenants can view the skill list and details, while upload / edit / delete are admin-only
+- Login username and captcha are trimmed of leading/trailing spaces, so pasted credentials with stray spaces log in directly (passwords are untouched); opening the page with an expired session silently redirects to login; a successful login clears the previous account's leftover tabs
+- Switching tickets in the to-do list returns to the top with an inline "next ticket" for back-to-back processing; approval timeline and department / role tag display polish
+- Primary-department condition picking supports parent departments with children; automation manual trigger with no instances warns instead of falsely reporting success; the process dropdown includes disabled items
+
+#### Fixes
+
+- Mobile: the brief empty window after an approval return no longer shows "no pending revisions"; approval-panel refresh notifications no longer occupy the double-click guard lock
+- Countersign expedite notifications aggregate into one row per node; buttons inside container fields no longer accidentally submit the form
+- CSV export neutralizes formula prefixes against injection; rich-text editing is sanitized against stored XSS; the mobile session cookie gains the Secure attribute
+- Agent-chain node failures pass through the real error reason instead of "no output"; new departments without a sort order append to the end of their siblings; rule-chain import overwrite confirmation probes the backend in real time
 
 #### Upgrade Notes
 
-- Replacing the binary and restarting auto-applies V3 (`ALTER TABLE users ADD manager_id`); in DBA manual mode run the embedded `V3__user-manager-id.{mysql|postgres|dm}.sql`, or apply the equivalent `ALTER TABLE` and column comment manually on an existing database
+- Database: three auto-migrations — V3 (direct-manager column on users), V4 (scope column on rule chains), V5 (tenant-admin menu grants). Replacing the binary and restarting applies them automatically — no manual patch needed
+- Configuration: the old `ai_security.*` group has been removed; tool governance now uses the new keys `ai.tools` / `ai.tools_deny` / `ai.bash.allow` / `ai.bash.deny`. Review your configuration against the new keys after upgrading; multi-replica deployments should confirm `rulego_server.debug_store`
+- Dependency upgrades: rulego v1.0.1, rulego-server mainline snapshot
+
+### GFlow Engine (Open-Source Engine)
+
+#### New Features
+
+- Enhanced department-head approver model: pick by level (Nth level / top-level department / specified departments), with consecutive multi-level department heads and direct managers; resolution walks the department tree of the initiator's primary department, falling back to the node policy when the tree is too shallow
+- Direct-manager approver: follow the person's direct-manager chain up to level N, skipping missing or disabled managers; conditional expressions can reference the initiator's direct manager directly
+- Field-level "approver-only" and sparse field permissions defaulting to read-only: enforced on initiation, return-resubmission and the variable APIs
+- Empty-approver fallback (tenant admin / auto approve / park); the approval detail forecasts and shows upcoming node approvers for every approver type
+
+#### Fixes
+
+- Sequential-approval future approvers can no longer be overwritten via submitted variables; return-to-initiator "to be revised" tasks are unique per instance
+- startProcess normalizes non-JSON messages into objects; mixed placeholders no longer render as empty strings
 
 ## v1.5.0 · 2026-12-20
 

@@ -654,6 +654,17 @@
   margin-top: 4px;
 }
 
+/* 数据条里的价格格：印章红，与首页二开数字条同色
+   Hero 默认墨底用亮一档的红保证对比度，浅色外观纸底用标准印章红 */
+.stat-cell.price .stat-num {
+  font-family: var(--gf-serif);
+  color: #e8756c;
+}
+
+html:not(.dark) .stat-cell.price .stat-num {
+  color: var(--gf-seal);
+}
+
 /* ============================================================
    仓库区 / 能力卡 / 产品矩阵等通用网格
    ============================================================ */
@@ -1297,41 +1308,55 @@ html.dark .price-was {
 }
 
 /* ============================================================
-   顶部导航断点：桌面菜单 ≥960px 才显示
-   VitePress 默认 ≥768 显示桌面菜单、<768 才用汉堡抽屉，本站
-   菜单项多，768~960 区间桌面菜单放不下会撑破导航栏、整页横向
-   溢出（手机横屏重灾区）。此区间回落到汉堡抽屉。
+   顶部导航断点：桌面菜单 ≥1160px 才显示
+   中文菜单九项共 712px，整条导航栏内容约 1384px：
+   - <1160：桌面菜单右侧「在线演示」「加入社区」会被裁掉，回落到汉堡抽屉
+     （1920 显示器上浏览器半屏正好 960px，是常见场景）；
+   - 1280~1439：语言 / 主题 / 社交图标与菜单放不下（默认 ≥1280 平铺），
+     收进「更多」下拉；VitePress 默认只在 <1280 这样做。
    ============================================================ */
 .VPNavBarMenu {
   /* !important：压过组件 scoped 样式的 .VPNavBarMenu[data-v-x] 特异性 */
   display: none !important;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 1160px) {
   .VPNavBarMenu {
     display: flex !important;
   }
 }
 
-/* 汉堡抽屉同步扩到 <960，与桌面菜单断点衔接（VitePress 默认 <768 才有汉堡） */
+/* 汉堡抽屉同步扩到 <1160，与桌面菜单断点衔接（VitePress 默认 <768 才有汉堡） */
 .VPNavBarHamburger {
   display: flex !important;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 1160px) {
   .VPNavBarHamburger {
     display: none !important;
   }
 }
 
-/* 抽屉面板本体同断点：≥768 默认隐藏，须放开到 <960 才接得住汉堡（否则点开无面板） */
+/* 抽屉面板本体同断点：≥768 默认隐藏，须放开到 <1160 才接得住汉堡（否则点开无面板） */
 .VPNavScreen {
   display: flex !important;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 1160px) {
   .VPNavScreen {
     display: none !important;
+  }
+}
+
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .VPNavBar .VPNavBarTranslations,
+  .VPNavBar .VPNavBarAppearance,
+  .VPNavBar .VPNavBarSocialLinks {
+    display: none !important;
+  }
+
+  .VPNavBar .VPNavBarExtra {
+    display: block !important;
   }
 }
 
@@ -1566,6 +1591,31 @@ html:not(.dark) .cta-title {
 
 html:not(.dark) .cta-desc {
   color: #5b6b60;
+}
+
+/* CTA 联系方式：默认是墨底上的浅字，纸底上须换深色，否则白字白底看不见 */
+html:not(.dark) .dark-section .cta-contact {
+  color: #5b6b60;
+}
+
+html:not(.dark) .dark-section .cta-contact .cc-label {
+  color: #8a8577;
+}
+
+html:not(.dark) .dark-section .cta-contact .cc-item {
+  color: #37423b;
+}
+
+html:not(.dark) .dark-section .cta-contact .cc-item b {
+  color: #1c2420;
+}
+
+html:not(.dark) .dark-section .cta-contact a.cc-item:hover b {
+  color: #04784f;
+}
+
+html:not(.dark) .dark-section .cta-contact .cc-dot {
+  color: #b5ae9c;
 }
 
 /* --- Hero：墨色机房 → 纸面公文 --- */
