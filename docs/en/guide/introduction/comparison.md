@@ -8,7 +8,7 @@ Choosing a solution comes down to three things: whether Chinese-style semantics 
 
 Legend: <b class="mk-yes">✓</b> supported · <b class="mk-part">△</b> partial / requires your own implementation · <b class="mk-no">✗</b> not supported
 
-| Dimension | GFlow Engine | Activiti / Flowable | DingTalk/Lark Approval |
+| Dimension | GFlow Engine | Activiti / Flowable | DingTalk/Feishu Approval |
 |---|---|---|---|
 | **Chinese-style approval semantics** (countersign / add-sign / return / transfer / delegate / withdraw) | <b class="mk-yes">✓</b> native, first-class | <b class="mk-part">△</b> requires extension development | <b class="mk-yes">✓</b> supported |
 | **Rule engine integration** (a process is a rule chain; automation invokes any chain) | <b class="mk-yes">✓</b> native | <b class="mk-no">✗</b> none | <b class="mk-no">✗</b> none |
@@ -47,6 +47,6 @@ BPMN is a standard designed for drawing diagrams, while the heart of Chinese-sty
 
  The full Activiti suite easily runs to twenty or thirty tables; GFlow Engine has only 7. The reasons are covered in [Data model: why only 7 tables](/en/guide/data-model/) — the ordering between tasks does not need a "transition table" to record it, because it is encoded in the rule chain's edges; candidate resolution needs no redundant expansion table — store the original references and expand them through the identity service at query time.
 
-## Relationship with the Commercial gflow Edition
+## Relationship with Commercial GFlow Edition
 
-The engine is free and open source (Apache-2.0); the platform is commercial at a clearly stated price. Simply put: **embedding the engine into your own system is free; if you want a complete platform that business administrators can use directly, one payment gets you the full source code** (the three designers — process / form / rule chain — plus the AI agent and the frontend application). See [Pricing](/en/pricing) for details.
+The engine is free and open source (Apache-2.0); the platform is commercial at a clearly stated price. Simply put: **embedding the engine into your own system is free; if you want a complete platform that business administrators can use directly, one payment gets you the full source code** (four designers — process / form / rule chain / AI agent — plus the frontend application). See [Pricing](/en/pricing) for details.

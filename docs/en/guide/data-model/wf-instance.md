@@ -9,16 +9,16 @@ One approval request = one row. Stores only "in-progress" instances; once ended,
 | Field | Type | Description |
 |---|---|---|
 | `id` | VARCHAR(36) PK | Instance UUID |
-| `process_id` | VARCHAR(36) | **The id of the process definition version row** (runs against a pinned version) |
+| `process_id` | VARCHAR(64) | **The id of the process definition version row** (runs against a pinned version) |
 | `business_key` | VARCHAR(200) | Business key (the business system's unique number, e.g. an expense claim number) |
 | `name` | VARCHAR(200) | Instance name (e.g. "Wang Qiang's leave request") |
-| `start_user_id` | VARCHAR(36) | Initiator user ID (empty string when triggered by the system) |
+| `start_user_id` | VARCHAR(64) | Initiator user ID (empty string when triggered by the system) |
 | `status` | VARCHAR(20) | `draft` (draft; becomes `active` after activation) / `active` / `completed` / `suspended` / `terminated` (`cancelled` / `failed` are reserved enum values with no write path in the current version) |
 | `variables` | TEXT | **Process variables JSON** — the submitted form data is packed under `msg` and can be added to or modified during execution |
 | `current_activity` | VARCHAR(100) | Node definition ID where execution currently sits |
 | `priority` | INTEGER | Priority (higher = more urgent, default 50) |
-| `parent_id` | VARCHAR(36) | Parent instance ID — **links a subprocess back to its main process** |
-| `tenant_id` | VARCHAR(100) | Tenant ID (SaaS multi-tenant) |
+| `parent_id` | VARCHAR(64) | Parent instance ID — **links a subprocess back to its main process** |
+| `tenant_id` | VARCHAR(64) | Tenant ID (SaaS multi-tenant) |
 | `created_by / created_at / updated_by / updated_at` | — | Audit |
 | `end_reason` | VARCHAR(2000) | Completion/termination reason (includes error details) |
 | `duration` | BIGINT | Running duration (milliseconds) |

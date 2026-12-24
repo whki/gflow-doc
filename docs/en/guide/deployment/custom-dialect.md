@@ -111,6 +111,6 @@ A complete runnable example is at `gflow-engine/examples/custom_dialect` in the 
 
 The configured `driver` has no match in the registry: check the spelling and case (matching is exact), whether the Provider's `GetSupportedDrivers()` includes that alias, and whether registration happened before `InitDatabase` (inside `init()` is recommended). The error message also lists the built-in drivers and points to the extension entry point.
 
-**Error: `dialect provider 'xxx' is already registered`**
+**Error: `dialect provider already registered: xxx`**
 
 Duplicate dialect name: the return value of `GetName()` must be unique within the registry, and the built-in names `postgres` and `mysql` (plus `dameng` in the host) are already taken.

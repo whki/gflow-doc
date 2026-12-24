@@ -1,12 +1,12 @@
 # wf_hi_task History Task Table
 
 <div class="lead">
-The archive of finished tasks. One extra "soul" field: variables keeps a snapshot of the form at the moment the task ended — what the historical record "looked like back then" stays queryable forever.
+The archive of finished tasks. One field sets it apart: `variables` keeps a snapshot of the form at the moment the task ended — what a historical record "looked like back then" stays queryable forever.
 </div>
 
 ## Table Structure
 
-The fields are isomorphic to [wf_task](/en/guide/data-model/wf-task); key differences:
+The fields largely mirror [wf_task](/en/guide/data-model/wf-task), with one extra column (`prev_assignee`); key differences:
 
 | Field | Description |
 |---|---|
@@ -16,8 +16,11 @@ The fields are isomorphic to [wf_task](/en/guide/data-model/wf-task); key differ
 | `duration` | Task elapsed time (milliseconds) — for step-efficiency analysis |
 | `assignee` | Final handler |
 | `delegate_*` | Delegation snapshot (if any) |
+| `prev_assignee` | Previous holder — whoever held this task right before a transfer, delegation return or reassignment |
 
 Every countersign participant task and every add-sign child task takes its own row here after ending, with `parent_id + sequence_order` preserving the chain structure.
+
+Hand-over actions — transfer, delegation and return, reassignment, recall — also write one **trace row** each: `task_type` is `forward` / `delegate` / `reassign` / `recall`. A trace row is not a real task: it has no assignee and is excluded from done-lists and statistics. The timeline and the printout read it to show "passed from whom to whom". The runtime table `wf_task` has no trace rows and no `prev_assignee` column.
 
 ## The Value of the Snapshot
 

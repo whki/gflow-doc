@@ -10,6 +10,17 @@ JWT Bearer Token (`Authorization: Bearer <token>`), obtained from the login endp
 
 Approval action endpoints (claim / approve / reject / transfer / delegate / add-reduce sign, etc.) require the `approval:operate` permission; starting an instance requires `workflow:instance:start` or `approval:create` (either one suffices); management endpoints each have their own permission codes.
 
+### Token Endpoints `/api/v1/auth`
+
+| Method | Path | Description |
+|---|---|---|
+| POST | `/login` | Username/password login (`{username, password}`; the captcha field is optional) → `data.token` / `data.refreshToken` |
+| POST | `/refresh` | Refresh the token (send the old token in the Authorization header; within the grace period after expiry it can still be exchanged) → `data.token` |
+| POST | `/exchange/api-key` | **API-Key exchange**: body `{"apiKey": "gk_…"}` → `data.token`, for service accounts (see the [Integration Guide](/en/guide/integration/api-integration)) |
+| POST | `/exchange` · `/exchange/:provider` · `/exchange/trusted` | One-time ticket / IM container / SSO JWT mutual-trust login-free exchange (`exchange/trusted` body `{"external_jwt": "<JWT issued by your system>"}`; see [IM Work Notifications](/en/guide/features/im-notify)) |
+
+The complete path for external-system integration (choosing an authentication method, idempotent start, terminal-state webhooks, OpenAPI client generation) is in the [Integration Guide](/en/guide/integration/api-integration).
+
 ## Process Definitions `/api/v1/workflow/process-definitions`
 
 | Method | Path | Description |
@@ -35,7 +46,7 @@ Approval action endpoints (claim / approve / reject / transfer / delegate / add-
 |---|---|---|
 | GET | `/` | Paginated query (runtime and archive tables are automatically merged in the response) |
 | GET | `/{id}` | Instance details (variables, current node, and basic fields) |
-| POST | `/start` | **Start an instance** (processKey + businessKey + variables; returns `data.instanceId`) |
+| POST | `/start` | **Start an instance** (processKey + businessKey + variables; returns `data.instanceId` and `data.duplicated`) — starting the same process with the same businessKey again returns the existing instance (`duplicated: true`); the same businessKey claimed by a different process returns 409 |
 | POST | `/{id}/submit-draft` | **Submit a draft** (only draft instances can be submitted; the creator/initiator scope is strictly enforced by the engine; permission `workflow:instance:start` or `approval:create`) |
 | POST | `/{id}/suspend` · `/{id}/activate` | Suspend / resume |
 | POST | `/{id}/force-resume` | Force resume (admin fallback: rescue for parallel branches stuck) |
@@ -44,6 +55,7 @@ Approval action endpoints (claim / approve / reject / transfer / delegate / add-
 | POST | `/{id}/terminate` | Terminate |
 | POST | `/{id}/complete` | Complete |
 | POST | `/{id}/withdraw` | Withdraw by the initiator (the instance is terminated, end_reason recorded as "Withdrawn by applicant") |
+| POST | `/{id}/recall` | Recall an approval: `{ "reason": "…" }` — an approver revokes their own latest vote; when nobody else is left to act, the whole request returns to them as a fresh to-do (semantics in the [Approval Actions Guide](/en/guide/features/approval-actions)) |
 | DELETE | `/{id}` · `/batch` | Delete / batch delete |
 | GET | `/{id}/variables` | List process variables |
 | GET | `/{id}/variables/{variableName}` | Get a single process variable |
@@ -68,23 +80,26 @@ Approval action endpoints (claim / approve / reject / transfer / delegate / add-
 | POST | `/{id}/claim` · `/{id}/unclaim` | Claim / unclaim (grab mode), no request body |
 | POST | `/{id}/approve` | **Approve** (with a comment) |
 | POST | `/{id}/reject` | Reject |
-| POST | `/{id}/return` | Return: `{ "targetActivityId": "node_xxx", "reason": "…" }` (only the previous completed approval node) |
+| POST | `/{id}/return` | Return: `{ "targetActivityId": "node_xxx", "reason": "…" }` — the target can be any completed upstream approval node; the allowed set is in `returnableNodes` of the approval details |
 | POST | `/{id}/transfer` | Transfer: `{ "assigneeUserId": "u_lina", "reason": "…" }` |
 | POST | `/{id}/delegate` | Delegate: `{ "assigneeUserId": "u_lina", "reason": "…" }`; the task returns to the original approver automatically once the delegatee approves or rejects |
 | POST | `/{id}/resolve` | Resolve a delegation (no request body): the task goes back to the original approver; no manual call needed after the delegatee acts |
 | POST | `/{id}/add-sign` | Add-sign: `{ "assigneeUserIds": ["u_wangwu"], "reason": "…" }` |
-| POST | `/{id}/reduce-sign` | Reduce-sign: `{ "assigneeUserIds": ["u_wangwu"], "reason": "…" }`; only removes members who have not yet acted |
+| POST | `/{id}/reduce-sign` | Reduce-sign: `{ "assigneeUserIds": ["u_wangwu"], "reason": "…" }`; only removes members who have not yet acted, and subtasks created by add-sign can only be reduced by the add-signer themselves |
 | POST | `/{id}/withdraw` | Withdraw (the applicant withdraws a submitted application; the instance is located via the task and terminated) |
 | POST | `/{id}/suspend` · `/{id}/activate` | Suspend / resume the task |
 | POST | `/{id}/complete` | Complete (non-approval tasks) |
 | POST | `/{id}/reassign` | Reassign a task (admin) |
+| POST | `/{id}/assignee` | Assign directly: `{ "userId": "u_lina", "reason": "…" }`, for tasks awaiting claim (the task becomes in-progress once assigned); for in-progress tasks use reassign (permission `workflow:task:reassign`) |
+| POST | `/{id}/proxy-approve` · `/{id}/proxy-reject` | Admin approve / reject on behalf: `{ "comment": "…" }` (comment required; the vote is recorded under the original handler; permission `workflow:task:proxy`) |
 | DELETE | `/{id}` | Delete a task |
 | GET/POST | `/{id}/candidates` | Candidate list / add candidates (admin) |
 | POST | `/{id}/candidates/remove` | Remove candidates |
 | GET | `/{id}/variables` | List task variables |
 | POST | `/{id}/variables` | Batch set task variables |
 | PUT/DELETE | `/{id}/variables/{variableName}` | Update / delete a single task variable |
-| GET/POST | `/{id}/comments` | Task comment list / add a comment |
+
+> Approval comments are a standalone resource, not nested under the task path: `GET /api/v1/comments?entityType=task&entityId={taskId}` (list), `POST /api/v1/comments` (add), `DELETE /api/v1/comments/{id}` (delete), with permissions `workflow:comment:list` / `workflow:comment:operate` / `workflow:comment:delete`.
 
 ## Example: Start a Leave Request
 

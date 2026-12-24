@@ -6,7 +6,7 @@
 
 ## 表结构
 
-字段与 [wf_task](/guide/data-model/wf-task) 同构，关键差异：
+字段与 [wf_task](/guide/data-model/wf-task) 基本同构（多一列 `prev_assignee`），关键差异：
 
 | 字段 | 说明 |
 |---|---|
@@ -16,8 +16,11 @@
 | `duration` | 任务耗时（毫秒）——环节效率分析 |
 | `assignee` | 最终办理人 |
 | `delegate_*` | 委托快照（若有） |
+| `prev_assignee` | 前一任办理人——转办、委派归还、改派这类流转动作发生前，刚持有这个任务的人 |
 
 会签的每个参与任务、加签产生的子任务，结束后都在这里各占一行，`parent_id + sequence_order` 保留链路结构。
+
+转办、委派归还、改派、收回这类流转动作，还会在这里各落一行**轨迹行**：`task_type` 为 `forward` / `delegate` / `reassign` / `recall`，不是真实任务，没有办理人，也不计入已办和统计。时间轴和打印件上「从谁手里转给谁」读的就是它。运行表 `wf_task` 没有轨迹行，也没有 `prev_assignee` 列。
 
 ## 快照的价值
 

@@ -42,7 +42,7 @@ disql 用户名/密码@主机:5236
 SQL> start scripts/00.init_bpm_dm.sql
 ```
 
-> 初始化脚本是幂等的（`CREATE TABLE IF NOT EXISTS`）：重复执行只补建缺失的表，不会改动已有表和数据；需要重置时请重建数据库。脚本已内置 `SET NAMES utf8mb4`；手工导入建议带上 `--default-character-set=utf8mb4`，保持客户端与会话字符集一致。达梦实例要求 UTF-8 字符集、`COMPATIBLE_MODE=0`（仅在该兼容模式下验证），`CASE_SENSITIVE` 敏感 / 不敏感均可、无需配置，详见[部署指南](/guide/deployment/production#达梦-dm8)。
+> 初始化脚本是幂等的（`CREATE TABLE IF NOT EXISTS`）：重复执行只补建缺失的表，不会改动已有表和数据；需要重置时请重建数据库。MySQL 脚本已内置 `SET NAMES utf8mb4`，手工导入建议带上 `--default-character-set=utf8mb4`，保持客户端与会话字符集一致。达梦实例要求 UTF-8 字符集、`COMPATIBLE_MODE=0`（仅在该兼容模式下验证），`CASE_SENSITIVE` 敏感 / 不敏感均可、无需配置，详见[部署指南](/guide/deployment/production#达梦-dm8)。
 
 建表清单：`wf_process`（流程定义）、`wf_instance` / `wf_hi_instance`（实例运行时/历史）、`wf_task` / `wf_hi_task`（任务运行时/历史）、`wf_task_assignee`（候选人池）、`wf_task_comment`（审批意见表）。每张表的作用见[数据模型](/guide/data-model/)。
 
@@ -94,7 +94,8 @@ func main() {
 	ctx := context.Background()
 
 	// 1. 数据库配置，经 Builder 构建引擎
-	//    注意 SetIDGenerator：不设置时部署/建任务会因无 ID 生成器而失败
+	//    SetIDGenerator 可省略：Builder 未设置时会兜底 NewIDGenerator()；
+	//    多引擎共存或需要自定义 ID 格式时再显式设置
 	cfg := &config.Config{
 		Database: &config.DatabaseConfig{
 			Driver: "postgres",
@@ -209,7 +210,7 @@ func (s *OrgIdentityService) GetUserIDsByRoleID(ctx context.Context, tenantID, r
 //          GetDepartmentIDsByUserID
 ```
 
-`manager`（部门负责人）按 `scope` 解析：`primary` 沿 `GetUserManagerID` 逐级上溯，`specified` 逐部门调用 `GetDepartmentManagerUserID`，`firstLevel` 使用可选扩展接口 `FirstLevelDepartmentManagerProvider`（`GetFirstLevelDepartmentManagerUserID`，未实现时运行期报错）。`directManager` / `multiLevelDirectManager` 使用可选扩展接口 `UserDirectManagerProvider`（`GetUserDirectManagerID`，按人员资料中的直属上级链解析；未实现时退回 `GetUserManagerID`）。
+`manager`（部门负责人）按 `scope` 解析：`primary` 优先沿发起人主部门所在部门树逐级取负责人（宿主实现了对应层级接口时），未实现时退回沿 `GetUserManagerID` 逐级上溯；`specified` 逐部门调用 `GetDepartmentManagerUserID`；`firstLevel` 使用可选扩展接口 `FirstLevelDepartmentManagerProvider`（`GetFirstLevelDepartmentManagerUserID`，未实现时运行期报错）。`directManager` / `multiLevelDirectManager` 使用可选扩展接口 `UserDirectManagerProvider`（`GetUserDirectManagerID`，按人员资料中的直属上级链解析；未实现时退回 `GetUserManagerID`）。
 
 通过 Builder 注入（与上面构建引擎的同一个 Builder）：
 

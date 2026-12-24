@@ -92,6 +92,7 @@ Keep it short: at most 50 options for a dropdown and 10 suggestions for typeahea
 **Authentication**: external URLs (`http(s)://…`) carry **none of GFlow's credentials** — the endpoint handles access control on its own (anonymous access, IP allowlists, etc.). A relative path starting with `/` calls GFlow's own API with the filler's login session attached — handy for wiring existing system endpoints (such as `/api/v1/users/options`) as data sources.
 
 **Result caching**: dropdown API sources cache by default (no repeated requests within a form while parameters stay the same); typeahead searches in real time and is never cached. Both are switchable in the designer.
+
 ## Runtime Rendering
 
 The same schema serves three scenarios:
@@ -108,4 +109,4 @@ The same schema serves three scenarios:
 
 ## External Forms
 
-Already have forms in an existing business system? `formType: "external"` + `formUrl` hooks the existing page directly, approvers see the submitted variables as a read-only data table — the engine only manages the process and never takes over your forms.
+Already have forms in an existing business system? `formType: "external"` + `formUrl` hooks the existing page directly, approvers see the submitted variables as a read-only data table — the engine only manages the process and never takes over your forms. The page talks to gflow over postMessage (`gflow:form-init` in, `gflow:form-data` / `gflow:form-validate` out, origin-checked); the full protocol and tutorial are in [External Forms](/en/guide/features/external-form).

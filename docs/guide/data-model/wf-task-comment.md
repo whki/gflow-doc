@@ -9,9 +9,9 @@
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `id` | VARCHAR(36) PK | 主键 |
-| `task_id` | VARCHAR(36) | 关联 `wf_task.id`（任务归档后仍可评论/查询） |
-| `process_instance_id` | VARCHAR(36) | 流程实例 ID，按实例拉全流程意见流 |
-| `tenant_id` | VARCHAR(100) | 租户 ID |
+| `task_id` | VARCHAR(64) | 关联 `wf_task.id`（任务归档后仍可评论/查询） |
+| `process_instance_id` | VARCHAR(64) | 流程实例 ID，按实例拉全流程意见流 |
+| `tenant_id` | VARCHAR(64) | 租户 ID |
 | `user_id` | VARCHAR(64) | 评论人 ID |
 | `user_name` | VARCHAR(100) | 评论人姓名（冗余存储，避免联表） |
 | `content` | TEXT | 评论内容 |

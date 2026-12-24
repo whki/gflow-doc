@@ -30,7 +30,7 @@ GFlow Engine 与 GFlow Platform 共享同一套 DSL 与数据模型，区别只�
 - **7 张核心表**：运行时与历史双轨分离，[数据模型](/guide/data-model/) 一眼看懂。
 - **多租户**：全链路 `tenant_id` 隔离，规则链执行池按租户划分。
 - **可插拔身份体系**：实现 `IdentityService` 对接真实用户/角色/部门（按角色、部门、部门负责人、直属上级及连续多级解析审批人）。
-- **可插拔数据库方言**：内置 PostgreSQL / MySQL / 达梦 DM8，其他数据库可经 `DialectProvider` 方言扩展点自行适配。
+- **可插拔数据库方言**：内置 PostgreSQL / MySQL；达梦 DM8 方言随 GFlow Platform 提供；其他数据库（人大金仓、GaussDB 等）可经 `DialectProvider` 方言扩展点自行适配。
 - **流程定义版本化**：同一 `process_key` 按 `version` 递增保留多个发布版本，存量实例继续运行旧版本。
 - **轻量部署**：无必须的外部中间件（Redis 分布式锁为可选项），Go 单二进制，适合嵌入现有应用。
 

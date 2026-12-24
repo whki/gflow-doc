@@ -9,12 +9,13 @@ The engine's only "guestbook": one approval comment per row, append-only. After 
 | Field | Type | Description |
 |---|---|---|
 | `id` | VARCHAR(36) PK | Primary key |
-| `task_id` | VARCHAR(36) | References `wf_task.id` (still commentable/queryable after the task is archived) |
-| `process_instance_id` | VARCHAR(36) | Process instance ID; pull the full comment stream of a process by instance |
-| `tenant_id` | VARCHAR(100) | Tenant ID |
+| `task_id` | VARCHAR(64) | References `wf_task.id` (still commentable/queryable after the task is archived) |
+| `process_instance_id` | VARCHAR(64) | Process instance ID; pull the full comment stream of a process by instance |
+| `tenant_id` | VARCHAR(64) | Tenant ID |
 | `user_id` | VARCHAR(64) | Commenter ID |
 | `user_name` | VARCHAR(100) | Commenter name (stored redundantly to avoid joins) |
 | `content` | TEXT | Comment content |
+| `attachments` | TEXT NULL | Companion attachment references, a JSON array `[{filename,path,size}]`; NULL = no attachments. When approving, rejecting or returning, supporting files can be attached to the comment (the node must enable the "Upload attachment" action permission); attachments are written in the same transaction as the comment. `path` points to platform file storage and reads go through an authenticated endpoint — never a public direct link |
 | `created_at` | TIMESTAMPTZ | Creation time |
 
 Indexes: `task_id`, `tenant_id`.

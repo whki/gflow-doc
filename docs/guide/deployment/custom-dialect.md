@@ -111,6 +111,6 @@ err := service.RegisterDialectProvider(&KingbaseDialectProvider{})
 
 配置的 `driver` 在注册表中无匹配：检查拼写与大小写（匹配是精确的）、Provider 的 `GetSupportedDrivers()` 是否包含该别名、注册是否发生在 `InitDatabase` 之前（建议 `init()`）。报错信息同时会列出内置驱动与扩展入口提示。
 
-**报 `dialect provider 'xxx' is already registered`**
+**报 `dialect provider already registered: xxx`**
 
 方言名称重复：`GetName()` 返回值在注册表内必须唯一，内置的 `postgres`、`mysql`（宿主内还有 `dameng`）已被占用。

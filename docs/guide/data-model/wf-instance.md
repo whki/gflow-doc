@@ -9,16 +9,16 @@
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `id` | VARCHAR(36) PK | 实例 UUID |
-| `process_id` | VARCHAR(36) | **流程定义版本行的 id**（锁版本运行） |
+| `process_id` | VARCHAR(64) | **流程定义版本行的 id**（锁版本运行） |
 | `business_key` | VARCHAR(200) | 业务键（业务系统唯一编号，如报销单号） |
 | `name` | VARCHAR(200) | 实例名称（如「王强的请假申请」） |
-| `start_user_id` | VARCHAR(36) | 发起人用户 ID（系统触发时为空串） |
+| `start_user_id` | VARCHAR(64) | 发起人用户 ID（系统触发时为空串） |
 | `status` | VARCHAR(20) | `draft`（草稿，激活后转 `active`）/ `active` / `completed` / `suspended` / `terminated`（`cancelled` / `failed` 为枚举保留值，当前版本无写入路径） |
 | `variables` | TEXT | **流程变量 JSON**——发起表单数据装在 `msg` 里，运行中可增改 |
 | `current_activity` | VARCHAR(100) | 当前运行到的节点定义 ID |
 | `priority` | INTEGER | 优先级（越大越优先，默认 50） |
-| `parent_id` | VARCHAR(36) | 父实例 ID——**子流程回链主流程** |
-| `tenant_id` | VARCHAR(100) | 租户 ID（SaaS 多租户） |
+| `parent_id` | VARCHAR(64) | 父实例 ID——**子流程回链主流程** |
+| `tenant_id` | VARCHAR(64) | 租户 ID（SaaS 多租户） |
 | `created_by / created_at / updated_by / updated_at` | — | 审计 |
 | `end_reason` | VARCHAR(2000) | 完成/终止原因（含错误信息） |
 | `duration` | BIGINT | 运行时长（毫秒） |

@@ -8,11 +8,11 @@
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `id` | VARCHAR(32) PK | 主键 |
-| `task_id` | VARCHAR(36) | 关联 `wf_task.id` |
+| `id` | VARCHAR(36) PK | 主键 |
+| `task_id` | VARCHAR(64) | 关联 `wf_task.id` |
 | `entity_type` | VARCHAR(20) | `role`（默认）/ `department` / `person` |
 | `entity_id` | VARCHAR(64) | roleId / deptId / userId |
-| `tenant_id` | VARCHAR(100) | 租户 ID |
+| `tenant_id` | VARCHAR(64) | 租户 ID |
 | `created_at` | TIMESTAMPTZ | 创建时间 |
 
 索引：`task_id`、`(entity_type, entity_id)`、`tenant_id`。

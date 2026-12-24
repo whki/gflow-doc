@@ -259,7 +259,7 @@
 - Fixed the form designer producing duplicate data keys via copy-paste or container drops that made filling one field update the whole column — fill, view and print all render on repaired unique keys
 - Upgraded x/net, x/crypto, x/image, pgx and other dependencies to eliminate reachable vulnerabilities
 
-## v1.2.0 · 2026-09-13
+## v1.2.0 · 2026-09-14
 
 ### GFlow Engine (Open-Source Engine)
 

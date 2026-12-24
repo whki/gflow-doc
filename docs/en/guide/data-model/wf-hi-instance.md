@@ -42,7 +42,7 @@ ORDER BY avg_seconds DESC;
 -- Terminated/withdrawn instances and their reasons (withdrawn instances have status terminated and end_reason "Withdrawn by applicant")
 SELECT name, status, end_reason, ended_at
 FROM wf_hi_instance
-WHERE status IN ('terminated', 'failed')
+WHERE status = 'terminated'
 ORDER BY ended_at DESC;
 ```
 

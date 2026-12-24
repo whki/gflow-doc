@@ -19,11 +19,11 @@ The process definition master table: one row per published version, with the ful
 | `publish_time` | TIMESTAMPTZ | Version publish time |
 | `icon` | VARCHAR(200) | Process icon |
 | `process_type` | VARCHAR(20) | `main` (main process) / `sub` (subprocess) |
-| `tenant_id` | VARCHAR(100) | Tenant ID |
+| `tenant_id` | VARCHAR(64) | Tenant ID |
 | `created_by / created_at / updated_by / updated_at` | — | The four standard audit columns |
 | `ext` | TEXT | Structured extension field (JSON) |
 
-Unique index: `(process_key, version)` — each version of the same key occupies its own row.
+Unique index: `(tenant_id, process_key, version)` — tenants may reuse the same process_key; each version of a key occupies its own row.
 
 ## Versioning Semantics
 

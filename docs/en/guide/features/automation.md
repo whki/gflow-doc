@@ -6,7 +6,7 @@ Approval is not just "a human clicks approve". The automation node invokes RuleG
 
 ## The automation Node
 
-Invokes any RuleGo rule chain (`flow` is a compatibility alias). The entire node ecosystem available inside rule chains works here: database writes, message queues, email, script transforms, HTTP, and more. In gflow you orchestrate these capabilities visually with the **Rule Chain Designer** (one of the four homegrown components of the Commercial Edition) instead of hand-writing rule chain JSON.
+Invokes any RuleGo rule chain. The entire node ecosystem available inside rule chains works here: database writes, message queues, email, script transforms, HTTP, and more. In gflow you orchestrate these capabilities visually with the **Rule Chain Designer** (one of the four homegrown components of the Commercial Edition) instead of hand-writing rule chain JSON.
 
 ```json
 {
@@ -19,7 +19,7 @@ Invokes any RuleGo rule chain (`flow` is a compatibility alias). The entire node
 }
 ```
 
-`targetId` is the target rule chain ID (`flow` is the legacy alias). Triggering is **non-blocking**: the node succeeds and flows downstream as soon as the call is issued, without waiting for the rule chain's execution result.
+`targetId` is the target rule chain ID. The legacy `type: "flow"` is deprecated — it routes to RuleGo's built-in ChainNode and no longer works across pools, so always use `automation`. Triggering is **non-blocking**: the node succeeds and flows downstream as soon as the call is issued, without waiting for the rule chain's execution result.
 
 ## Service Task (serviceTask)
 

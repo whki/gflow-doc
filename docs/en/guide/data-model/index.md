@@ -18,6 +18,52 @@ The Activiti family easily runs to twenty or thirty tables; GFlow Engine has onl
 
 <DataModelDiagram />
 
+## Table Relationships
+
+```mermaid
+erDiagram
+    wf_process {
+        varchar id PK
+        json definition_json "full rule-chain DSL"
+    }
+    wf_instance {
+        varchar id PK
+        varchar process_id FK
+        varchar parent_id "subProcess points to the parent instance"
+        json variables "form data as process variables"
+    }
+    wf_task {
+        varchar id PK
+        varchar process_instance_id FK
+        varchar approval_type "single / any / sequential / vote / all"
+    }
+    wf_task_assignee {
+        varchar task_id FK
+        varchar entity_type "raw role / department references"
+    }
+    wf_task_comment {
+        varchar task_id FK
+        varchar content "approval comments persisted independently"
+    }
+    wf_hi_instance {
+        varchar id PK
+        varchar process_id FK
+        int duration "filled in at archive time"
+    }
+    wf_hi_task {
+        varchar id PK
+        varchar process_instance_id FK
+        json variables "snapshot at the instant of completion"
+    }
+    wf_process ||--o{ wf_instance : "one definition, many starts"
+    wf_instance ||--o{ wf_task : "produces approval tasks"
+    wf_task ||--o{ wf_task_assignee : "candidate pool"
+    wf_task ||--o{ wf_task_comment : "comments"
+    wf_instance ||--o{ wf_instance : "subProcess"
+    wf_instance ||--|| wf_hi_instance : "whole row archived on finish"
+    wf_task ||--|| wf_hi_task : "whole row archived on finish"
+```
+
 ## Why So Few Tables Are Enough
 
 **1. The process structure is encoded in the DSL, not in tables.**

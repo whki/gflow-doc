@@ -151,7 +151,7 @@ When a fallback fires, the task variables carry `fallback_policy` / `fallback_fr
 
 Dynamically insert approvers mid-approval (add-sign) or remove add-sign / countersign members who have not yet acted (remove-sign). Add-sign uses **before add-sign** semantics: the newly added signers review first, and the original approver produces an outcome only after all add-sign subtasks are complete. The engine maintains the parent-child task chain via `wf_task.parent_id + sequence_order`; add-sign creates child tasks, and the main task waits until every task on the chain has finished.
 
-Remove-sign only touches subtasks that have **not yet been acted on** — members who already produced an outcome cannot be removed. On countersign / vote nodes the remaining ballots are re-evaluated after removal: once they already meet the threshold the node resolves and the flow continues; removing everyone (nobody left to review) terminates the instance. Removals are recorded via the `ReduceSign` event for audit / notification.
+Remove-sign only touches subtasks that have **not yet been acted on**, and who may remove whom is layered by where the subtask came from: countersign / vote subtasks created by the process configuration (no add-sign marker) are not restricted by the add-signer — node participants may remove them as before (a countersign reduced to 0 terminates the instance, as it always has); subtasks created by add-sign can only be removed by **the add-signer themselves** — at add-sign time the engine writes `sign_added_by` into the subtask variables as a trace (an engine-reserved key that approval submissions and the variable APIs always strip, so it cannot be forged), and remove-sign validates against it. Approvers who already produced an outcome cannot be removed. After removal the ballots are recounted against those remaining — if the threshold is already met the node resolves at once; if everyone is removed (nobody left to review) the instance terminates. Removals are recorded via the `ReduceSign` event for audit / notification.
 
 ### Return (Send Back)
 
@@ -167,6 +167,10 @@ Both hand the task to someone else — the difference is **who produces the fina
 
 - **Transfer**: the task is handed to someone else for good; the assignee changes, the original approver is out, and the new assignee's approval moves the flow on. An audit trail is written to the task variables `transfer_from` / `transfer_reason` / `transfer_time`
 - **Delegate**: the delegatee reviews first, while `owner` keeps the original owner and `delegate_from` is persisted as an audit trail. When the delegatee approves or rejects, the task does **not** advance — it returns to the original approver automatically with a notification (`TaskEventResolved`), and the delegatee's comment stays on the timeline; the original approver then reviews once more to produce the final outcome. Delegating to yourself is rejected
+
+### Comment Attachments
+
+When approving, rejecting, or returning, a comment can carry supporting files (controlled by the node's `actionPermissions.uploadAttachment` switch, off by default). Attachment references are written, in the same transaction as the comment row, into `wf_task_comment.attachments` as a JSON array (`[{filename,path,size}]`, NULL = no attachments); the files themselves land in platform file storage and are read through an authenticated endpoint that never exposes a direct link; routing actions such as transfer / delegate / add-sign / remove-sign do not accept attachments (rejected by the server) — attachments belong to the "cast a comment" actions only.
 
 ### Claim / Grab
 

@@ -165,7 +165,7 @@ curl -H "Authorization: Bearer $TOKEN" \
 | --- | --- | --- |
 | 通过 | `POST /{id}/approve` | `{ "comment": "同意" }` |
 | 驳回 | `POST /{id}/reject` | `{ "comment": "…" }` |
-| 退回上一已办节点 | `POST /{id}/return` | `{ "targetActivityId": "node_xxx", "reason": "…" }` |
+| 退回到已办的上游节点 | `POST /{id}/return` | `{ "targetActivityId": "node_xxx", "reason": "…" }` |
 | 转办 | `POST /{id}/transfer` | `{ "assigneeUserId": "u_lina", "reason": "…" }` |
 | 委派 | `POST /{id}/delegate` | `{ "assigneeUserId": "…", "reason": "…" }` |
 | 归还委派 | `POST /{id}/resolve` | 无请求体 |

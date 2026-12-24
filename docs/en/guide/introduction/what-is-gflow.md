@@ -1,7 +1,7 @@
 # What is GFlow
 
 <div class="lead">
-GFlow Workflow Platform — approvals like the wind, flow at full speed. It orchestrates <strong>approval</strong> and <strong>automation</strong> in the same process, delivered in two forms: <strong>GFlow Engine</strong>, an embeddable Go approval engine (Apache-2.0 open source), and <strong>GFlow Platform</strong>, an out-of-the-box approval platform (<a href="/en/pricing.html">commercial license, source code delivered</a>).
+GFlow Workflow Platform — AI pre-screens, humans approve, and execution follows automatically. It orchestrates <strong>approval</strong> and <strong>automation</strong> in the same process, delivered in two forms: <strong>GFlow Engine</strong>, an embeddable Go approval engine (Apache-2.0 open source), and <strong>GFlow Platform</strong>, an out-of-the-box approval platform (<a href="/en/pricing">commercial license, source code delivered</a>).
 </div>
 
 > **Once approved, it runs itself.** This is the fundamental difference from other approval engines: `automation` (invokes rule chains) and `aiAgent` (invokes AI agents) are **engine-native nodes**, orchestrated in the same DSL as approval nodes — AI pre-screens, humans approve, execution follows automatically. Countersign, add-sign, return, and other Chinese-style approval semantics form a complete foundation; see [Chinese-style approval semantics](/en/guide/features/approval-semantics).
@@ -26,11 +26,11 @@ GFlow Engine and GFlow Platform share the same DSL and data model; the only diff
 ## Core Features
 
 - **Rule chain as process**: The process DSL reuses RuleGo rule chains, and native nodes such as the `switch` conditional gateway and `fork`/`inclusive`/`join` parallel branches can be orchestrated directly. A process is a rule chain; a rule chain is a process.
-- **Complete Chinese-style approval semantics**: OR-sign (any), countersign (all, one-vote veto), sequential approval, vote (majority/ratio/vote-count), dynamic add-sign/remove-sign, transfer, delegate, claim/grab, return to the previous node, withdraw, suspend/resume, and overdue reminders.
+- **Complete Chinese-style approval semantics**: OR-sign (any), countersign (all, one-vote veto), sequential approval, vote (majority/ratio/vote-count), dynamic add-sign/remove-sign, transfer, delegate, claim/grab, return (to any completed upstream node), withdraw, suspend/resume, and overdue reminders.
 - **7 core tables**: Runtime and history are kept on separate tracks; the [data model](/en/guide/data-model/) is clear at a glance.
 - **Multi-tenant**: `tenant_id` isolation across the entire chain, with rule chain execution pools partitioned by tenant.
 - **Pluggable identity system**: Implement `IdentityService` to connect your real users/roles/departments (approvers resolved by role, department, department head, direct manager, and multi-level chains).
-- **Pluggable database dialects**: PostgreSQL / MySQL / Dameng DM8 are built in; other databases can be adapted on your own through the `DialectProvider` dialect extension point.
+- **Pluggable database dialects**: PostgreSQL / MySQL are built in, the Dameng DM8 dialect ships with GFlow Platform, and other databases (KingbaseES, GaussDB, etc.) can be adapted through the `DialectProvider` extension point.
 - **Process definition versioning**: The same `process_key` keeps multiple published versions with an increasing `version`; existing instances keep running on the old version.
 - **Lightweight deployment**: No mandatory external middleware (Redis distributed locking is optional), a single Go binary — well suited for embedding into existing applications.
 

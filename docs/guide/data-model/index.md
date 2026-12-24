@@ -34,8 +34,8 @@ erDiagram
     }
     wf_task {
         varchar id PK
-        varchar instance_id FK
-        varchar approval_type "single / or / countersign …"
+        varchar process_instance_id FK
+        varchar approval_type "single / any / sequential / vote / all"
     }
     wf_task_assignee {
         varchar task_id FK
@@ -52,7 +52,7 @@ erDiagram
     }
     wf_hi_task {
         varchar id PK
-        varchar instance_id FK
+        varchar process_instance_id FK
         json variables "结束瞬间快照"
     }
     wf_process ||--o{ wf_instance : "一个定义多次发起"

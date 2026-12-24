@@ -43,7 +43,7 @@ disql username/password@host:5236
 SQL> start scripts/00.init_bpm_dm.sql
 ```
 
-> The initialization scripts are idempotent (`CREATE TABLE IF NOT EXISTS`): re-running them only creates missing tables and never touches existing tables or data. To reset, recreate the database. They also run `SET NAMES utf8mb4` internally; pass `--default-character-set=utf8mb4` on manual imports to keep the client charset consistent. A Dameng instance requires the UTF-8 charset and `COMPATIBLE_MODE=0` (verified only in that compatibility mode); `CASE_SENSITIVE` may be either sensitive or insensitive and needs no configuration — see the [Deployment Guide](/en/guide/deployment/production#dameng-dm8) for details.
+> The initialization scripts are idempotent (`CREATE TABLE IF NOT EXISTS`): re-running them only creates missing tables and never touches existing tables or data. To reset, recreate the database. The MySQL script runs `SET NAMES utf8mb4` internally; pass `--default-character-set=utf8mb4` on manual imports to keep the client charset consistent. A Dameng instance requires the UTF-8 charset and `COMPATIBLE_MODE=0` (verified only in that compatibility mode); `CASE_SENSITIVE` may be either sensitive or insensitive and needs no configuration — see the [Deployment Guide](/en/guide/deployment/production#dameng-dm8) for details.
 
 Tables created: `wf_process` (process definitions), `wf_instance` / `wf_hi_instance` (instance runtime/history), `wf_task` / `wf_hi_task` (task runtime/history), `wf_task_assignee` (candidate pool), `wf_task_comment` (approval comments). See the [Data Model](/en/guide/data-model/) for what each table does.
 
@@ -95,8 +95,8 @@ func main() {
 	ctx := context.Background()
 
 	// 1. Database configuration; build the engine via the Builder
-	//    Note SetIDGenerator: without it, deploying processes or creating tasks
-	//    fails because there is no ID generator
+	//    SetIDGenerator is optional: the Builder falls back to NewIDGenerator()
+	//    when none is set; set it explicitly for multi-engine setups or custom ID formats
 	cfg := &config.Config{
 		Database: &config.DatabaseConfig{
 			Driver: "postgres",
@@ -214,7 +214,7 @@ func (s *OrgIdentityService) GetUserIDsByRoleID(ctx context.Context, tenantID, r
 //          GetDepartmentIDsByUserID
 ```
 
-`manager` (department head) resolves by `scope`: `primary` walks up via `GetUserManagerID`, `specified` calls `GetDepartmentManagerUserID` for each department, and `firstLevel` uses the optional extension interface `FirstLevelDepartmentManagerProvider` (`GetFirstLevelDepartmentManagerUserID`; runtime error if not implemented). `directManager` / `multiLevelDirectManager` use the optional extension interface `UserDirectManagerProvider` (`GetUserDirectManagerID`, following the person's direct-manager chain; falls back to `GetUserManagerID` if not implemented).
+`manager` (department head) resolves by `scope`: `primary` first walks up the department tree of the initiator's primary department (when the host implements the hierarchy interface) and falls back to walking `GetUserManagerID` level by level when it does not; `specified` calls `GetDepartmentManagerUserID` for each department; and `firstLevel` uses the optional extension interface `FirstLevelDepartmentManagerProvider` (`GetFirstLevelDepartmentManagerUserID`; runtime error if not implemented). `directManager` / `multiLevelDirectManager` use the optional extension interface `UserDirectManagerProvider` (`GetUserDirectManagerID`, following the person's direct-manager chain; falls back to `GetUserManagerID` if not implemented).
 
 Inject it through the Builder (the same one used above to build the engine):
 

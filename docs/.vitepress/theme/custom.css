@@ -605,66 +605,6 @@
   }
 }
 
-/* Hero 底部数据条 */
-.stats-bar {
-  position: relative;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(6, 13, 10, 0.55);
-}
-
-.stats-inner {
-  max-width: 1160px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-}
-
-@media (max-width: 760px) {
-  .stats-inner {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-.stat-cell {
-  padding: 26px 20px;
-  border-left: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.stat-cell:first-child {
-  border-left: none;
-}
-
-.stat-num {
-  font-family: var(--gf-mono);
-  font-size: 30px;
-  font-weight: 700;
-  color: #fff;
-}
-
-.stat-num em {
-  font-style: normal;
-  font-size: 16px;
-  color: var(--gf-green-bright);
-  margin-left: 3px;
-}
-
-.stat-label {
-  font-size: 13px;
-  color: #8fa79a;
-  margin-top: 4px;
-}
-
-/* 数据条里的价格格：印章红，与首页二开数字条同色
-   Hero 默认墨底用亮一档的红保证对比度，浅色外观纸底用标准印章红 */
-.stat-cell.price .stat-num {
-  font-family: var(--gf-serif);
-  color: #e8756c;
-}
-
-html:not(.dark) .stat-cell.price .stat-num {
-  color: var(--gf-seal);
-}
-
 /* ============================================================
    仓库区 / 能力卡 / 产品矩阵等通用网格
    ============================================================ */
@@ -1197,6 +1137,29 @@ html.dark .price-was {
   font-size: 16px;
   background: var(--gf-paper-2);
   border-bottom: 2px solid var(--gf-line);
+  /* 表头里的产品名不在单词中间断行（窄屏挤成 GFlo/w Engin/e），只在空格处换行 */
+  overflow-wrap: normal;
+}
+
+/* 手机：单元格收紧内边距，表头只留「开源版 / 商业版」——产品名在上方正文里刚出现过 */
+@media (max-width: 640px) {
+  .price-table th,
+  .price-table td {
+    padding: 9px 8px;
+    font-size: 13px;
+  }
+
+  .price-table thead th {
+    font-size: 14px;
+  }
+
+  .price-table .th-name {
+    display: none;
+  }
+
+  .price-table .pt-tag {
+    margin-left: 4px;
+  }
 }
 
 /* 竖向列分隔线：✓ 列大片留白时不再像一列空白 */
@@ -1685,28 +1648,6 @@ html:not(.dark) .doc-card {
   box-shadow:
     0 30px 60px -30px rgba(11, 21, 18, 0.35),
     0 0 0 1px rgba(28, 36, 32, 0.05);
-}
-
-/* --- Hero 底部数据条 --- */
-html:not(.dark) .stats-bar {
-  border-top-color: rgba(28, 36, 32, 0.08);
-  background: rgba(28, 36, 32, 0.035);
-}
-
-html:not(.dark) .stat-cell {
-  border-left-color: rgba(28, 36, 32, 0.07);
-}
-
-html:not(.dark) .stat-num {
-  color: #17211b;
-}
-
-html:not(.dark) .stat-num em {
-  color: var(--gf-green-strong);
-}
-
-html:not(.dark) .stat-label {
-  color: #5f6f64;
 }
 
 /* --- 设计器窗口（HomePreview）：深色屏幕 → 浅色应用窗 --- */

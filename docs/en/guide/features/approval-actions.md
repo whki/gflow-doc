@@ -14,11 +14,12 @@ When a handler opens a document under "My Approvals", the high-frequency **Appro
 | Claim / Unclaim | Candidate | Role/department candidate task | Once claimed, others cannot act |
 | Transfer | Handler | transfer enabled in designer | Task moves entirely; the original handler is out |
 | Delegate | Handler | delegate enabled in designer | The delegatee reviews, then the task returns for the final call |
-| Return | Handler | return enabled in designer | Goes back to the last completed approval node for rework |
+| Return | Handler | return enabled in designer | Returns to any completed upstream approval node for rework |
 | Add-sign | Handler | addSign enabled in designer | Extra approvers review first; you decide after all of them |
-| Remove-sign | Handler | reduceSign enabled in designer | Removes add-sign / countersign members who have not acted |
+| Remove-sign | Handler | reduceSign enabled in designer | Removes un-acted countersign / vote members (any node participant) / added signers (only the person who added them) |
 | Recall | Handler (own latest vote, approve or reject) | No one has acted after you; recall not disabled on the flow (default on) | Downstream tasks void; the flow returns to you for re-approval |
 | Withdraw | Initiator | Instance in flight | Instance terminates; the form can be revised and resubmitted |
+| Resubmit / Abandon | Initiator (returned request) | Document parked as "Needs revision" | Resubmit restarts approval from the top; Abandon ends it as withdrawn |
 | Urge | Initiator / admin | urge enabled in designer | The handler gets a reminder; status unchanged |
 
 Approve / Reject / Return comments can also carry [comment attachments](#comment-attachments) (requires the node's "Upload attachment" action permission in the designer).
@@ -74,12 +75,13 @@ When an approval comment needs evidence (a signed scan, a test report, a chat sc
 **Remove-sign**: someone was added by mistake, or a countersigner has been sitting on the task — remove add-sign / countersign members who have **not yet acted**:
 
 - Members who already produced an outcome cannot be removed
+- Who may remove whom depends on where the subtask came from: countersign / vote subtasks created by the process configuration can be removed by any node participant, while subtasks created by add-sign can only be removed by the person who added them (the engine tags add-sign subtasks with `sign_added_by`, which cannot be forged through APIs)
 - On countersign / vote nodes the rule is re-evaluated after removal: if the remaining votes already meet the threshold, the node resolves and the flow continues
 - Removing everyone (nobody left to review) terminates the instance so the flow never deadlocks
 
 ## Withdraw
 
-Second thoughts after submitting: the initiator can withdraw an in-flight application from "My Applications". The instance terminates (marked "withdrawn by applicant"), all in-flight tasks are voided, and the form can be revised and resubmitted. Completed flows cannot be withdrawn.
+Second thoughts after submitting: the initiator can withdraw an in-flight application from "My Applications". The instance terminates (marked "withdrawn by applicant"), **every in-flight to-do (including parallel branches) disappears from each approver's to-do list immediately**, the timeline marks them uniformly as "Voided (withdrawn)", and records already handled stay in each approver's done list. Completed flows cannot be withdrawn. To submit again, start a new application.
 
 ## Recall
 

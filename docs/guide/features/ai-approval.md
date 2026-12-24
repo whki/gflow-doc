@@ -23,7 +23,7 @@ AI 明确拒绝（REJECT）时按拒绝策略终止/退回；`low/mid/high` 等�
 
 ### 3. 审批意见摘要（规划中）
 
-会签/多级审批后， AI 汇总各节点意见生成摘要，供终审人快速了解争议点。
+会签/多级审批后，AI 汇总各节点意见生成摘要，供终审人快速了解争议点。
 
 ## 节点配置
 
@@ -124,7 +124,7 @@ flowchart LR
 智能体能用哪些工具由平台配置统一决定，不在前端写死：
 
 - **工具目录接口**：`GET /api/v1/ai/tools` 返回当前用户可用的工具清单（智能体弹窗与画布 AI 节点共用），服务端按注册表与策略过滤，未注册或未开放的工具不会出现
-- **策略配置**：`ai.tenant`（租户能否编排智能体，false 时非系统管理员不显示智能体/技能菜单、保存一律拒绝）、`ai.tools`（系统管理员可用工具）、`ai.tenant_tools`（租户可用上限）、`ai.tools_deny`（强制禁用，优先级最高）。工具取值：skill / subagent / rulechain / mcp / read / write / edit / bash / glob / grep；默认管理员全量、租户不含 mcp
+- **策略配置**：`ai.tenant`（租户能否编排智能体，false 时非系统管理员不显示智能体/技能菜单、保存一律拒绝）、`ai.tools`（系统管理员可用工具）、`ai.tenant_tools`（租户可用上限）、`ai.tools_deny`（强制禁用，优先级最高）。工具取值：skill / subagent / rulechain / mcp / read / write / edit / bash / glob / grep。默认管理员为 skill / subagent / rulechain / mcp，租户为 skill / subagent / rulechain（不含 mcp）；文件与命令行工具（read / write / edit / bash / glob / grep）须在 `ai.tools` 中显式列出才会开放
 - **内置文件与命令工具**：read / write / edit / bash / glob / grep 未开放时在启动期禁用——目录不显示、保存校验拒绝、存量链加载报错；配置变更需重启生效
 - **Bash 全局命令策略**：`ai.bash.allow` / `ai.bash.deny`——全局 allow 非空时智能体白名单只能取其子集（不能再改用黑名单模式），deny 恒拒合并；另有规则链 exec 节点白名单 `exec.allow`（默认空 = 全部禁止）
 - **租户硬规则**：不能使用命令行 MCP（仅 http(s) 地址）、模型地址与故障转移地址须引用平台全局配置（`${...}`）、模板禁止 `include(...)` 与越权 `${global.*}` 引用；违规在保存校验（桥接层 DSL 守卫）直接拒绝

@@ -14,18 +14,7 @@ aside: false
   </div>
   <div class="pricing-body">
     <p>极风工作流平台：一次性买断、源码交付——审批工作平台 + 规则编排平台 + 智能体平台，一套顶三套。</p>
-    <div class="pricing-tiers">
-      <div class="tier-row">
-        <span class="tier-name">标准版</span>
-        <span class="tier-price"><s class="price-was">原价 ¥ 15,000</s><b class="price-now">限时 5 折 ¥ 7,500</b></span>
-        <span class="tier-desc">永久授权 + 1 年更新</span>
-      </div>
-      <div class="tier-row">
-        <span class="tier-name">尊享版</span>
-        <span class="tier-price"><s class="price-was">原价 ¥ 25,000</s><b class="price-now">限时 5 折 ¥ 12,500</b></span>
-        <span class="tier-desc">永久授权 + <b>永久更新</b> + VIP 服务（专属支持与优先响应）</span>
-      </div>
-    </div>
+    <p class="hero-price"><s class="price-was">原价 ¥15,000</s><b class="price-now">限时 5 折 ¥7,500</b></p>
     <p>GFlow Engine 引擎永久开源（Apache-2.0）——没有年费、没有按人数计费、没有功能黑箱、没有授权验证服务器。</p>
   </div>
 </div>
@@ -36,8 +25,8 @@ aside: false
   <thead>
     <tr>
       <th style="width:46%">能力</th>
-      <th style="width:27%">开源版 GFlow Engine</th>
-      <th style="width:27%" class="col-paid">商业版 GFlow Platform<span class="pt-tag">推荐</span></th>
+      <th style="width:27%">开源版<span class="th-name"> GFlow Engine</span></th>
+      <th style="width:27%" class="col-paid">商业版<span class="th-name"> GFlow Platform</span><span class="pt-tag">推荐</span></th>
     </tr>
   </thead>
   <tbody>
@@ -86,7 +75,7 @@ aside: false
     <tr><td>价格</td><td><s class="pt-was">¥ 15,000</s> <b>¥ 7,500</b><span class="pt-tag">限时 5 折</span></td><td class="col-paid"><s class="pt-was">¥ 25,000</s> <b>¥ 12,500</b><span class="pt-tag">限时 5 折</span></td></tr>
     <tr><td>授权</td><td class="pt-yes">✓ 永久授权 · 不限人数 / 实例</td><td class="pt-yes">✓ 永久授权 · 不限人数 / 实例</td></tr>
     <tr><td>版本更新</td><td>12 个月免费更新</td><td class="pt-yes">✓ <b>永久免费更新</b></td></tr>
-    <tr><td>技术支持</td><td>一年远程支持 · 工单响应</td><td class="pt-yes">✓ <b>VIP 服务</b> · 专属支持群 · 优先响应</td></tr>
+    <tr><td>技术支持</td><td>一年远程技术支持 · 微信 / QQ 群响应</td><td class="pt-yes">✓ <b>VIP 服务</b> · 专属支持群 · 优先响应</td></tr>
     <tr><td>源码交付</td><td class="pt-yes">✓ 服务端 + 前端全源码</td><td class="pt-yes">✓ 服务端 + 前端全源码</td></tr>
   </tbody>
 </table>
@@ -160,14 +149,14 @@ aside: false
 
 **Q：引擎以后升级，商业版跟得上吗？**
 
-GFlow Platform 与 GFlow Engine 同内核演进，商业授权含引擎更新同步。
+GFlow Platform 与 GFlow Engine 同内核演进，引擎升级随平台版本更新同步——标准版购买后 12 个月内免费，尊享版永久免费。
 
 ## 联系商务
 
-- **演示环境**：<http://8.134.32.225:8081>（admin / admin123）
-- **QQ**：[2215016127](tencent://message/?uin=2215016127&Site=&Menu=yes)
 - **微信**：`rulegoteam`
 - **邮箱**：[rulego@outlook.com](mailto:rulego@outlook.com)
+- **QQ**：`2215016127`
+- **演示环境**：<http://8.134.32.225:8081>（admin / admin123）
 - **Gitee**：[rulego/gflow-engine](https://gitee.com/rulego/gflow-engine)
 
 > 添加烦请注明来意（GFlow 商业版采购 / 授权咨询）。
@@ -232,68 +221,31 @@ GFlow Platform 与 GFlow Engine 同内核演进，商业授权含引擎更新同
   max-width: 860px;
 }
 
-/* 标题居中、正文块左对齐：三件事各占一行（交付形态 / 两档价 / 开源引擎），一眼扫清 */
+/* 标题居中、正文块左对齐：交付形态 / 一个价 / 开源引擎各占一行，一眼扫清；分档只在下方价目表里 */
 .pricing-body {
   max-width: 780px;
   margin: 2px auto 0;
   text-align: left;
 }
 
-.pricing-tiers {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 10px 0 12px;
+/* 顶部只放一个价：原价划线弱化，折扣价用印章红跳出段落灰 */
+.pricing-hero .hero-price {
+  opacity: 1;
+  margin: 2px auto 10px;
 }
 
-.tier-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 14px;
-  padding: 10px 18px;
-  border: 1px solid var(--gf-line);
-  border-radius: 8px;
-  background: #fffdf9;
+.hero-price .price-was {
+  margin-right: 10px;
 }
 
-.tier-name {
+.price-now {
   font-family: var(--gf-serif);
-  font-weight: 700;
-  font-size: 16.5px;
-  min-width: 68px;
-}
-
-.tier-price {
-  white-space: nowrap;
-}
-
-.tier-price .price-was {
-  margin-right: 8px;
-}
-
-.tier-desc {
-  font-size: 13.5px;
-  opacity: 0.72;
-}
-
-html.dark .tier-row {
-  border-color: rgba(255, 255, 255, 0.09);
-  background: rgba(255, 255, 255, 0.025);
+  font-size: 22px;
+  color: var(--gf-seal);
 }
 
 html.dark .price-now {
   color: #e0685f;
-}
-
-/* hero 划线原价 + 折扣价（折扣价提亮、加深，跳出段落灰） */
-.price-was {
-  color: #8a8577;
-}
-
-.price-now {
-  color: var(--gf-seal);
-  font-size: 17px;
 }
 
 /* 对比表价格行：原价划线弱化，折扣价保持加粗印章红 */

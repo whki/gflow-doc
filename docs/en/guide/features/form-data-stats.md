@@ -1,7 +1,7 @@
 # Form Data Statistics
 
 <div class="lead">
-Pick a process and get a full statistics dashboard automatically: sums and averages for numeric fields, option distributions, and pivots by department, submitter, or month — no configuration needed. This page is for administrators: how to read the dashboard, which filters control the scope, and which fields are statable.
+Pick a process and get a full statistics dashboard automatically: sums and averages for numeric fields, option distributions, and pivots by department, submitter, or month — no configuration needed. This page is for administrators: how to read the dashboard, which filters control the scope, and which fields can be aggregated.
 </div>
 
 ## Access
@@ -10,7 +10,7 @@ Administrators open it under **Approval Center → Form Data** (hidden from regu
 
 ## Auto-generated Dashboard
 
-After selecting a process, the system reads the form definition attached to that process, detects statable fields, and renders three dashboard blocks — all fields participate by default, no chart building required:
+After selecting a process, the system reads the form definition attached to that process, detects the fields that can be aggregated, and renders three dashboard blocks — all fields participate by default, no chart building required:
 
 | Block | Answers | Fields |
 |---|---|---|
@@ -28,7 +28,7 @@ The **group pivot** switches dimension from the top-right selector: by departmen
 |---|---|
 | Time range | This month / quarter / year, or a custom date range |
 | Include running | By default only **settled** submissions count (approved, rejected, withdrawn, terminated…); checking this folds in still-running instances for a real-time view |
-| Statable fields | Toggle fields in the drawer; excluded fields drop out of metrics, distributions and pivots |
+| Fields | Toggle fields in the drawer (a badge in the top-right shows how many are selected); excluded fields drop out of metrics, distributions and pivots |
 
 The coverage bar on top surfaces data quality: "N submissions · data complete", or "N skipped due to missing or unparseable field values" — skipped submissions never enter the denominator.
 
@@ -47,7 +47,7 @@ The **Records** tab lists every submission's field values (submitter, time, stat
 | Pivot "Export CSV" | Current group table (dimension, metrics, sample count) |
 | Records "Export CSV" | Per-submission rows |
 
-## Statable Fields
+## Which Fields Can Be Aggregated
 
 To keep sensitive data out of reports, only the following field types participate; everything else (text, rich text, attachments, passwords…) is structurally excluded from the dashboard:
 
@@ -62,4 +62,4 @@ To keep sensitive data out of reports, only the following field types participat
 
 ## API
 
-The dashboard consumes two REST endpoints that external integrations can reuse: statable field discovery `GET /api/v1/workflow/form-statistics/fields` and aggregate query `POST /api/v1/workflow/form-statistics/aggregate` (the request body declares the metrics/distribution/group plan). See [REST API](/en/guide/api); the Swagger schema is authoritative.
+The dashboard consumes two REST endpoints that external integrations can reuse: field discovery `GET /api/v1/workflow/form-statistics/fields` and aggregate query `POST /api/v1/workflow/form-statistics/aggregate` (the request body declares the metrics/distribution/group plan). See [REST API](/en/guide/api); the Swagger schema is authoritative.

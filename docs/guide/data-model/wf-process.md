@@ -19,11 +19,11 @@
 | `publish_time` | TIMESTAMPTZ | 版本发布时间 |
 | `icon` | VARCHAR(200) | 流程图标 |
 | `process_type` | VARCHAR(20) | `main` 主流程 / `sub` 子流程 |
-| `tenant_id` | VARCHAR(100) | 租户 ID |
+| `tenant_id` | VARCHAR(64) | 租户 ID |
 | `created_by / created_at / updated_by / updated_at` | — | 审计四件套 |
 | `ext` | TEXT | 结构化扩展字段（JSON） |
 
-唯一索引：`(process_key, version)` —— 同一 key 的每个版本各占一行。
+唯一索引：`(tenant_id, process_key, version)` —— 多租户下各租户可以用相同的 process_key，同一 key 的每个版本各占一行。
 
 ## 版本化语义
 

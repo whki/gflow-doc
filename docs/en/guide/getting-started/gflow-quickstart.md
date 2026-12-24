@@ -10,7 +10,7 @@ The production-ready demo environment comes pre-initialized with an org structur
 
 - **URL**: <http://8.134.32.225:8081>
 - **Administrator**: `admin / admin123`
-- **Demo employees**: `wangqiang / demo123456` and `zhangwei / demo123456` (they follow different approval paths)
+- **Demo employees**: `wangqiang / demo123456` and `zhangwei / demo123456` (they follow different approval paths), plus `lina / demo123456` (Engineering Department supervisor, used in step 3)
 
 ### Suggested Walkthrough
 

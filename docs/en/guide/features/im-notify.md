@@ -1,4 +1,4 @@
-# IM Work Notifications & Link-Based Approval
+# IM Work Notifications & Login-Free Approval
 
 <div class="lead">
 Stop chasing approvers. To-dos, CCs and reminders are pushed in real time to DingTalk, WeCom and Feishu work notifications — tap the card, land on the approval form without signing in, approve on your phone, and the workflow moves on.
@@ -146,14 +146,14 @@ Name and mobile number are **two separate authorizations** on DingTalk/Feishu (D
 
 #### Auto-provision unmatched members
 
-Members present in the org but absent in GFlow get an account automatically during sync when "Auto-provision unmatched members" is on (**enabled by default for new configurations**; existing configurations keep whatever they saved), and the account gets the role chosen in the "**Default role for synced accounts**" dropdown (default **USER** — the account can start and process approvals right away; pick another tenant role or "No role" to turn it off):
+Members present in the org but absent in GFlow get an account automatically during sync when "Auto-provision unmatched members" is on (**enabled by default for new configurations**; existing configurations keep whatever they saved), and the account gets the role chosen in the "**Default role for synced accounts**" dropdown (default: the **"普通用户" (regular user) role, code `USER`** — the account can start and process approvals right away; pick another tenant role or "No role" to turn it off):
 
 | Item | Behavior |
 | --- | --- |
 | Username | `{platform}_{external ID}` (e.g. `feishu_ou_xxx`); immutable after creation |
 | Password | Random and unknowable — password login is unavailable by default; daily sign-in is via IM login-free entry (open a card and you're in). After an admin resets the password, the account can also log in on the login page with its username **or mobile number** plus the password |
 | Profile | Name, avatar, mobile number, department membership (first = primary), and direct manager (when returned by the platform) are maintained by the daily sync |
-| Roles | The configured default role is attached at creation (default USER, changeable or off); previously provisioned accounts that ended up with no role get the default role back on the next sync |
+| Roles | The configured default role is attached at creation (the "普通用户" (`USER`) role by default, changeable or off); previously provisioned accounts that ended up with no role get the default role back on the next sync |
 | Leaving | Disabled automatically once absent from the org, with in-flight approvals handed over; restored automatically on return |
 
 > Recommended rollout order: align existing accounts' mobile numbers with the IM directory first, then enable auto-provisioning — members whose number matches get "bound" rather than "provisioned", so nobody ends up with two accounts.
@@ -263,3 +263,7 @@ Bindings created by this sync are immediately usable by **JWT mutual trust** log
 Beyond IM login-free access, your own systems can use **JWT mutual trust**: sign a short-lived JWT with an RS256 private key (sub = user ID, aud = gflow, TTL ≤ 5 minutes), and gflow verifies it with the public key entered on the "SSO JWT Trust" card. The endpoint is `POST /api/v1/auth/exchange/trusted`, request body `{"external_jwt": "<your signed JWT>"}`.
 
 Binding precedence: an explicit `user_bindings` row (provider = `jwt-trust`) wins; without one, gflow falls back to the binding created by the generic directory source sync — combined with the previous section, a customer system only needs the snapshot endpoint plus the public key, and org chart, account bindings and login all come together automatically.
+
+For unattended service-to-service integration, use an **API-Key** (a `gk_`-prefixed service credential: exchange it for a token, scoped by a dedicated limited role) — see the [Integration Guide](/en/guide/integration/api-integration).
+
+**Webhook outbound push** for terminal approval events and other events (event subscription, HMAC signature verification, idempotent deduplication by EventId) is covered in the same [Integration Guide](/en/guide/integration/api-integration).

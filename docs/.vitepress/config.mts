@@ -78,7 +78,6 @@ export default withMermaid(defineConfig({
               items: [
               { text: '中国式审批语义', link: '/guide/features/approval-semantics' },
               { text: '审批动作指南', link: '/guide/features/approval-actions' },
-              { text: '表单数据统计', link: '/guide/features/form-data-stats' },
               { text: '节点类型总览', link: '/guide/features/nodes' },
               ]
             },
@@ -87,6 +86,7 @@ export default withMermaid(defineConfig({
               items: [
                 { text: '流程设计器', link: '/guide/features/designer' },
                 { text: '表单设计器', link: '/guide/features/form-engine' },
+                { text: '表单数据统计', link: '/guide/features/form-data-stats' },
                 { text: '外部表单接入', link: '/guide/features/external-form' },
                 { text: '规则链设计器', link: '/guide/features/rulechain-designer' },
                 { text: '智能体（AI 审批）', link: '/guide/features/ai-approval' },
@@ -245,6 +245,8 @@ export default withMermaid(defineConfig({
               items: [
                 { text: 'Process Designer', link: '/en/guide/features/designer' },
                 { text: 'Form Designer', link: '/en/guide/features/form-engine' },
+                { text: 'Form Data Statistics', link: '/en/guide/features/form-data-stats' },
+                { text: 'External Forms', link: '/en/guide/features/external-form' },
                 { text: 'Rule Chain Designer', link: '/en/guide/features/rulechain-designer' },
                 { text: 'AI Agent (AI Approval)', link: '/en/guide/features/ai-approval' },
                 { text: 'Automation', link: '/en/guide/features/automation' },

@@ -42,7 +42,7 @@ ORDER BY avg_seconds DESC;
 -- 被终止/撤回的实例及原因（撤回实例状态为 terminated，end_reason 记「申请人撤回」）
 SELECT name, status, end_reason, ended_at
 FROM wf_hi_instance
-WHERE status IN ('terminated', 'failed')
+WHERE status = 'terminated'
 ORDER BY ended_at DESC;
 ```
 

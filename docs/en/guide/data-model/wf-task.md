@@ -65,7 +65,7 @@ stateDiagram-v2
     active --> completed: handle
 ```
 
-An in-flight task (active / pending) can be suspended (`suspended`) and resumed; sent back → `returned`; withdrawn; voided as `terminated` when the owning instance terminates.
+An in-flight task (active / pending) can be suspended (`suspended`) and later resumed. A returned task becomes `returned`, a withdrawn task becomes `withdrawn`, and when the owning instance terminates every in-flight task is voided as `terminated`.
 
 ## How Add-Sign Is Stored
 

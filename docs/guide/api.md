@@ -80,7 +80,7 @@ JWT Bearer Token（`Authorization: Bearer <token>`），登录接口换取。所
 | POST | `/{id}/claim` · `/{id}/unclaim` | 签收 / 取消签收（抢单），无请求体 |
 | POST | `/{id}/approve` | **通过**（带意见） |
 | POST | `/{id}/reject` | 拒绝 |
-| POST | `/{id}/return` | 退回：`{ "targetActivityId": "node_xxx", "reason": "…" }`（仅上一个已办审批节点） |
+| POST | `/{id}/return` | 退回：`{ "targetActivityId": "node_xxx", "reason": "…" }`，目标可选任意已办的上游审批节点，可选范围见审批详情里的 `returnableNodes` |
 | POST | `/{id}/transfer` | 转办：`{ "assigneeUserId": "u_lina", "reason": "…" }` |
 | POST | `/{id}/delegate` | 委派：`{ "assigneeUserId": "u_lina", "reason": "…" }`，被委派人通过 / 拒绝后任务自动归还原审批人 |
 | POST | `/{id}/resolve` | 归还委派（无请求体）：任务回到原审批人名下，被委派人审批后无需手动调用 |
@@ -98,7 +98,8 @@ JWT Bearer Token（`Authorization: Bearer <token>`），登录接口换取。所
 | GET | `/{id}/variables` | 任务变量列表 |
 | POST | `/{id}/variables` | 批量设置任务变量 |
 | PUT/DELETE | `/{id}/variables/{variableName}` | 更新 / 删除单个任务变量 |
-| GET/POST | `/{id}/comments` | 任务评论列表 / 新增评论 |
+
+> 审批意见是独立资源，不挂在任务路径下：`GET /api/v1/comments?entityType=task&entityId={taskId}`（列表）、`POST /api/v1/comments`（新增）、`DELETE /api/v1/comments/{id}`（删除），对应权限 `workflow:comment:list` / `workflow:comment:operate` / `workflow:comment:delete`。
 
 ## 示例：发起一个请假
 

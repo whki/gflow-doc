@@ -14,18 +14,7 @@ aside: false
   </div>
   <div class="pricing-body">
     <p>The GFlow Workflow Platform: one-time buyout, full source code delivered — approval platform + rule orchestration platform + AI agent platform, three platforms in one.</p>
-    <div class="pricing-tiers">
-      <div class="tier-row">
-        <span class="tier-name">Standard</span>
-        <span class="tier-price"><s class="price-was">¥15,000</s><b class="price-now">50% off at ¥7,500</b></span>
-        <span class="tier-desc">permanent license + 1 year of updates</span>
-      </div>
-      <div class="tier-row">
-        <span class="tier-name">Premium</span>
-        <span class="tier-price"><s class="price-was">¥25,000</s><b class="price-now">50% off at ¥12,500</b></span>
-        <span class="tier-desc">permanent license + <b>lifetime updates</b> + VIP service (dedicated support &amp; priority response)</span>
-      </div>
-    </div>
+    <p class="hero-price"><s class="price-was">Regular ¥15,000</s><b class="price-now">50% off · ¥7,500</b></p>
     <p>The GFlow Engine is open source forever (Apache-2.0) — no annual fees, no per-seat billing, no feature black boxes, no license verification server.</p>
   </div>
 </div>
@@ -36,8 +25,8 @@ aside: false
   <thead>
     <tr>
       <th style="width:46%">Capability</th>
-      <th style="width:27%">Open Source GFlow Engine</th>
-      <th style="width:27%" class="col-paid">Commercial GFlow Platform<span class="pt-tag">Recommended</span></th>
+      <th style="width:27%">Open Source<span class="th-name"> GFlow Engine</span></th>
+      <th style="width:27%" class="col-paid">Commercial<span class="th-name"> GFlow Platform</span><span class="pt-tag">Recommended</span></th>
     </tr>
   </thead>
   <tbody>
@@ -86,7 +75,7 @@ aside: false
     <tr><td>Price</td><td><s class="pt-was">¥ 15,000</s> <b>¥ 7,500</b><span class="pt-tag">50% OFF</span></td><td class="col-paid"><s class="pt-was">¥ 25,000</s> <b>¥ 12,500</b><span class="pt-tag">50% OFF</span></td></tr>
     <tr><td>License</td><td class="pt-yes">✓ Permanent · unlimited users / instances</td><td class="pt-yes">✓ Permanent · unlimited users / instances</td></tr>
     <tr><td>Version updates</td><td>12 months of free updates</td><td class="pt-yes">✓ <b>Lifetime free updates</b></td></tr>
-    <tr><td>Technical support</td><td>One year remote support · ticket-based response</td><td class="pt-yes">✓ <b>VIP service</b> · dedicated support group · priority response</td></tr>
+    <tr><td>Technical support</td><td>One year remote technical support · WeChat / QQ group response</td><td class="pt-yes">✓ <b>VIP service</b> · dedicated support group · priority response</td></tr>
     <tr><td>Source code</td><td class="pt-yes">✓ Full server + frontend source</td><td class="pt-yes">✓ Full server + frontend source</td></tr>
   </tbody>
 </table>
@@ -136,7 +125,7 @@ Nothing stays there. The IM side only receives a notification card (title + acti
 
 **Q: Do you support Xinchuang (domestic / localized IT) environments?**
 
-Yes. The engine is a single Go binary with no JVM dependency, and both linux-amd64 and linux-arm64 binaries are provided. Dameng DM8 is a built-in dialect that works out of the box alongside PostgreSQL / MySQL.
+Yes. The platform ships as a single Go binary with no JVM dependency, and both linux-amd64 and linux-arm64 binaries are provided. Dameng DM8 is a built-in dialect that works out of the box alongside PostgreSQL / MySQL.
 
 **Q: Can I modify the source code I receive?**
 
@@ -160,14 +149,14 @@ Yes. Contact sales to get a quotation and a contract.
 
 **Q: If the engine upgrades in the future, will the commercial edition keep up?**
 
-GFlow Platform and GFlow Engine evolve on the same core, and the commercial license includes synchronized engine updates.
+GFlow Platform and GFlow Engine evolve on the same core, and engine upgrades arrive together with platform version updates — free for 12 months after purchase on Standard, free forever on Premium.
 
 ## Contact Sales
 
-- **Demo environment**: <http://8.134.32.225:8081> (admin / admin123)
-- **QQ**: [2215016127](tencent://message/?uin=2215016127&Site=&Menu=yes)
 - **WeChat**: `rulegoteam`
 - **Email**: [rulego@outlook.com](mailto:rulego@outlook.com)
+- **QQ**: `2215016127`
+- **Demo environment**: <http://8.134.32.225:8081> (admin / admin123)
 - **Gitee**: [rulego/gflow-engine](https://gitee.com/rulego/gflow-engine)
 
 > When reaching out, please let us know what you need (GFlow commercial edition purchase / licensing inquiry).
@@ -230,68 +219,31 @@ GFlow Platform and GFlow Engine evolve on the same core, and the commercial lice
 }
 
 /* Centered title, left-aligned body block: one line per message
-   (delivery form / the two tiers / the open-source engine) */
+   (delivery form / one price / the open-source engine); tiers appear only in the table below */
 .pricing-body {
   max-width: 780px;
   margin: 2px auto 0;
   text-align: left;
 }
 
-.pricing-tiers {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 10px 0 12px;
+/* One price at the top: the struck-through original stays muted, the discounted price pops in seal red */
+.pricing-hero .hero-price {
+  opacity: 1;
+  margin: 2px auto 10px;
 }
 
-.tier-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 14px;
-  padding: 10px 18px;
-  border: 1px solid var(--gf-line);
-  border-radius: 8px;
-  background: #fffdf9;
+.hero-price .price-was {
+  margin-right: 10px;
 }
 
-.tier-name {
+.price-now {
   font-family: var(--gf-serif);
-  font-weight: 700;
-  font-size: 16.5px;
-  min-width: 92px;
-}
-
-.tier-price {
-  white-space: nowrap;
-}
-
-.tier-price .price-was {
-  margin-right: 8px;
-}
-
-.tier-desc {
-  font-size: 13.5px;
-  opacity: 0.72;
-}
-
-html.dark .tier-row {
-  border-color: rgba(255, 255, 255, 0.09);
-  background: rgba(255, 255, 255, 0.025);
+  font-size: 22px;
+  color: var(--gf-seal);
 }
 
 html.dark .price-now {
   color: #e0685f;
-}
-
-/* Hero strikethrough original price + discounted price */
-.price-was {
-  color: #8a8577;
-}
-
-.price-now {
-  color: var(--gf-seal);
-  font-size: 17px;
 }
 
 /* Price row in the comparison table: mute the struck-through original price */

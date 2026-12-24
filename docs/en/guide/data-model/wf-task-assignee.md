@@ -8,11 +8,11 @@ The smallest table of all, yet it solves the problem of decoupling the org struc
 
 | Field | Type | Description |
 |---|---|---|
-| `id` | VARCHAR(32) PK | Primary key |
-| `task_id` | VARCHAR(36) | References `wf_task.id` |
+| `id` | VARCHAR(36) PK | Primary key |
+| `task_id` | VARCHAR(64) | References `wf_task.id` |
 | `entity_type` | VARCHAR(20) | `role` (default) / `department` / `person` |
 | `entity_id` | VARCHAR(64) | roleId / deptId / userId |
-| `tenant_id` | VARCHAR(100) | Tenant ID |
+| `tenant_id` | VARCHAR(64) | Tenant ID |
 | `created_at` | TIMESTAMPTZ | Creation time |
 
 Indexes: `task_id`, `(entity_type, entity_id)`, `tenant_id`.

@@ -37,12 +37,6 @@ const T = computed(() =>
         flowAuto: 'Auto Booking',
         rowAfter: 'After approval',
         rowAfterV: '✓ Leave ledger updated · ✉ Notifications sent · 0.8s',
-        stats: [
-          { num: '117', unit: '', label: 'features out of the box, ready to use on day one' },
-          { num: '12', unit: '+', label: 'Chinese-style approval actions: add-sign · reject · countersign …' },
-          { num: '4', unit: '', label: 'in-house designers: process · form · rule chain · AI agent' },
-          { num: '¥7,500', unit: '', label: 'one-time buyout, full source included', price: true },
-        ],
       }
     : {
         announce: 'GFlow v1.5.0 发布：退回发起人 · 审批人去重 · 达梦数据库适配',
@@ -72,12 +66,6 @@ const T = computed(() =>
         flowAuto: '自动入账',
         rowAfter: '批完自动',
         rowAfterV: '✓ 薪假台账已登记 · ✉ 通知已发 · 0.8s',
-        stats: [
-          { num: '117', unit: '项', label: '功能开箱即用，部署当天就能上手' },
-          { num: '12', unit: '+', label: '中国式审批动作：加签·驳回·会签…' },
-          { num: '4', unit: '个', label: '自研设计器：流程·表单·规则链·智能体' },
-          { num: '¥7,500', unit: '', label: '一次买断，全源码交付', price: true },
-        ],
       }
 )
 </script>
@@ -117,7 +105,7 @@ const T = computed(() =>
         </div>
 
         <div class="hero-meta">
-          <span class="hero-chip">Go <b>1.24+</b></span>
+          <span class="hero-chip">Go <b>1.26+</b></span>
           <span class="hero-chip">{{ isEn ? 'PostgreSQL / MySQL / DM8' : 'PostgreSQL / MySQL / 达梦 DM8' }}</span>
           <span v-if="!isEn" class="hero-chip">信创适配</span>
           <span class="hero-chip">{{ isEn ? 'Multi-tenant' : '多租户' }}</span>
@@ -155,16 +143,6 @@ const T = computed(() =>
           <div class="doc-seal-area">
             <SealStamp :size="96" />
           </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 数据条 -->
-    <div class="stats-bar">
-      <div class="stats-inner">
-        <div v-for="s in T.stats" :key="s.label" class="stat-cell" :class="{ price: s.price }">
-          <div class="stat-num">{{ s.num }}<em>{{ s.unit }}</em></div>
-          <div class="stat-label">{{ s.label }}</div>
         </div>
       </div>
     </div>
