@@ -35,11 +35,11 @@
 **其他配置**：
 
 - 超时（`timeout`）：`dueInMinutes` 截止时长 + `action` 逾期动作（`remind` 提醒 / `autoApprove` 自动通过 / `autoReject` 自动拒绝），相对每个任务创建时刻计时，由平台逾期巡检统一处理
-- 驳回（`reject`）：`strategy` 取 `terminate` 终止流程（缺省）/ `toStarter` 回发起人 / `toPrev` 上一节点 / `toNode` 指定节点（配 `target`）；跳转目标不可达时按节点 Reject/Failure 出边兜底，无出边则终止
-- 自审（`selfApproval`）：审批人恰好是发起人时——`none` 不过滤（缺省）/ `skip` 移除发起人 / `autoApprove` 保留发起人 / `delegateToManager` 转交直属上级（未设置时回退部门负责人）/ `delegateToDeptManager` 转交部门负责人
+- 驳回（`reject`）：`strategy` 取 `terminate` 终止流程（缺省）/ `toStarter` 回发起人 / `toPrev` 上一节点 / `toNode` 指定节点（配 `target`，目标须为当前节点的上游且本实例已执行过）；跳转目标不可达或未执行时按节点 Reject/Failure 出边兜底，无出边则终止
+- 自审（`selfApproval`）：审批人恰好是发起人时——`none` 不过滤（缺省）/ `skip` 移除发起人 / `autoApprove` 系统按通过自动办结 / `delegateToManager` 转交直属上级（未设置时回退部门负责人，解析不到时移除发起人并走 `emptyApproverPolicy`）/ `delegateToDeptManager` 转交部门负责人（解析不到时移除发起人并走 `emptyApproverPolicy`）
 - 审批人为空兜底（`emptyApproverPolicy`）：解析不到审批人时——`tenant_admin` 转交租户管理员（缺省）/ `auto_approve` 系统按通过办结 / `park` 挂起待指派（管理员在任务监控里直接指派）
 - 字段权限：控制该审批人对表单字段的 可编辑 / 只读 / 隐藏（提交时只读和隐藏字段不会被覆盖）
-- 动作权限：转办、委派、加签、退回、催办等按钮的显隐；流程级另有收回（`recall`，缺省开启，仅作用于审批人在途收回）与管理员代审（`proxyAudit`，缺省开启，显式关闭后该流程不可代审）开关
+- 动作权限：转办、协办、加签、退回、催办等按钮的显隐；流程级另有收回（`recall`，缺省开启，仅作用于审批人在途收回）与管理员代审（`proxyAudit`，缺省开启，显式关闭后该流程不可代审）开关
 
 ### 抄送节点（ccTask）
 

@@ -167,8 +167,8 @@ curl -H "Authorization: Bearer $TOKEN" \
 | 驳回 | `POST /{id}/reject` | `{ "comment": "…" }` |
 | 退回到已办的上游节点 | `POST /{id}/return` | `{ "targetActivityId": "node_xxx", "reason": "…" }` |
 | 转办 | `POST /{id}/transfer` | `{ "assigneeUserId": "u_lina", "reason": "…" }` |
-| 委派 | `POST /{id}/delegate` | `{ "assigneeUserId": "…", "reason": "…" }` |
-| 归还委派 | `POST /{id}/resolve` | 无请求体 |
+| 协办 | `POST /{id}/delegate` | `{ "assigneeUserId": "…", "reason": "…" }` |
+| 归还协办 / 收回协办 | `POST /{id}/resolve` | 无请求体（协办人退回或原审批人收回） |
 | 加签 / 减签 | `POST /{id}/add-sign` · `/{id}/reduce-sign` | `{ "assigneeUserIds": ["u_wangwu"], "reason": "…" }` |
 | 签收 / 取消签收 | `POST /{id}/claim` · `/{id}/unclaim` | 无请求体（候选池抢单） |
 | 催办 | `POST /urge/{id}` | 通知当前办理人尽快处理 |

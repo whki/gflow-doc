@@ -8,7 +8,7 @@
 
 JWT Bearer Token（`Authorization: Bearer <token>`），登录接口换取。所有请求携带租户上下文。例外：站内通知 WebSocket `GET /api/v1/ws/notifications`（浏览器 WS 无法携带 Authorization 头，改用 query 参数传 token 自鉴权）。
 
-审批动作类接口（签收 / 通过 / 驳回 / 转办 / 委派 / 加减签等）要求 `approval:operate` 权限；发起实例要求 `workflow:instance:start` 或 `approval:create`（任一即可）；管理类接口各有独立权限码。
+审批动作类接口（签收 / 通过 / 驳回 / 转办 / 协办 / 加减签等）要求 `approval:operate` 权限；发起实例要求 `workflow:instance:start` 或 `approval:create`（任一即可）；管理类接口各有独立权限码。
 
 ### 令牌端点 `/api/v1/auth`
 
@@ -82,10 +82,10 @@ JWT Bearer Token（`Authorization: Bearer <token>`），登录接口换取。所
 | POST | `/{id}/reject` | 拒绝 |
 | POST | `/{id}/return` | 退回：`{ "targetActivityId": "node_xxx", "reason": "…" }`，目标可选任意已办的上游审批节点，可选范围见审批详情里的 `returnableNodes` |
 | POST | `/{id}/transfer` | 转办：`{ "assigneeUserId": "u_lina", "reason": "…" }` |
-| POST | `/{id}/delegate` | 委派：`{ "assigneeUserId": "u_lina", "reason": "…" }`，被委派人通过 / 拒绝后任务自动归还原审批人 |
-| POST | `/{id}/resolve` | 归还委派（无请求体）：任务回到原审批人名下，被委派人审批后无需手动调用 |
+| POST | `/{id}/delegate` | 协办：`{ "assigneeUserId": "u_lina", "reason": "…" }`，协办人通过 / 拒绝后任务自动归还原审批人 |
+| POST | `/{id}/resolve` | 归还协办（无请求体）：任务回到原审批人名下。协办人提交通过 / 拒绝后自动归还，无需调用；显式调用用于协办人直接退回，或原审批人收回协办（详情 `actionPermissions.resolve` 为 true 时带 `delegatedTaskId`） |
 | POST | `/{id}/add-sign` | 加签：`{ "assigneeUserIds": ["u_wangwu"], "reason": "…" }` |
-| POST | `/{id}/reduce-sign` | 减签：`{ "assigneeUserIds": ["u_wangwu"], "reason": "…" }`，仅移除未办理的子任务；加签产生的子任务仅加签人本人可减 |
+| POST | `/{id}/reduce-sign` | 减签：`{ "assigneeUserIds": ["u_wangwu"], "reason": "…" }`，仅移除操作人自己加签且未办理的子任务；流程配置的会签/票签人不可减签 |
 | POST | `/{id}/withdraw` | 撤回（申请人撤回已提交的申请，按任务定位实例并终止） |
 | POST | `/{id}/suspend` · `/{id}/activate` | 任务挂起 / 恢复 |
 | POST | `/{id}/complete` | 完成（非审批类任务） |

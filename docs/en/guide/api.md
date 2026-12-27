@@ -82,8 +82,8 @@ The complete path for external-system integration (choosing an authentication me
 | POST | `/{id}/reject` | Reject |
 | POST | `/{id}/return` | Return: `{ "targetActivityId": "node_xxx", "reason": "…" }` — the target can be any completed upstream approval node; the allowed set is in `returnableNodes` of the approval details |
 | POST | `/{id}/transfer` | Transfer: `{ "assigneeUserId": "u_lina", "reason": "…" }` |
-| POST | `/{id}/delegate` | Delegate: `{ "assigneeUserId": "u_lina", "reason": "…" }`; the task returns to the original approver automatically once the delegatee approves or rejects |
-| POST | `/{id}/resolve` | Resolve a delegation (no request body): the task goes back to the original approver; no manual call needed after the delegatee acts |
+| POST | `/{id}/delegate` | Assist: `{ "assigneeUserId": "u_lina", "reason": "…" }`; the task returns to the original approver automatically once the helper approves or rejects |
+| POST | `/{id}/resolve` | Return / reclaim an assist task (no request body): the task goes back to the original approver. Returning happens automatically after the helper approves or rejects; call it explicitly when the helper gives the task back without an opinion, or when the original approver reclaims it (the detail response carries `delegatedTaskId` while `actionPermissions.resolve` is true) |
 | POST | `/{id}/add-sign` | Add-sign: `{ "assigneeUserIds": ["u_wangwu"], "reason": "…" }` |
 | POST | `/{id}/reduce-sign` | Reduce-sign: `{ "assigneeUserIds": ["u_wangwu"], "reason": "…" }`; only removes members who have not yet acted, and subtasks created by add-sign can only be reduced by the add-signer themselves |
 | POST | `/{id}/withdraw` | Withdraw (the applicant withdraws a submitted application; the instance is located via the task and terminated) |

@@ -16,7 +16,7 @@ const matrixGroups = [
   },
   {
     title: 'In-flight actions',
-    items: ['Add-sign', 'Remove-sign', 'Transfer', 'Delegate', 'Claim / grab', 'Return to previous node', 'Withdraw', 'Comment', 'Attachments'],
+    items: ['Add-sign', 'Remove-sign', 'Transfer', 'Assist', 'Claim / grab', 'Return to previous node', 'Withdraw', 'Comment', 'Attachments'],
   },
   {
     title: 'Approver types',
@@ -112,9 +112,9 @@ When the initiator appears in the approval chain, the node's configured `selfApp
 |---|---|
 | `none` | Default, no filtering; the initiator stays in the approver list as usual |
 | `skip` | Remove the initiator and go straight to the next node (an `initiatorSelf` approver paired with `skip` leaves nobody to review and is rejected by deploy-time validation); in a role/dept claim pool the initiator is likewise removed from the candidates |
-| `autoApprove` | The initiator's task is auto-approved by the system on creation and archived as approved with a system comment; in or-sign mode the initiator's ticket counts toward the decision (claim-pool tasks are unaffected: claim, then approve manually) |
-| `delegateToManager` | The initiator's task is handed to their direct manager (from `users.manager_id`; falls back to the department-head chain when unset); in a role/dept claim pool the initiator is replaced by the direct manager among the candidates |
-| `delegateToDeptManager` | The initiator's task is handed to the department head; in a role/dept claim pool the initiator is replaced by the department head among the candidates |
+| `autoApprove` | The initiator's task is auto-approved by the system on creation and archived as approved with a system comment; in or-sign mode the initiator's ticket counts toward the decision; in a role/dept claim pool with single/any mode where the initiator is a member, the initiator's ticket also auto-approves and no claim task is left behind |
+| `delegateToManager` | The initiator's task is handed to their direct manager (from `users.manager_id`; falls back to the department-head chain when unset); in a role/dept claim pool the initiator is replaced by the direct manager among the candidates; when no delegate target resolves the initiator is removed and the node falls back per `emptyApproverPolicy` instead of silently self-approving |
+| `delegateToDeptManager` | The initiator's task is handed to the department head; in a role/dept claim pool the initiator is replaced by the department head among the candidates; when no department head resolves the initiator is likewise removed and `emptyApproverPolicy` applies |
 
 ## Approver Resolution
 
@@ -151,7 +151,7 @@ When a fallback fires, the task variables carry `fallback_policy` / `fallback_fr
 
 Dynamically insert approvers mid-approval (add-sign) or remove add-sign / countersign members who have not yet acted (remove-sign). Add-sign uses **before add-sign** semantics: the newly added signers review first, and the original approver produces an outcome only after all add-sign subtasks are complete. The engine maintains the parent-child task chain via `wf_task.parent_id + sequence_order`; add-sign creates child tasks, and the main task waits until every task on the chain has finished.
 
-Remove-sign only touches subtasks that have **not yet been acted on**, and who may remove whom is layered by where the subtask came from: countersign / vote subtasks created by the process configuration (no add-sign marker) are not restricted by the add-signer — node participants may remove them as before (a countersign reduced to 0 terminates the instance, as it always has); subtasks created by add-sign can only be removed by **the add-signer themselves** — at add-sign time the engine writes `sign_added_by` into the subtask variables as a trace (an engine-reserved key that approval submissions and the variable APIs always strip, so it cannot be forged), and remove-sign validates against it. Approvers who already produced an outcome cannot be removed. After removal the ballots are recounted against those remaining — if the threshold is already met the node resolves at once; if everyone is removed (nobody left to review) the instance terminates. Removals are recorded via the `ReduceSign` event for audit / notification.
+Remove-sign only allows removing **add-sign subtasks you added yourself that have not yet been acted on**: at add-sign time the engine writes `sign_added_by` into the subtask variables as a trace (an engine-reserved key that approval submissions and the variable APIs always strip, so it cannot be forged), and remove-sign requires the marker to match the operator. Process-configured countersign / vote subtasks carry no such marker and cannot be removed by remove-sign — one participant cannot rewrite the voting denominator to turn a countersign into a pass or reduce it to zero and terminate the instance; adjust configured approvers via admin reassignment or initiator withdraw-and-resubmit. Approvers who already produced an outcome cannot be removed. After removal the ballots are recounted against those remaining — if the threshold is already met the node resolves at once; remove-sign cannot reduce the node to zero approvers (rejected with a validation error and rolled back). Removals are recorded via the `ReduceSign` event for audit / notification.
 
 ### Return (Send Back)
 
@@ -161,12 +161,14 @@ A task can be returned to a **completed upstream approval node** for re-processi
 - The returned task is archived as `returned`, the target node's task is rebuilt, and the form data and variables are carried back along with it
 - To "return to the initiator", configure the node's reject as `reject.strategy: toStarter` (see the Reject section below)
 
-### Transfer / Delegate
+### Transfer / Assist
 
 Both hand the task to someone else — the difference is **who produces the final outcome** (the end-user walkthrough lives in the [Approval Actions Guide](/en/guide/features/approval-actions)):
 
 - **Transfer**: the task is handed to someone else for good; the assignee changes, the original approver is out, and the new assignee's approval moves the flow on. An audit trail is written to the task variables `transfer_from` / `transfer_reason` / `transfer_time`
-- **Delegate**: the delegatee reviews first, while `owner` keeps the original owner and `delegate_from` is persisted as an audit trail. When the delegatee approves or rejects, the task does **not** advance — it returns to the original approver automatically with a notification (`TaskEventResolved`), and the delegatee's comment stays on the timeline; the original approver then reviews once more to produce the final outcome. Delegating to yourself is rejected
+- **Assist** (`delegate` in the API/DSL): the helper reviews first, while `owner` keeps the original owner and `delegate_from` is persisted as an audit trail. When the helper approves or rejects, the task does **not** advance — it returns to the original approver automatically with a notification (`TaskEventResolved`), and the helper's comment stays on the timeline; the original approver then reviews once more to produce the final outcome. Assisting yourself is rejected; while assisting, the helper only has approve/reject/comment/attachments (transfer, re-assist, add-sign, remove-sign, return, urge and unclaim are rejected by the engine), and the original approver can request assist again after the task returns
+- **Reclaiming an assist task** (`POST /workflow/tasks/{id}/resolve`, the same endpoint the helper uses to give the task back): the original approver can reclaim an assist task at any time. The task returns to them and `TaskEventResolved` is dispatched with `OwnerRecalled=true` and `ToUsers` set to the relieved helper. The detail response gives the original approver `actionPermissions.resolve` together with `delegatedTaskId`, and marks the helper's current task with `currentUserActivityTask.delegated=true`
+- **Out-of-office and timeouts**: when the helper is out of office, system reassignment through delegation rules or handover keeps the assist relationship (an admin reassignment ends it — the new assignee becomes the final handler; so does a system reassignment back to the original approver). The node's timeout clock starts at task creation and is not paused by assist: when the helper lets the deadline pass, the system applies the node's timeout action and says so in the comment, and overdue reminders also reach the original approver
 
 ### Comment Attachments
 
@@ -174,7 +176,7 @@ When approving, rejecting, or returning, a comment can carry supporting files (c
 
 ### Claim / Grab
 
-Role/department candidate tasks are first come, first served: anyone in the candidate pool can claim the task (`claimed_at` records the time), and once claimed no one else can process it.
+Role/department candidate tasks are first come, first served: anyone in the candidate pool can claim the task (`claimed_at` records the time), and once claimed no one else can process it. Tasks in assist mode cannot be unclaimed (submitting an opinion returns the task; `/resolve` gives it back directly).
 
 ### Recall
 
@@ -217,7 +219,7 @@ The node's `configuration.reject` decides where the flow goes when an approval i
 | `terminate` | Terminates the instance (default) |
 | `toStarter` | Return to initiator: the process stops on the initiator's "needs revision" task; the initiator resubmits after editing the form, or abandons (see below). Not supported when any parallel gateway (fork/join/inclusive) is downstream of the chain start; rejected at deploy time |
 | `toPrev` | Jumps to the previous `userTask` node for rework. Not supported when the rollback path crosses a parallel gateway (fork/join/inclusive); rejected at deploy time |
-| `toNode` | Jumps to the node named by `target` (required; must be a node ID that exists on the chain **and** be an upstream node of the current one; rollback paths crossing a parallel gateway fork/join/inclusive are rejected at deploy time) |
+| `toNode` | Jumps to the node named by `target` (required; must be a node ID that exists on the chain, be an upstream node of the current one, **and have been executed in this instance**; a start `startTask` target is handled as return-to-initiator. Rollback paths crossing a parallel gateway fork/join/inclusive are rejected at deploy time; an unexecuted target falls back to the Reject/Failure outgoing edges or terminates at runtime) |
 
 Cross-branch rollback is rejected outright because re-entering a fork/inclusive re-dispatches tasks on every branch, and re-entering a join waits forever for sibling-branch messages that never arrive. The restriction is enforced at deploy time; legacy definitions that bypassed validation degrade at runtime to the Reject/Failure edge fallback (or termination) instead of double-dispatching.
 
@@ -231,7 +233,7 @@ Instead of jumping back to the start node, `toStarter` creates a **"needs revisi
 - On the return, the previous round's tasks in the rework region are archived and voided, and sub-instances of sub-processes in that region are voided as well
 - **Resubmit** (`POST /workflow/tasks/{id}/resubmit-returned`): the submitted form values are merged into the task snapshot (the whole form is editable, with no field-permission filtering), the task is archived with `end_reason=resubmitted`, and after the transaction commits the process is re-driven from the start node so approval nodes create tasks again
 - **Abandon** (`POST /workflow/tasks/{id}/abandon-returned`): the task is archived with `end_reason=abandoned` and the instance terminates as "withdrawn by applicant: revision abandoned"; it can be restarted from that document later
-- While the task is pending it cannot be completed through the approval APIs, nor proxy-audited, transferred, delegated or returned, and it never counts for recall eligibility; the detail response gives the assignee neither approval actions nor the initiator's withdraw / urge / suspend buttons; the instance cannot be re-driven. Neither action is available while the instance is suspended
+- While the task is pending it cannot be completed through the approval APIs, nor proxy-audited, transferred, assisted or returned, and it never counts for recall eligibility; the detail response gives the assignee neither approval actions nor the initiator's withdraw / urge / suspend buttons; the instance cannot be re-driven. Neither action is available while the instance is suspended
 - The detail response carries `actionPermissions.starterResubmit` / `starterAbandon` and `currentUserActivityTask.returnReason`; on the timeline the row reads "Needs revision", then "Resubmitted" or "Abandoned". Dispatching fires a `task.assigned` event whose `reason` is the return reason, which the gflow in-app notification uses to inform the initiator
 - The AI node's `toStarter` follows the same contract: after the initiator resubmits the AI node decides again (unchanged input reuses the cached output); a document can be returned at most 3 times, and the next rejection terminates it
 

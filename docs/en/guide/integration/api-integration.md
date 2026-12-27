@@ -168,7 +168,7 @@ Common approval actions (all under `/api/v1/workflow/tasks`, permission `approva
 | Return to a completed upstream node | `POST /{id}/return` | `{ "targetActivityId": "node_xxx", "reason": "…" }` |
 | Transfer | `POST /{id}/transfer` | `{ "assigneeUserId": "u_lina", "reason": "…" }` |
 | Delegate | `POST /{id}/delegate` | `{ "assigneeUserId": "…", "reason": "…" }` |
-| Return a delegation | `POST /{id}/resolve` | No request body |
+| Return / reclaim an assist task | `POST /{id}/resolve` | No request body (the helper gives it back, or the original approver reclaims it) |
 | Add-sign / remove-sign | `POST /{id}/add-sign` · `/{id}/reduce-sign` | `{ "assigneeUserIds": ["u_wangwu"], "reason": "…" }` |
 | Claim / unclaim | `POST /{id}/claim` · `/{id}/unclaim` | No request body (grab from the candidate pool) |
 | Urge | `POST /urge/{id}` | Notifies the current handler to act soon |

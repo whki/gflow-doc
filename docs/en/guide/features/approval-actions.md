@@ -13,10 +13,10 @@ When a handler opens a document under "My Approvals", the high-frequency **Appro
 | Approve / Reject | Handler | Always enabled | Flows on per the node's reject strategy |
 | Claim / Unclaim | Candidate | Role/department candidate task | Once claimed, others cannot act |
 | Transfer | Handler | transfer enabled in designer | Task moves entirely; the original handler is out |
-| Delegate | Handler | delegate enabled in designer | The delegatee reviews, then the task returns for the final call |
+| Assist | Handler | delegate enabled in designer | The helper reviews, then the task returns for your final call |
 | Return | Handler | return enabled in designer | Returns to any completed upstream approval node for rework |
 | Add-sign | Handler | addSign enabled in designer | Extra approvers review first; you decide after all of them |
-| Remove-sign | Handler | reduceSign enabled in designer | Removes un-acted countersign / vote members (any node participant) / added signers (only the person who added them) |
+| Remove-sign | Handler | reduceSign enabled in designer | Removes signers you added and who have not yet acted (configured countersign / vote approvers cannot be removed this way) |
 | Recall | Handler (own latest vote, approve or reject) | No one has acted after you; recall not disabled on the flow (default on) | Downstream tasks void; the flow returns to you for re-approval |
 | Withdraw | Initiator | Instance in flight | Instance terminates; the form can be revised and resubmitted |
 | Resubmit / Abandon | Initiator (returned request) | Document parked as "Needs revision" | Resubmit restarts approval from the top; Abandon ends it as withdrawn |
@@ -24,25 +24,29 @@ When a handler opens a document under "My Approvals", the high-frequency **Appro
 
 Approve / Reject / Return comments can also carry [comment attachments](#comment-attachments) (requires the node's "Upload attachment" action permission in the designer).
 
-## Transfer vs. Delegate
+## Transfer vs. Assist
 
 Both hand the document to someone else — the difference is **who makes the final call**:
 
-|  | Transfer | Delegate |
+|  | Transfer | Assist |
 |---|---|---|
 | In one line | "This is not mine to approve — reassign it" | "Review it for me first; I make the final call" |
-| Task ownership | Moves entirely; the original handler is out | Returns automatically after the delegatee acts |
+| Task ownership | Moves entirely; the original handler is out | Returns automatically after the helper acts |
 | Final outcome | Produced by the new handler directly | Produced by the original handler after a second review |
 | Audit trail | transfer_from / transfer_reason / transfer_time | owner / delegate_from, plus a return notification |
 
-The full delegate loop (Zhang Wei → Li Na):
+The full assist loop (Zhang Wei → Li Na):
 
-1. Zhang Wei clicks "More → Delegate" on the todo detail and picks Li Na
-2. The document lands in Li Na's todo list and she reviews it as usual
-3. When Li Na clicks "Approve", the flow does **not** advance: the task returns to Zhang Wei, who receives a "delegated task returned" notification, and Li Na's comment stays on the approval timeline for reference
+1. Zhang Wei clicks "More → Assist" on the todo detail and picks Li Na
+2. The document lands in Li Na's todo list; when she opens it, a notice explains that her opinion goes back to the original approver for the final call
+3. When Li Na clicks "Approve", the flow does **not** advance: the task returns to Zhang Wei, who receives a "assist task returned" notification, and Li Na's comment stays on the approval timeline for reference
 4. Zhang Wei reviews and clicks "Approve" — only then does the flow move on
 
-> Delegating to yourself is not allowed. When the delegatee clicks "Reject" the task still returns; whether to actually reject is decided by the original handler.
+> You cannot assist yourself. While a task is out for assist, the helper can only approve/reject (submit an opinion and return), comment, and attach files — transfer, assist again, add-sign, remove-sign, return, urge and unclaim are unavailable. When the helper clicks "Reject" the task still returns; whether to actually reject is decided by the original handler. Once the task is back, the original approver can request assist again.
+
+**Taking an assist task back**: while the task is out for assist, the original approver can click "Reclaim assist" on the document detail at any time. The task returns to them immediately, the helper's todo disappears, and the helper gets a reclaim notification. Use it when the helper is slow to respond, the wrong person was picked, or you would rather decide yourself.
+
+If the helper goes on leave or leaves the company, the task follows their out-of-office delegation rule and the delegate submits an opinion as the helper — the task still returns to the original approver. The node's timeout clock is not paused by assist: if the helper has not acted by the deadline, the system applies the node's timeout action and notes "helper did not act in time" in the comment, and the original approver no longer makes the final call. With the "remind" action the original approver is reminded too and can reclaim the task.
 
 ## Return
 
@@ -65,19 +69,18 @@ When the initiator has to revise the application, set the approval node's reject
 When an approval comment needs evidence (a signed scan, a test report, a chat screenshot), enable **Upload attachment** in the node's "Action permissions" in the process designer (off by default); handlers can then attach files in the **Approve / Reject / Return** dialogs:
 
 - Attachments are committed in the same transaction as the comment and appear on the approval timeline with the comment row — click to preview / download through authenticated access; nobody outside the flow gets a working link
-- Transfer / Delegate / Add-sign / Remove-sign do not carry attachments (rejected by the server): attachments belong to the "cast a comment" actions only, so routing actions never smuggle files
+- Transfer / Assist / Add-sign / Remove-sign do not carry attachments (rejected by the server): attachments belong to the "cast a comment" actions only, so routing actions never smuggle files
 - Attachment **fields** in the form (controlled by field permissions) are a separate feature: those are application materials, these are approval evidence
 
 ## Add-sign and Remove-sign
 
 **Add-sign**: when more review is needed mid-flow, insert new approvers ahead of your own step (before add-sign). You get to decide only after every added signer has reviewed; while waiting, your Approve / Reject buttons are disabled with a hint showing who is still pending. Added signers immediately receive a "Waiting for your approval" notification (in-app + IM card on enabled channels), the same pipeline as regular todos.
 
-**Remove-sign**: someone was added by mistake, or a countersigner has been sitting on the task — remove add-sign / countersign members who have **not yet acted**:
+**Remove-sign**: someone you added by mistake and who has **not yet acted** can be removed:
 
-- Members who already produced an outcome cannot be removed
-- Who may remove whom depends on where the subtask came from: countersign / vote subtasks created by the process configuration can be removed by any node participant, while subtasks created by add-sign can only be removed by the person who added them (the engine tags add-sign subtasks with `sign_added_by`, which cannot be forged through APIs)
-- On countersign / vote nodes the rule is re-evaluated after removal: if the remaining votes already meet the threshold, the node resolves and the flow continues
-- Removing everyone (nobody left to review) terminates the instance so the flow never deadlocks
+- Only the person who added the signer can remove that signer; signers added by others are excluded from your candidates (the engine tags add-sign subtasks with `sign_added_by`, which cannot be forged through APIs)
+- Process-configured countersign / vote approvers cannot be removed by remove-sign, so a single participant cannot change the voting denominator; adjust configured approvers via admin reassignment or have the initiator withdraw and resubmit
+- Members who already produced an outcome cannot be removed, and remove-sign cannot reduce a node to zero approvers or terminate the instance
 
 ## Withdraw
 
@@ -117,4 +120,4 @@ On leave, on a business trip, or away for an extended period: set a delegation r
 - Optionally transfer existing to-dos when creating the rule; "Transfer existing" can also be run later as a retry
 - When the rule ends or expires, new tasks return to you; already-transferred tasks stay put
 - When an employee leaves, the admin performs "Disable and hand over": the system creates a long-term delegation rule, transfers in-flight tasks, and new tasks fall back to the department head or tenant admin — nothing is left dangling
-- Unlike [Transfer](#transfer-vs-delegate), out-of-office delegation routes **new tasks automatically by person + time window**; transfer only moves the one task at hand
+- Unlike [Transfer](#transfer-vs-assist), out-of-office delegation routes **new tasks automatically by person + time window**; transfer only moves the one task at hand
