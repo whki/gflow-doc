@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="620" viewBox="0 0 1080 620" role="img" aria-label="GFlow Engine Architecture">
+  <defs>
+    <style>
+      .title { font-family: 'Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif; font-size: 22px; font-weight: 700; fill: #fff6ee; }
+      .sub { font-family: 'Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif; font-size: 12px; fill: #8fa89a; }
+      .pill { font-family: 'Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif; font-size: 10.5px; fill: #9fe8c8; }
+      .band { fill: rgba(255,246,238,0.035); stroke: rgba(255,246,238,0.14); stroke-width: 1; }
+      .lane { font-family: 'Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif; font-size: 15px; font-weight: 700; fill: #fff6ee; }
+      .lane-sub { font-family: 'Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif; font-size: 10.5px; fill: #8fa89a; }
+      .chip { fill: rgba(255,246,238,0.045); stroke: rgba(255,246,238,0.18); stroke-width: 1; }
+      .chip-hot { fill: rgba(45,212,138,0.10); stroke: rgba(45,212,138,0.45); stroke-width: 1; }
+      .chip-biz { fill: rgba(194,55,47,0.12); stroke: rgba(194,55,47,0.50); stroke-width: 1; }
+      .chip-blue { fill: rgba(106,167,255,0.10); stroke: rgba(106,167,255,0.45); stroke-width: 1; }
+      .ct { font-family: 'Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif; font-size: 10.5px; fill: #e9e4dc; text-anchor: middle; }
+      .cm { font-family: Consolas,'SFMono-Regular','Microsoft YaHei',monospace; font-size: 9.5px; fill: #d8e4dc; text-anchor: middle; }
+      .note { font-family: 'Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif; font-size: 10px; fill: #8fa89a; }
+      .flow { font-family: 'Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif; font-size: 10.5px; fill: #8fa89a; text-anchor: middle; }
+      .foot { font-family: 'Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif; font-size: 10.5px; fill: #a7b8ab; text-anchor: middle; }
+    </style>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="rgba(255,246,238,0.03)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- section -->
+  <rect x="0.5" y="0.5" width="1079" height="619" rx="14" fill="#0b1512" stroke="rgba(255,246,238,0.14)"/>
+  <rect x="1" y="1" width="1078" height="618" rx="13" fill="url(#grid)"/>
+
+  <!-- section -->
+  <text class="title" x="28" y="37">GFlow Engine Architecture</text>
+  <text class="sub" x="28" y="57">Mechanism in the engine, policy in the host · All SPIs optional; defaults apply when not injected</text>
+  <rect x="900" y="18" width="152" height="24" rx="12" fill="rgba(45,212,138,0.08)" stroke="rgba(45,212,138,0.35)"/>
+  <text class="pill" x="976" y="34" text-anchor="middle">Apache-2.0 · Generic Engine</text>
+
+  <!-- section -->
+  <rect class="band" x="20" y="76" width="1040" height="72" rx="10"/>
+  <rect x="20" y="82" width="3" height="60" rx="1.5" fill="#c2372f"/>
+  <text class="lane" x="38" y="103">Host Application</text>
+  <text class="lane-sub" x="38" y="121">Host · GFlow Platform</text>
+  <text class="lane-sub" x="38" y="136">or any Go host</text>
+
+  <g>
+    <rect class="chip-biz" x="250" y="88" width="140" height="22" rx="7"/><text class="ct" x="320" y="103">HTTP / UI / Auth</text>
+    <rect class="chip-biz" x="398" y="88" width="126" height="22" rx="7"/><text class="ct" x="461" y="103">Identity / Org</text>
+    <rect class="chip-biz" x="532" y="88" width="112" height="22" rx="7"/><text class="ct" x="588" y="103">Forms / Rules</text>
+    <rect class="chip-biz" x="652" y="88" width="106" height="22" rx="7"/><text class="ct" x="705" y="103">Notify / IM</text>
+    <rect class="chip-biz" x="766" y="88" width="78" height="22" rx="7"/><text class="ct" x="805" y="103">LLM</text>
+    <rect class="chip" x="852" y="88" width="172" height="22" rx="7"/><text class="ct" x="938" y="103">outbox / Webhook</text>
+
+    <rect class="chip-biz" x="250" y="116" width="158" height="22" rx="7"/><text class="ct" x="329" y="131">Migration runner (SQL / ledger)</text>
+    <rect class="chip-biz" x="416" y="116" width="110" height="22" rx="7"/><text class="ct" x="471" y="131">Locale / Timezone</text>
+    <rect class="chip-biz" x="534" y="116" width="132" height="22" rx="7"/><text class="ct" x="600" y="131">Maintenance drivers</text>
+    <rect class="chip" x="674" y="116" width="132" height="22" rx="7"/><text class="ct" x="740" y="131">Multi-tenant / Authz</text>
+    <rect class="chip" x="814" y="116" width="170" height="22" rx="7"/><text class="ct" x="899" y="131">Extensions (AI preset / files)</text>
+  </g>
+
+  <!-- section -->
+  <line x1="540" y1="150" x2="540" y2="166" stroke="rgba(255,246,238,0.28)" stroke-width="1"/>
+  <path d="M535 162 L540 168 L545 162" fill="none" stroke="rgba(255,246,238,0.28)" stroke-width="1"/>
+  <rect x="404" y="148" width="272" height="18" rx="4" fill="#0b1512" opacity="0.94"/>
+  <text class="flow" x="540" y="162" dy="-3">Builder injection · SPI / event hooks (optional)</text>
+
+  <!-- section -->
+  <rect class="band" x="20" y="168" width="1040" height="112" rx="10"/>
+  <rect x="20" y="174" width="3" height="100" rx="1.5" fill="#6aa7ff"/>
+  <text class="lane" x="38" y="194">Extension Contracts</text>
+  <text class="lane-sub" x="38" y="212">Extension SPIs</text>
+  <text class="lane-sub" x="38" y="230">All optional</text>
+  <text class="lane-sub" x="38" y="246">Not injected = default</text>
+
+  <g>
+    <rect class="chip-blue" x="250" y="180" width="118" height="22" rx="7"/><text class="cm" x="309" y="195">IdentityService</text>
+    <rect class="chip-blue" x="376" y="180" width="194" height="22" rx="7"/><text class="cm" x="473" y="195">FormPolicy / AttachmentPolicy</text>
+    <rect class="chip-blue" x="578" y="180" width="200" height="22" rx="7"/><text class="cm" x="678" y="195">MessageCatalog / Locale / Clock</text>
+    <rect class="chip-blue" x="786" y="180" width="150" height="22" rx="7"/><text class="ct" x="861" y="195">ActionInterceptor / Events</text>
+
+    <rect class="chip-blue" x="250" y="208" width="156" height="22" rx="7"/><text class="cm" x="328" y="223">Stores / Locker / Dialect</text>
+    <rect class="chip-blue" x="414" y="208" width="132" height="22" rx="7"/><text class="cm" x="480" y="223">RuleChainExecutor</text>
+    <rect class="chip-blue" x="554" y="208" width="224" height="22" rx="7"/><text class="cm" x="666" y="223">ApproverResolver / AssigneeRedirect</text>
+    <rect class="chip-blue" x="786" y="208" width="150" height="22" rx="7"/><text class="cm" x="861" y="223">SecretProvider</text>
+
+    <rect class="chip-blue" x="250" y="236" width="210" height="22" rx="7"/><text class="cm" x="355" y="251">SchemaVerifier / SchemaMigrator</text>
+    <rect class="chip-blue" x="468" y="236" width="170" height="22" rx="7"/><text class="cm" x="553" y="251">MetricsListener / Logger</text>
+    <rect class="chip-blue" x="646" y="236" width="152" height="22" rx="7"/><text class="cm" x="722" y="251">DiagnosticsProvider</text>
+    <rect class="chip-blue" x="806" y="236" width="130" height="22" rx="7"/><text class="cm" x="871" y="251">CC / Task Events</text>
+  </g>
+
+  <!-- section -->
+  <line x1="540" y1="280" x2="540" y2="294" stroke="rgba(255,246,238,0.28)" stroke-width="1"/>
+  <path d="M535 290 L540 296 L545 290" fill="none" stroke="rgba(255,246,238,0.28)" stroke-width="1"/>
+  <rect x="344" y="279" width="392" height="18" rx="4" fill="#0b1512" opacity="0.94"/>
+  <text class="flow" x="540" y="289">Pure calls · in-tx SPI must be pure: no IO / no engine callbacks</text>
+
+  <!-- section -->
+  <rect class="band" x="20" y="296" width="1040" height="112" rx="10"/>
+  <rect x="20" y="302" width="3" height="100" rx="1.5" fill="#2dd48a"/>
+  <text class="lane" x="38" y="322">Domain Kernel</text>
+  <text class="lane-sub" x="38" y="340">Application Kernel</text>
+  <text class="lane-sub" x="38" y="358">State machine &amp; semantics</text>
+  <text class="lane-sub" x="38" y="376">Commands / Queries</text>
+
+  <g>
+    <rect class="chip-hot" x="250" y="308" width="124" height="22" rx="7"/><text class="ct" x="312" y="323">Process defs / versions</text>
+    <rect class="chip-hot" x="382" y="308" width="142" height="22" rx="7"/><text class="ct" x="453" y="323">Instance / Task FSM</text>
+    <rect class="chip-hot" x="532" y="308" width="114" height="22" rx="7"/><text class="ct" x="589" y="323">Authz / Invariants</text>
+    <rect class="chip-hot" x="654" y="308" width="170" height="22" rx="7"/><text class="cm" x="739" y="323">Start/Approve/Reject/Return</text>
+    <rect class="chip-hot" x="832" y="308" width="196" height="22" rx="7"/><text class="cm" x="930" y="323">Withdraw/Recall/Sign/Transfer</text>
+
+    <rect class="chip" x="250" y="336" width="206" height="22" rx="7"/><text class="ct" x="353" y="351">Any / All / Vote / Sequential</text>
+    <rect class="chip" x="464" y="336" width="176" height="22" rx="7"/><text class="ct" x="552" y="351">Add/Reduce sign · Transfer</text>
+    <rect class="chip" x="648" y="336" width="184" height="22" rx="7"/><text class="ct" x="740" y="351">Return / Withdraw / Recall</text>
+    <rect class="chip" x="840" y="336" width="166" height="22" rx="7"/><text class="ct" x="923" y="351">Runtime / History archive</text>
+  </g>
+  <text class="note" x="250" y="386">Events: post-commit / in-tx (host outbox) · State/reason/action: machine codes + structured DTO · Row-lock transactions</text>
+
+  <!-- section -->
+  <line x1="270" y1="408" x2="270" y2="420" stroke="rgba(255,246,238,0.22)" stroke-width="1"/>
+  <path d="M265 416 L270 422 L275 416" fill="none" stroke="rgba(255,246,238,0.22)" stroke-width="1"/>
+  <line x1="810" y1="408" x2="810" y2="420" stroke="rgba(255,246,238,0.22)" stroke-width="1"/>
+  <path d="M805 416 L810 422 L815 416" fill="none" stroke="rgba(255,246,238,0.22)" stroke-width="1"/>
+  <text class="flow" x="540" y="417">RuleChain DSL execution · DB state machine is the source of truth</text>
+
+  <!-- section -->
+  <rect class="band" x="20" y="424" width="500" height="152" rx="10"/>
+  <rect x="20" y="430" width="3" height="140" rx="1.5" fill="#8fa89a"/>
+  <text class="lane" x="38" y="449">Execution Adapter · RuleGo</text>
+  <text class="lane-sub" x="38" y="467">DSL parsing · node driver · pools (tenant/process) · fork/join recovery · retries</text>
+  <g>
+    <rect class="chip" x="36" y="482" width="82" height="22" rx="7"/><text class="cm" x="77" y="497">startTask</text>
+    <rect class="chip" x="124" y="482" width="80" height="22" rx="7"/><text class="cm" x="164" y="497">userTask</text>
+    <rect class="chip" x="210" y="482" width="68" height="22" rx="7"/><text class="cm" x="244" y="497">ccTask</text>
+    <rect class="chip" x="284" y="482" width="94" height="22" rx="7"/><text class="cm" x="331" y="497">serviceTask</text>
+    <rect class="chip" x="384" y="482" width="92" height="22" rx="7"/><text class="cm" x="430" y="497">automation</text>
+
+    <rect class="chip" x="36" y="510" width="70" height="22" rx="7"/><text class="cm" x="71" y="525">aiAgent</text>
+    <rect class="chip" x="112" y="510" width="76" height="22" rx="7"/><text class="cm" x="150" y="525">httpCall</text>
+    <rect class="chip" x="194" y="510" width="88" height="22" rx="7"/><text class="cm" x="238" y="525">subProcess</text>
+    <rect class="chip" x="288" y="510" width="98" height="22" rx="7"/><text class="cm" x="337" y="525">startProcess</text>
+    <rect class="chip" x="392" y="510" width="80" height="22" rx="7"/><text class="cm" x="432" y="525">waitTask</text>
+  </g>
+  <text class="note" x="38" y="558">DB state machine wins; RuleGo is the executor</text>
+
+  <!-- section -->
+  <rect class="band" x="560" y="424" width="500" height="152" rx="10"/>
+  <rect x="560" y="430" width="3" height="140" rx="1.5" fill="#8fa89a"/>
+  <text class="lane" x="578" y="449">Persistence</text>
+  <text class="lane-sub" x="578" y="467">7 wf_* tables · row locks · archive · versioned DDL + Verify (host owns ledger &amp; execution)</text>
+  <g>
+    <rect class="chip" x="576" y="482" width="84" height="22" rx="7"/><text class="cm" x="618" y="497">wf_process</text>
+    <rect class="chip" x="666" y="482" width="88" height="22" rx="7"/><text class="cm" x="710" y="497">wf_instance</text>
+    <rect class="chip" x="760" y="482" width="108" height="22" rx="7"/><text class="cm" x="814" y="497">wf_hi_instance</text>
+    <rect class="chip" x="874" y="482" width="78" height="22" rx="7"/><text class="cm" x="913" y="497">wf_task</text>
+    <rect class="chip" x="958" y="482" width="86" height="22" rx="7"/><text class="cm" x="1001" y="497">wf_hi_task</text>
+
+    <rect class="chip" x="576" y="510" width="128" height="22" rx="7"/><text class="cm" x="640" y="525">wf_task_assignee</text>
+    <rect class="chip" x="710" y="510" width="126" height="22" rx="7"/><text class="cm" x="773" y="525">wf_task_comment</text>
+    <rect class="chip" x="842" y="510" width="202" height="22" rx="7"/><text class="cm" x="943" y="525">PostgreSQL / MySQL / DM8</text>
+  </g>
+  <text class="note" x="578" y="558">DM dialect registered by host · timestamps stored in deployment-local time</text>
+
+  <!-- section -->
+  <text class="foot" x="540" y="604">Mechanism in engine · policy in host · no product concepts in core · Chinese default, i18n-ready · SPIs default compatible</text>
+</svg>

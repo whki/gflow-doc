@@ -67,6 +67,8 @@ JWT Bearer Token（`Authorization: Bearer <token>`），登录接口换取。所
 
 > 活态实例的审批详情响应带 `upcoming`（后续审批节点预测），按节点配置的审批人类型解析后续审批人，支持部门负责人（含各 `scope`）、直属上级、连续多级等全部类型；解析不到时条目以 `unresolved` 标识（`noAssignee` / `initiatorSelect` 等）。预测非承诺，转办/加签与运行期条件可能改变实际走向。
 
+> 实例与任务响应中的 `endReason` 为兼容文本；同时返回只读派生机器码 `endReasonCode`（如 `rejected` / `withdrawn` / `recalled` / `returned_void` / `force_completed` 等，存量文本由服务端归一映射）。状态判定请优先使用 `endReasonCode`，不要解析中文前缀；数据模型不新增列。
+
 ## 任务 `/api/v1/workflow/tasks`
 
 | 方法 | 路径 | 说明 |

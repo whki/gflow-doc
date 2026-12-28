@@ -21,6 +21,12 @@ How they reference each other:
 - `gflow-ui` points the `@rulego/editor` alias at the sibling `rulego-editor/src` through vite, so editor changes take effect immediately
 - The host uses the engine only through the `service.WorkflowEngine` interface and never imports the engine's internal packages
 
+### Engine Extension Points and Host Bridge
+
+- Engine extension contracts (`IdentityService`, `DialectProvider`, `Locker`, `Stores`, `RuleChainExecutor`, event listeners, `ActionInterceptor`, `FormPolicy`, etc.) are defined in `gflow-engine/docs/extending.md`, including call sites and in-transaction constraints;
+- Host-side bridge code lives in `internal/bridge` (automation executor, attachment resolver, cache invalidation broadcast), `internal/adapter` (task DTO adaptation) and `internal/bpm` (approval orchestration, approver resolution);
+- Prefer extending host implementations and adding files over changing the engine core; handle schema changes on engine upgrades as described in `docs/migration.md`.
+
 ## Run It Locally
 
 1. Copy `configs/config.yaml.example` to `configs/config.yaml` and fill in the database connection and JWT secret (`config.yaml` is not committed)

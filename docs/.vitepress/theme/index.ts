@@ -21,6 +21,7 @@ import SectionHead from './components/SectionHead.vue'
 import SealStamp from './components/SealStamp.vue'
 import CheckMatrix from './components/CheckMatrix.vue'
 import ArchDiagram from './components/ArchDiagram.vue'
+import ArchFigures from './components/ArchFigures.vue'
 import DataModelDiagram from './components/DataModelDiagram.vue'
 
 export default {
@@ -45,6 +46,7 @@ export default {
     app.component('SealStamp', SealStamp)
     app.component('CheckMatrix', CheckMatrix)
     app.component('ArchDiagram', ArchDiagram)
+    app.component('ArchFigures', ArchFigures)
     app.component('DataModelDiagram', DataModelDiagram)
   }
 } satisfies Theme

@@ -62,6 +62,21 @@
 | 审批通过后回写业务系统；自己的系统发起审批；沿用自有账号或表单 | 调 REST API、收 Webhook、JWT 互信，或用 httpCall 节点，有详细的[对接文档](/guide/integration/api-integration) | 后端开发 |
 | 加全新的业务页面；深度改界面；接新的数据库 | 改源码：四个仓库全源码，加接口五步、加页面三步 | 开发团队 |
 
+## 引擎扩展点
+
+引擎核心不绑定任何产品概念；GFlow Platform 通过扩展契约层注入实现，二次开发也可以按需替换：
+
+| 类别 | 扩展点 | 用途 |
+| --- | --- | --- |
+| 身份与组织 | `IdentityService` 及可选扩展接口（租户归属、租户管理员、启用用户校验、直属上级、一级部门负责人、部门负责人层级） | 按角色/部门/部门负责人/直属上级/连续多级解析审批人 |
+| 表单与附件 | `FormPolicy`、`AttachmentPolicy`、`FormSchemaResolver`、`AttachmentResolver` | 字段权限、填写人、数值归一、动作开关、附件策略与解析 |
+| 流程与选人 | `ApproverResolver`、`AssigneeRedirectResolver`、`RuleChainExecutor` | 自定义审批人类型、指派期改投、规则链/智能体执行桥接 |
+| 基础设施 | `DialectProvider`、`Locker`、`IDGenerator`、`Stores` | 自定义数据库方言、分布式锁、ID 生成、DAO 装饰 |
+| 事件与切面 | 任务/抄送事件监听、事务内事件监听、`ActionInterceptor`、超时动作、挂起节点类型、节点监听器 | 通知、审计、outbox、风控拦截与自定义节点行为 |
+| 国际化与观测 | `MessageCatalog`、`LocaleProvider`、`Clock`、`MetricsListener` | 文案/语言/时区，以及实例事务、门闩、引擎池与驱动指标 |
+
+完整接口签名、调用时机与事务内约束以 GFlow Engine 仓库 `docs/extending.md` 为准；未注入的扩展回落默认实现或 Noop，不影响既有行为。
+
 ## 交付包里有什么
 
 - **全部源码**：后端、引擎、管理端 + 手机端、规则链编辑器，四个仓库

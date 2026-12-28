@@ -21,6 +21,12 @@
 - `gflow-ui` 通过 vite alias 把 `@rulego/editor` 指向同级的 `rulego-editor/src`，改编辑器源码即时生效；
 - 宿主只经 `service.WorkflowEngine` 接口使用引擎，不引用引擎内部包。
 
+### 引擎扩展点与宿主桥接
+
+- 引擎扩展契约（`IdentityService`、`DialectProvider`、`Locker`、`Stores`、`RuleChainExecutor`、事件监听、`ActionInterceptor`、`FormPolicy` 等）的接口定义、调用时机与事务内约束见 `gflow-engine/docs/extending.md`；
+- 宿主侧桥接代码集中在 `internal/bridge`（自动化执行器、附件解析、缓存失效广播）、`internal/adapter`（任务 DTO 适配）与 `internal/bpm`（审批编排、审批人解析）；
+- 二次开发优先改宿主扩展实现和新增文件，尽量不动引擎内核；升级引擎时按 `docs/migration.md` 处理 schema 变更。
+
 ## 本地跑起来
 
 1. 复制 `configs/config.yaml.example` 为 `configs/config.yaml`，填好数据库连接和 JWT 密钥（`config.yaml` 不入库）

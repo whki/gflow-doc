@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="620" viewBox="0 0 1080 620" role="img" aria-label="GFlow Platform Architecture">
+  <defs>
+    <style>
+      .title { font-family: 'Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif; font-size: 22px; font-weight: 700; fill: #fff6ee; }
+      .sub { font-family: 'Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif; font-size: 12px; fill: #8fa89a; }
+      .pill { font-family: 'Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif; font-size: 10.5px; fill: #9fe8c8; }
+      .band { fill: rgba(255,246,238,0.035); stroke: rgba(255,246,238,0.14); stroke-width: 1; }
+      .card { fill: rgba(255,246,238,0.025); stroke: rgba(255,246,238,0.10); stroke-width: 1; }
+      .lane { font-family: 'Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif; font-size: 15px; font-weight: 700; fill: #fff6ee; }
+      .lane-sub { font-family: 'Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif; font-size: 10.5px; fill: #8fa89a; }
+      .card-t { font-family: 'Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif; font-size: 11.5px; font-weight: 700; fill: #fff6ee; }
+      .chip { fill: rgba(255,246,238,0.045); stroke: rgba(255,246,238,0.18); stroke-width: 1; }
+      .chip-hot { fill: rgba(45,212,138,0.10); stroke: rgba(45,212,138,0.45); stroke-width: 1; }
+      .chip-biz { fill: rgba(194,55,47,0.12); stroke: rgba(194,55,47,0.50); stroke-width: 1; }
+      .chip-blue { fill: rgba(106,167,255,0.10); stroke: rgba(106,167,255,0.45); stroke-width: 1; }
+      .ct { font-family: 'Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif; font-size: 10px; fill: #e9e4dc; text-anchor: middle; }
+      .cm { font-family: Consolas,'SFMono-Regular','Microsoft YaHei',monospace; font-size: 9.5px; fill: #d8e4dc; text-anchor: middle; }
+      .note { font-family: 'Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif; font-size: 10px; fill: #8fa89a; }
+      .flow { font-family: 'Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif; font-size: 10.5px; fill: #8fa89a; text-anchor: middle; }
+      .foot { font-family: 'Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif; font-size: 10.5px; fill: #a7b8ab; text-anchor: middle; }
+    </style>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="rgba(255,246,238,0.03)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- section -->
+  <rect x="0.5" y="0.5" width="1079" height="619" rx="14" fill="#0b1512" stroke="rgba(255,246,238,0.14)"/>
+  <rect x="1" y="1" width="1078" height="618" rx="13" fill="url(#grid)"/>
+
+  <!-- section -->
+  <text class="title" x="28" y="37">GFlow Platform Architecture</text>
+  <text class="sub" x="28" y="57">Host app (Go binary) + GFlow Engine (Go library) + RuleGo · designers, approval app &amp; integrations out of the box</text>
+  <rect x="884" y="18" width="168" height="24" rx="12" fill="rgba(194,55,47,0.12)" stroke="rgba(194,55,47,0.45)"/>
+  <text class="pill" x="968" y="34" text-anchor="middle">Commercial platform · full source</text>
+
+  <!-- section -->
+  <rect class="band" x="20" y="76" width="1040" height="58" rx="10"/>
+  <rect x="20" y="82" width="3" height="46" rx="1.5" fill="#c2372f"/>
+  <text class="lane" x="38" y="102">Clients &amp; Access</text>
+  <text class="lane-sub" x="38" y="120">Clients / Access</text>
+  <g>
+    <rect class="chip-biz" x="230" y="84" width="92" height="22" rx="7"/><text class="ct" x="276" y="99">Desktop Web</text>
+    <rect class="chip-biz" x="328" y="84" width="88" height="22" rx="7"/><text class="ct" x="372" y="99">Mobile H5</text>
+    <rect class="chip-biz" x="422" y="84" width="152" height="22" rx="7"/><text class="ct" x="498" y="99">DingTalk / WeCom / Feishu cards</text>
+    <rect class="chip-biz" x="580" y="84" width="126" height="22" rx="7"/><text class="ct" x="643" y="99">REST API / OpenAPI</text>
+    <rect class="chip-biz" x="712" y="84" width="102" height="22" rx="7"/><text class="ct" x="763" y="99">Webhook callbacks</text>
+    <rect class="chip-biz" x="820" y="84" width="92" height="22" rx="7"/><text class="ct" x="866" y="99">JWT / SSO</text>
+
+    <rect class="chip" x="230" y="110" width="142" height="20" rx="7"/><text class="ct" x="301" y="124">Single binary (embedded UI)</text>
+    <rect class="chip" x="378" y="110" width="130" height="20" rx="7"/><text class="ct" x="443" y="124">nginx split deploy</text>
+    <rect class="chip" x="514" y="110" width="112" height="20" rx="7"/><text class="ct" x="570" y="124">Docker Compose</text>
+    <rect class="chip" x="632" y="110" width="142" height="20" rx="7"/><text class="ct" x="703" y="124">Dual-instance active-active</text>
+  </g>
+
+  <line x1="540" y1="136" x2="540" y2="146" stroke="rgba(255,246,238,0.28)" stroke-width="1"/>
+  <path d="M535 143 L540 148 L545 143" fill="none" stroke="rgba(255,246,238,0.28)" stroke-width="1"/>
+
+  <!-- section -->
+  <rect class="band" x="20" y="148" width="1040" height="188" rx="10"/>
+  <rect x="20" y="154" width="3" height="176" rx="1.5" fill="#c2372f"/>
+  <text class="lane" x="38" y="174">GFlow Platform</text>
+  <text class="lane-sub" x="38" y="192">Host app · Go binary</text>
+  <text class="lane-sub" x="38" y="210">Approvals / Designers / Org / Integrations</text>
+  <text class="lane-sub" x="38" y="228">Embedded or standalone UI</text>
+
+  <!-- section -->
+  <rect class="card" x="232" y="158" width="404" height="70" rx="8"/>
+  <text class="card-t" x="244" y="174">Approval App</text>
+  <g>
+    <rect class="chip" x="244" y="182" width="126" height="20" rx="6"/><text class="ct" x="307" y="196">Start / Todo / Done / CC</text>
+    <rect class="chip" x="376" y="182" width="96" height="20" rx="6"/><text class="ct" x="424" y="196">Form permissions</text>
+    <rect class="chip" x="478" y="182" width="88" height="20" rx="6"/><text class="ct" x="522" y="196">Approval stats</text>
+    <rect class="chip" x="244" y="206" width="132" height="20" rx="6"/><text class="ct" x="310" y="220">Comments / Attachments</text>
+    <rect class="chip" x="382" y="206" width="124" height="20" rx="6"/><text class="ct" x="444" y="220">Notification center</text>
+    <rect class="chip" x="512" y="206" width="84" height="20" rx="6"/><text class="ct" x="554" y="220">Export / Print</text>
+  </g>
+
+  <!-- section -->
+  <rect class="card" x="644" y="158" width="404" height="70" rx="8"/>
+  <text class="card-t" x="656" y="174">Designers &amp; AI</text>
+  <g>
+    <rect class="chip" x="656" y="182" width="98" height="20" rx="6"/><text class="ct" x="705" y="196">Process designer</text>
+    <rect class="chip" x="760" y="182" width="90" height="20" rx="6"/><text class="ct" x="805" y="196">Form designer</text>
+    <rect class="chip" x="856" y="182" width="100" height="20" rx="6"/><text class="ct" x="906" y="196">Rule-chain designer</text>
+    <rect class="chip" x="656" y="206" width="102" height="20" rx="6"/><text class="ct" x="707" y="220">Agents / Skills</text>
+    <rect class="chip" x="764" y="206" width="84" height="20" rx="6"/><text class="ct" x="806" y="220">Automation</text>
+    <rect class="chip" x="854" y="206" width="72" height="20" rx="6"/><text class="ct" x="890" y="220">AI approval</text>
+  </g>
+
+  <!-- section -->
+  <rect class="card" x="232" y="236" width="404" height="70" rx="8"/>
+  <text class="card-t" x="244" y="252">Org, Auth &amp; Tenancy</text>
+  <g>
+    <rect class="chip" x="244" y="260" width="90" height="20" rx="6"/><text class="ct" x="289" y="274">Multi-tenancy</text>
+    <rect class="chip" x="340" y="260" width="88" height="20" rx="6"/><text class="ct" x="384" y="274">RBAC</text>
+    <rect class="chip" x="434" y="260" width="126" height="20" rx="6"/><text class="ct" x="497" y="274">Users / Roles / Depts</text>
+    <rect class="chip" x="244" y="284" width="236" height="20" rx="6"/><text class="ct" x="362" y="298">Directory sync (IM / generic)</text>
+    <rect class="chip" x="486" y="284" width="116" height="20" rx="6"/><text class="ct" x="544" y="298">Delegation / Handover</text>
+  </g>
+
+  <!-- section -->
+  <rect class="card" x="644" y="236" width="404" height="70" rx="8"/>
+  <text class="card-t" x="656" y="252">Integrations &amp; Ops</text>
+  <g>
+    <rect class="chip" x="656" y="260" width="200" height="20" rx="6"/><text class="ct" x="756" y="274">External API / Webhook / JWT</text>
+    <rect class="chip" x="862" y="260" width="122" height="20" rx="6"/><text class="ct" x="923" y="274">IM push / card SSO</text>
+    <rect class="chip" x="656" y="284" width="102" height="20" rx="6"/><text class="ct" x="707" y="298">Audit / Login logs</text>
+    <rect class="chip" x="764" y="284" width="146" height="20" rx="6"/><text class="ct" x="837" y="298">Migration SQL / ledger</text>
+    <rect class="chip" x="916" y="284" width="108" height="20" rx="6"/><text class="ct" x="970" y="298">Files local / OSS</text>
+  </g>
+  <text class="note" x="244" y="326">Platform services: maintenance sweeps · cross-replica broadcast (Redis) · Webhook dispatch · notification retry · tenant / directory cleanup</text>
+
+  <!-- section -->
+  <line x1="540" y1="336" x2="540" y2="352" stroke="rgba(255,246,238,0.28)" stroke-width="1"/>
+  <path d="M535 349 L540 354 L545 349" fill="none" stroke="rgba(255,246,238,0.28)" stroke-width="1"/>
+  <rect x="366" y="336" width="348" height="18" rx="4" fill="#0b1512" opacity="0.94"/>
+  <text class="flow" x="540" y="349">Builder injects host impls · event subscriptions · same-DB transactions</text>
+
+  <!-- section -->
+  <rect class="band" x="20" y="356" width="1040" height="70" rx="10"/>
+  <rect x="20" y="362" width="3" height="58" rx="1.5" fill="#6aa7ff"/>
+  <text class="lane" x="38" y="380">Extension Contracts</text>
+  <text class="lane-sub" x="38" y="398">Extension SPIs</text>
+  <text class="lane-sub" x="38" y="414">embeds GFlow Engine</text>
+  <g>
+    <rect class="chip-blue" x="230" y="366" width="112" height="20" rx="6"/><text class="cm" x="286" y="380">IdentityService</text>
+    <rect class="chip-blue" x="348" y="366" width="188" height="20" rx="6"/><text class="cm" x="442" y="380">FormPolicy / AttachmentPolicy</text>
+    <rect class="chip-blue" x="542" y="366" width="144" height="20" rx="6"/><text class="ct" x="614" y="380">ActionInterceptor / Events</text>
+    <rect class="chip-blue" x="692" y="366" width="148" height="20" rx="6"/><text class="cm" x="766" y="380">MessageCatalog / Clock</text>
+    <rect class="chip-blue" x="846" y="366" width="120" height="20" rx="6"/><text class="cm" x="906" y="380">RuleChainExecutor</text>
+
+    <rect class="chip-blue" x="230" y="392" width="146" height="20" rx="6"/><text class="cm" x="303" y="406">Stores / Locker / Dialect</text>
+    <rect class="chip-blue" x="382" y="392" width="176" height="20" rx="6"/><text class="cm" x="470" y="406">ApproverResolver / Redirect</text>
+    <rect class="chip-blue" x="564" y="392" width="108" height="20" rx="6"/><text class="cm" x="618" y="406">SecretProvider</text>
+    <rect class="chip-blue" x="678" y="392" width="108" height="20" rx="6"/><text class="cm" x="732" y="406">Metrics / Logger</text>
+    <rect class="chip-blue" x="792" y="392" width="118" height="20" rx="6"/><text class="cm" x="851" y="406">SchemaVerifier</text>
+  </g>
+
+  <!-- section -->
+  <line x1="540" y1="426" x2="540" y2="438" stroke="rgba(255,246,238,0.28)" stroke-width="1"/>
+  <path d="M535 435 L540 440 L545 435" fill="none" stroke="rgba(255,246,238,0.28)" stroke-width="1"/>
+  <rect x="410" y="424" width="260" height="17" rx="4" fill="#0b1512" opacity="0.94"/>
+  <text class="flow" x="540" y="436">In-process calls (Go library) · same-DB transactions</text>
+
+  <!-- section -->
+  <rect class="band" x="20" y="442" width="690" height="104" rx="10"/>
+  <rect x="20" y="448" width="3" height="92" rx="1.5" fill="#2dd48a"/>
+  <text class="lane" x="38" y="463">GFlow Engine</text>
+  <text class="lane-sub" x="38" y="480">Go library · Apache-2.0</text>
+  <text class="lane-sub" x="38" y="497">Process defs · State machine · Semantics</text>
+  <g>
+    <rect class="chip-hot" x="230" y="450" width="118" height="20" rx="6"/><text class="ct" x="289" y="464">Process defs / versions</text>
+    <rect class="chip-hot" x="354" y="450" width="126" height="20" rx="6"/><text class="ct" x="417" y="464">Instance / Task FSM</text>
+    <rect class="chip-hot" x="486" y="450" width="202" height="20" rx="6"/><text class="ct" x="587" y="464">Any / All / Vote / Sequential</text>
+    <rect class="chip" x="230" y="476" width="156" height="20" rx="6"/><text class="ct" x="308" y="490">Sign · Transfer · Delegate</text>
+    <rect class="chip" x="392" y="476" width="100" height="20" rx="6"/><text class="ct" x="442" y="490">Withdraw / Return</text>
+    <rect class="chip" x="498" y="476" width="110" height="20" rx="6"/><text class="ct" x="553" y="490">Row locks / Archive</text>
+    <rect class="chip" x="614" y="476" width="70" height="20" rx="6"/><text class="ct" x="649" y="490">DTO / Events</text>
+  </g>
+  <text class="note" x="230" y="526">Uninjected SPIs fall back to defaults / Noop · State/reason/action: machine codes</text>
+
+  <!-- section -->
+  <rect class="band" x="726" y="442" width="334" height="104" rx="10"/>
+  <rect x="726" y="448" width="3" height="92" rx="1.5" fill="#8fa89a"/>
+  <text class="lane" x="744" y="463">RuleGo Adapter</text>
+  <text class="lane-sub" x="744" y="480">Rule-chain DSL · Node driver</text>
+  <g>
+    <rect class="chip" x="744" y="490" width="88" height="20" rx="6"/><text class="cm" x="788" y="504">DSL chain</text>
+    <rect class="chip" x="838" y="490" width="106" height="20" rx="6"/><text class="ct" x="891" y="504">Pool per tenant</text>
+    <rect class="chip" x="950" y="490" width="86" height="20" rx="6"/><text class="cm" x="993" y="504">Node OnMsg</text>
+    <rect class="chip" x="744" y="514" width="112" height="20" rx="6"/><text class="cm" x="800" y="528">fork / join recovery</text>
+    <rect class="chip" x="862" y="514" width="82" height="20" rx="6"/><text class="ct" x="903" y="528">Node retry</text>
+    <rect class="chip" x="950" y="514" width="86" height="20" rx="6"/><text class="ct" x="993" y="528">9 node types</text>
+  </g>
+
+  <!-- section -->
+  <rect class="band" x="20" y="556" width="1040" height="36" rx="10"/>
+  <text class="lane" x="38" y="579" style="font-size:12px">Storage &amp; External</text>
+  <g>
+    <rect class="chip" x="158" y="563" width="420" height="22" rx="7"/><text class="ct" x="368" y="578">PostgreSQL / MySQL / DM8 · 7 wf_* tables + app tables + migration ledger</text>
+    <rect class="chip" x="584" y="563" width="96" height="22" rx="7"/><text class="ct" x="632" y="578">Redis (optional)</text>
+    <rect class="chip" x="686" y="563" width="152" height="22" rx="7"/><text class="ct" x="762" y="578">File storage local / OSS</text>
+    <rect class="chip" x="844" y="563" width="134" height="22" rx="7"/><text class="ct" x="911" y="578">LLM / IM services</text>
+  </g>
+
+  <!-- section -->
+  <text class="foot" x="540" y="608">Designers / approval app / org / notifications out of the box · single binary · active-active dual instances (row locks)</text>
+</svg>

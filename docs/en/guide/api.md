@@ -67,6 +67,8 @@ The complete path for external-system integration (choosing an authentication me
 
 > The `/detail` response of a live instance carries `upcoming` (upcoming approval node forecast), resolving future approvers with every configured approver type — including department heads (all `scope` values), direct managers, and multi-level chains. Entries that cannot resolve carry `unresolved` (`noAssignee` / `initiatorSelect`, etc.). The forecast is not a promise: transfers/add-signs and runtime conditions can change the actual path.
 
+> Instance and task responses include `endReason` as a compatibility text and a read-only derived machine code `endReasonCode` (e.g. `rejected` / `withdrawn` / `recalled` / `returned_void` / `force_completed`; legacy text is normalized by the server). Prefer `endReasonCode` for status decisions instead of parsing Chinese prefixes; no new database column is added.
+
 ## Tasks `/api/v1/workflow/tasks`
 
 | Method | Path | Description |

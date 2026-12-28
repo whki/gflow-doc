@@ -62,6 +62,21 @@ Go from shallow to deep, only as far as you need:
 | Write back to your business system after approval; start approvals from your own system; keep your own accounts or forms | REST API, webhooks, JWT trust, or an httpCall node — with a detailed [integration guide](/en/guide/integration/api-integration) | Backend developers |
 | Add entirely new business pages; rework the UI deeply; support another database | Change the source: four repositories, full source; five steps to add an endpoint, three to add a page | Your dev team |
 
+## Engine Extension Points
+
+The engine core contains no product-specific assumptions; GFlow Platform plugs in implementations through an extension-contract layer, and custom builds can replace them as needed:
+
+| Category | Extension points | Purpose |
+| --- | --- | --- |
+| Identity & org | `IdentityService` and optional extensions (tenant membership, tenant admin, active user checks, direct manager, first-level department manager, department-manager hierarchy) | Resolve approvers by role / department / manager / direct manager / multi-level chain |
+| Forms & attachments | `FormPolicy`, `AttachmentPolicy`, `FormSchemaResolver`, `AttachmentResolver` | Field permissions, fillable rules, numeric normalization, action switches, attachment policy and parsing |
+| Process & assignee | `ApproverResolver`, `AssigneeRedirectResolver`, `RuleChainExecutor` | Custom approver types, assign-time redirection, rule-chain / AI-agent bridging |
+| Infrastructure | `DialectProvider`, `Locker`, `IDGenerator`, `Stores` | Database dialects, distributed locks, IDs and DAO decoration |
+| Events & aspects | Task / CC event listeners, transactional event listeners, `ActionInterceptor`, timeout actions, suspend node types, node listeners | Notifications, audit, outbox, risk interception and custom node behavior |
+| i18n & observability | `MessageCatalog`, `LocaleProvider`, `Clock`, `MetricsListener` | Messages/locale/timezone, plus metrics for instance transactions, gates, pools and drives |
+
+Full signatures, call sites and in-transaction constraints live in `docs/extending.md` in the GFlow Engine repository. Uninjected extensions fall back to defaults or Noop without changing existing behavior.
+
 ## What the Delivery Contains
 
 - **All source code**: backend, engine, admin + mobile frontend, rule chain editor — four repositories
