@@ -14,7 +14,7 @@
 
 - **服务间 API 集成**：本页主线，认证、幂等、审批闭环、终态感知、排错、代码生成依次展开。
 - **免登直达**：IM 卡片免登与 SSO JWT 互信见[IM 工作通知与免登审批](/guide/features/im-notify)。
-- **身份源同步**：通用身份源（组织快照接口契约）同样见[IM 工作通知与免登审批](/guide/features/im-notify)末两节。
+- **身份源同步**：通用身份源（组织快照接口、角色同步、免登衔接）见[自有用户体系接入说明](/guide/integration/own-user-system)；契约细节另见[IM 工作通知与免登审批](/guide/features/im-notify)末两节。
 - 表单留在自己系统、发起时 iframe 嵌入：见[外部表单接入](/guide/features/external-form)。
 
 ## 认证：三选一

@@ -14,7 +14,7 @@ Embed GFlow approval capabilities into your own system: service-account authenti
 
 - **Server-to-server API**: the main line of this page — authentication, idempotency, the approval loop, terminal-state awareness, troubleshooting, and code generation in turn.
 - **Login-free deep link**: IM card login-free access and SSO JWT mutual trust are covered in [IM Work Notifications](/en/guide/features/im-notify).
-- **Directory sync**: the generic directory source (org-snapshot endpoint contract) is covered in the last two sections of the same [page](/en/guide/features/im-notify).
+- **Directory sync**: the generic directory source (org-snapshot endpoint, role sync, login-free wiring) is covered in [Own User System Integration](/en/guide/integration/own-user-system); contract details are in the last two sections of the [IM Work Notifications](/en/guide/features/im-notify) page.
 - Keeping forms in your own system with an iframe at initiation: see [External Forms](/en/guide/features/external-form).
 
 ## Authentication: Three Options

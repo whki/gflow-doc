@@ -233,7 +233,8 @@ Authorization: Bearer <token>
       "external_id": "u1",
       "name": "Alice",
       "mobile": "13800000001",
-      "department_ids": ["d10"]
+      "department_ids": ["d10"],
+      "role_codes": ["USER", "FINANCE_APPROVER"]
     },
     {
       "external_id": "u2",
@@ -253,10 +254,13 @@ Authorization: Bearer <token>
 | `mobile` | Phone number (optional); present numbers auto-bind matching gflow users, missing ones can be auto-provisioned |
 | `department_ids` | Departments the member belongs to (multiple allowed); **the first is the primary position**; empty = directly under the company root |
 | `manager_external_id` | Direct manager's user `external_id` (optional). Omitted/`null` leaves the current direct manager untouched; an empty string explicitly clears it; a non-empty value resolves through the binding and fills `users.manager_id` (unresolvable, self-reference, or cross-tenant clears it). Applies only to synced auto-provisioned accounts; local accounts matched by mobile are untouched |
+| `role_codes` | Role code list (optional). Omitted/`null` keeps the legacy behavior (zero-role synced accounts get the default role); an empty array clears the synced account's roles; a non-empty list is authoritative and replaces the roles as a whole. Codes match enabled tenant roles by `roles.code` exactly; unknown/disabled/protected (`SUPER_ADMIN`/`ADMIN`) codes are skipped without granting and counted as warnings; if none resolve, the default role is used. Applies only to synced auto-provisioned accounts; local accounts matched by mobile are never touched |
 
-On the "Generic directory source" card under "Your own systems", click Configure and enter the snapshot URL and access token; everything else matches the platform syncs — auto-provisioning and the default role for synced accounts are supported here too (default USER so a provisioned account can start approvals right away; "No role" turns it off; snapshot cap 16MB — oversized or failing responses fail the whole run and skip disabling, so existing users are never hurt by a glitch).
+**Role sync rules (optional)**: department-head / direct-manager approvals need no roles and no `role_codes` (once `leader_external_id` / `manager_external_id` are synced, just pick "Department head / Direct manager" in the process node); synced auto-provisioned accounts get the built-in "Regular user" role by default (start / todo / approve basics included). Only when a process uses a "by role" approver node or you need role-based permission isolation, create the matching roles in gflow's Role Management first (`code` identical to the snapshot, case-sensitive, trimmed and deduplicated) and configure their permissions there — the snapshot only syncs membership (user↔role), it never creates roles or changes role permissions. When `role_codes` is explicitly present, it is authoritative and replaces the synced account's (`generic_`-prefixed) roles as a whole; roles assigned manually to such accounts in gflow are overwritten on the next sync. When omitted/`null`, the "Default role for synced accounts" applies as before; unmatched codes are counted as "unmatched roles" and logged. A snapshot token holder can assign any non-protected tenant role to synced accounts (equivalent to a tenant admin) — keep the token safe.
 
-Bindings created by this sync are immediately usable by **JWT mutual trust** login (next section) — no manual binding import needed.
+On the "Generic directory source" card under "Your own systems", click Configure and enter the snapshot URL and access token; everything else matches the platform syncs — auto-provisioning and the default role for synced accounts are supported here too (default USER so a provisioned account can start approvals right away; "No role" turns it off; **the default role only applies when the snapshot does not return `role_codes` or none of its codes resolve**; snapshot cap 16MB — oversized or failing responses fail the whole run and skip disabling, so existing users are never hurt by a glitch).
+
+Bindings created by this sync are immediately usable by **JWT mutual trust** login (next section) — no manual binding import needed. For the full onboarding steps, role sync semantics, and FAQ, see [Own User System Integration](/en/guide/integration/own-user-system).
 
 ## Issue logins from your own system (optional)
 

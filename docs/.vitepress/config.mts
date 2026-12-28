@@ -35,6 +35,7 @@ export default withMermaid(defineConfig({
               { text: '智能体（AI 审批）', link: '/guide/features/ai-approval' },
               { text: '自动化编排', link: '/guide/features/automation' },
               { text: 'IM 工作通知', link: '/guide/features/im-notify' },
+              { text: '自有用户体系接入', link: '/guide/integration/own-user-system' },
               { text: '节点类型', link: '/guide/features/nodes' },
               { text: '流程 DSL', link: '/guide/dsl' },
               { text: 'REST API', link: '/guide/api' },
@@ -101,6 +102,7 @@ export default withMermaid(defineConfig({
               text: '集成对接',
               items: [
                 { text: '外部系统对接指南', link: '/guide/integration/api-integration' },
+                { text: '自有用户体系接入说明', link: '/guide/integration/own-user-system' },
               ]
             }
           ],
@@ -194,6 +196,7 @@ export default withMermaid(defineConfig({
               { text: 'AI Agent (AI Approval)', link: '/en/guide/features/ai-approval' },
               { text: 'Automation', link: '/en/guide/features/automation' },
               { text: 'IM Work Notifications', link: '/en/guide/features/im-notify' },
+              { text: 'Own User System Integration', link: '/en/guide/integration/own-user-system' },
               { text: 'Node Types', link: '/en/guide/features/nodes' },
               { text: 'Process DSL', link: '/en/guide/dsl' },
               { text: 'REST API', link: '/en/guide/api' },
@@ -260,6 +263,7 @@ export default withMermaid(defineConfig({
               text: 'Integration',
               items: [
                 { text: 'External System Integration', link: '/en/guide/integration/api-integration' },
+                { text: 'Own User System Integration', link: '/en/guide/integration/own-user-system' },
               ]
             }
           ],
