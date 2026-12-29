@@ -99,7 +99,26 @@ Content-Type: application/json
 { "ticket": "...", "entryUrl": "http://<host>:8081/m/entry?ticket=...&target=<可选实例ID>", "expiresAt": "..." }
 ```
 
-把 `entryUrl` 用于 302 跳转或 `<iframe src>` 即可，用户免登录看到对应审批页/待办列表。
+`entryUrl` 是普通的免登入口链接，**不强制 iframe 嵌套**：当前页 302 跳转、`window.location` / `window.open` 新窗口打开、或 `<iframe src>` 嵌入三种方式都走同一套免登流程，按需选择即可。移动设备自动落移动版，桌面端自动跳桌面版；`target` 传实例 ID 直达审批详情，留空进待办列表。入口链接一次性有效（10 分钟），请在用户点击 / 加载前即时签发。
+
+```mermaid
+sequenceDiagram
+    participant U as 用户浏览器
+    participant CRM as 你方系统后端（持 RS256 私钥）
+    participant GF as GFlow
+    U->>CRM: 在你方系统已登录，点「去审批 / 我的待办」
+    CRM->>CRM: 为该用户签 JWT（sub=external_id, aud=gflow, exp≤5min）
+    CRM->>GF: POST /api/v1/auth/exchange/trusted external_jwt
+    GF->>GF: 公钥验签 → 绑定定位用户
+    GF-->>CRM: 该用户 token（data.token）
+    CRM->>GF: POST /api/v1/auth/tickets（Bearer 用户 token，target 可选）
+    GF-->>CRM: ticket + entryUrl + expiresAt
+    CRM-->>U: 302 / 新窗口打开 或 iframe src=entryUrl
+    U->>GF: 打开 /m/entry?ticket=...
+    GF->>GF: 一次性消费票据 → 建立登录态
+    GF-->>U: 审批详情（target）或待办列表，移动 / 桌面自动分流
+    U->>GF: 在该页面完成审批
+```
 
 > 参考实现（Java 目录快照服务端样例 + 签发短票 + 换票 + 发起 + 审批闭环 + Webhook 验签）：见产品仓库 `examples/java-demo`。
 

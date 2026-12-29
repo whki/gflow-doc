@@ -99,7 +99,26 @@ The response matches the login response; `data.token` is that user's GFlow sessi
 { "ticket": "...", "entryUrl": "http://<host>:8081/m/entry?ticket=...&target=<optional instance ID>", "expiresAt": "..." }
 ```
 
-Use `entryUrl` for a 302 redirect or `<iframe src>`; the user sees the matching approval page / todo list without signing in.
+`entryUrl` is a plain login-free entry link and **iframe embedding is not required**: a 302 redirect in the current page, `window.location` / `window.open` in a new tab or window, and `<iframe src>` all use the same login-free flow — pick whichever fits. Mobile devices land on the mobile app and desktop lands on the desktop page automatically; pass `target` (instance ID) to open an approval detail directly, or leave it empty for the todo list. The entry link is single-use and valid for 10 minutes — issue it right before the user clicks / loads it.
+
+```mermaid
+sequenceDiagram
+    participant U as User browser
+    participant CRM as Your backend (RS256 private key)
+    participant GF as GFlow
+    U->>CRM: Already signed in to your system, clicks "Approvals / My todos"
+    CRM->>CRM: Sign a JWT for the user (sub=external_id, aud=gflow, exp≤5min)
+    CRM->>GF: POST /api/v1/auth/exchange/trusted external_jwt
+    GF->>GF: Verify signature -> resolve user via binding
+    GF-->>CRM: User token (data.token)
+    CRM->>GF: POST /api/v1/auth/tickets (Bearer user token, optional target)
+    GF-->>CRM: ticket + entryUrl + expiresAt
+    CRM-->>U: 302 / open in new window, or iframe src=entryUrl
+    U->>GF: Open /m/entry?ticket=...
+    GF->>GF: Consume one-time ticket -> establish session
+    GF-->>U: Approval detail (target) or todo list, auto-routed by device
+    U->>GF: Approve or reject on the page
+```
 
 > Reference implementation (Java directory snapshot server sample + JWT signing + trusted exchange + start + approval loop + webhook verification): see `examples/java-demo` in the product repo.
 
