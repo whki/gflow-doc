@@ -10,7 +10,7 @@ const { isEn, link } = useI18n()
 const T = computed(() =>
   isEn.value
     ? {
-        announce: 'GFlow v1.5.0 released — return to initiator · approver dedup · DM8 database support',
+        announce: 'GFlow v1.6.0 released — process statistics · stronger timeout reminders · mobile parity',
         titleA: 'AI pre-screens · Humans approve ·',
         titleB: 'automation follows.',
         subtitle: 'GFlow Workflow Platform',
@@ -39,7 +39,7 @@ const T = computed(() =>
         rowAfterV: '✓ Leave ledger updated · ✉ Notifications sent · 0.8s',
       }
     : {
-        announce: 'GFlow v1.5.0 发布：退回发起人 · 审批人去重 · 达梦数据库适配',
+        announce: 'GFlow v1.6.0 发布：流程统计 · 限时提醒增强 · 移动端补齐',
         titleA: 'AI 先审 · 人再签 ·',
         titleB: '签完自动办。',
         subtitle: 'GFlow 极风工作流平台',

@@ -3,15 +3,15 @@ layout: page
 sidebar: false
 aside: false
 notice:
-  version: v1.5.0
-  date: 2026-12-20
-  title: GFlow v1.5.0 Released
+  version: v1.6.0
+  date: 2026-12-30
+  title: GFlow v1.6.0 Released
   items:
-    - Return to initiator: a rejection (or AI refusal) can send the request back to the initiator — revise and resubmit or abandon, on desktop and mobile
-    - Approver dedup: when the same approver shows up again, it auto-passes (per-process switch, off by default)
-    - Process definition drafts: changes to published processes can be saved as drafts and take effect only on publish
-    - Dameng DM8 database support: PostgreSQL / MySQL / DM8 ready out of the box
-    - Experience upgrades: upcoming approval nodes visible ahead of time; form designer gains external data sources and input autocomplete
+    - Process statistics: initiation volume, completion rate, rejection rate, average completion time, trends and approver breakdown in one place
+    - Stronger timeout reminders: warnings before the deadline, daily reminders at a fixed time, repeated reminders at an interval
+    - Mobile catches up: dictionary and API data sources in forms, plus return, reduce-sign, comment, wake, proxy approval and resubmit
+    - Drafts can be edited again and withdrawn requests nobody has handled can be deleted; done and CC lists support time filters
+    - Experience upgrades: the approval timeline marks add-sign and approval mode, "delegate" is renamed "collaborate", lists load faster
   link: /en/changelog
   linkText: Full changelog
 ---

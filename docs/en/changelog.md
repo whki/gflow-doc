@@ -1,5 +1,63 @@
 # Changelog
 
+## v1.6.0 · 2026-12-30
+
+### GFlow Platform (Commercial Edition)
+
+#### New Features
+
+- New process statistics page: initiation volume, completion rate, rejection rate and average completion time at a glance, with daily / weekly / monthly trends and breakdowns by process, approver and stuck node
+- Stronger timeout reminders: nodes support warnings before the deadline, daily reminders at a fixed time and repeated reminders at an interval, configured in the designer
+- Done and CC lists support time filters and infinite scroll
+- Drafts can be edited again; withdrawn requests that nobody has handled yet can be deleted, on desktop and mobile
+- Mobile catches up: forms support dictionary and API data sources, with return, reduce-sign, comment, wake, proxy approval, resubmit and more approval actions
+- The approval timeline marks add-sign and approval mode (e.g. "Countersign · 3"), and system comments for forced reassignment and proxy approval show the operator's name
+- Directory role sync supports snapshots and counts, with results and onboarding guidance shown on the integration page
+- New security boundary settings via `workflow.security`: EL safe mode and a node-type allowlist
+
+#### Improvements
+
+- Process instance lists and personal task lists (to-do / done) query faster, and paging no longer slows down on large data sets
+- "This week" in approval statistics now starts on Monday; container and process default time zone unified to UTC+8
+- "Delegate" is renamed "collaborate", and reduce-sign only removes signatures you added yourself
+- Handover and return summary notifications are split by direction and no longer replace each other
+
+#### Fixes
+
+- Notifications and unread to-do cards stay in sync after withdraw, unclaim, transfer and reduce-sign — no more missed notifications or stale cards
+- Approval buttons and form editability follow actual permissions in scenarios like initiator-also-approver; designer save / publish validation completed
+- Countersign / votesign summary tasks can no longer be reassigned or unassigned; malformed variables on transfer / reassign are rejected, and a corrupted countersign parent variable rolls back instead of being silently wiped
+- Roles granted only a single admin action no longer get a 403 after the route lets them through on proxy approval, reassignment and similar endpoints; account, role audit and menu validation hardened
+- The user-department endpoint rejects rewriting another tenant's department links; mobile attachment auth, read-only form async option race, permission bits and return checks fixed
+- Process statistics "completed" definition unified; countersign headcount in the approval timeline fixed; temp files from AI image recognition are cleaned up automatically on object-storage deployments
+
+#### Upgrade Notes
+
+- This release adds several list and statistics indexes; on PostgreSQL / Dameng with large existing data sets, upgrade in a low-traffic window
+- Custom roles granted only single admin actions (proxy approval, reassign, assign, etc.) need `workflow:instance:view` added
+- Form and attachment permission checks are now handled by host policies by default; if anything goes wrong, set `workflow.form_policy_mode: compat` to roll back
+- Upgrade the platform together with Engine v1.6.0 and the frontend
+
+### GFlow Engine (Open-Source Engine)
+
+#### New Features
+
+- New wait node (waitTask): the flow parks on a node until woken by an external signal
+- Node timeouts support warnings before the deadline, daily reminders at a fixed time and repeated reminders
+- Process-level statistics APIs (overview / trend / breakdown) and cursor pagination for done lists
+- Security boundary: EL capability switch (compat / safe) and node-type allowlist, enforced the same way at deploy time and runtime
+- Form and attachment policies can be taken over by the host through SPI, in compat / shadow / spi modes
+- New extension points: action interceptors, node listeners, in-transaction event listeners, assignment redirect, storage injection, runtime metrics listener and more
+- New i18n extension interfaces for clock and message catalog; AI nodes support language configuration and a prompt catalog
+- Errors carry machine-readable codes and end reasons derive a code on the read side; business limits and defaults are externally configurable
+
+#### Fixes
+
+- Approval concurrency boundaries hardened: claim reassign, recall withdraw, signal concurrency, subprocess self-approval
+- Process instance list query performance improved; instance archiving no longer cancelled with the request
+- Process statistics "completed" definition unified to approved-only; in-flight instances include running and suspended
+- Reserved variable keys unified, draft activation strips them too; countersign parent task duration fixed
+
 ## v1.5.3 · 2026-12-25
 
 ### GFlow Platform (Commercial Edition)
