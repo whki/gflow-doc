@@ -54,7 +54,7 @@ Where to enter the public key (the "SSO JWT Trust" card) and binding precedence 
 
 The recommended way to integrate server to server: one key, one service identity — no shared passwords, and each key can be disabled independently.
 
-**Create**: System → Integration Configuration → API-Key → Create (Webhook and API-Key are two platform-level sections of the "Integration Configuration" page, visible to system administrators only). Fill in a name and bind a service user; on success the full `gk_`-prefixed key is returned — **the plaintext is shown exactly once**, so store it in your secret manager immediately (the list page only shows the prefix, the bound user, and the enabled state from then on).
+**Create**: System → Integration Configuration → API-Key → Create (Webhook and API-Key are two sections of the "Integration Configuration" page, isolated per tenant; both tenant admins and platform admins manage their own tenant's endpoints and credentials). Fill in a name and bind a service user; on success the full `gk_`-prefixed key is returned — **the plaintext is shown exactly once**, so store it in your secret manager immediately (the list page only shows the prefix, the bound user, and the enabled state from then on).
 
 **Exchange for a token**:
 
@@ -77,7 +77,7 @@ curl -X POST http://localhost:8080/api/v1/auth/exchange/api-key \
 
 **Security semantics**: the key plaintext is never stored (only its hash); repeated wrong keys trigger a lockout (brute-force protection); a key can be disabled or deleted at any time, and exchanging fails immediately once the bound user is disabled.
 
-**Management API** (permissions `system:config:list` / `system:config:edit`):
+**Management API** (either `system:config:list/edit` or `system:integration:config:list/edit`):
 
 | Method | Path | Description |
 | --- | --- | --- |
@@ -196,7 +196,7 @@ The boundaries: a webhook reports an "instance-level terminal fact" (event-orien
 
 ### Webhook Subscription
 
-**Configure**: System → Integration Configuration → Webhook → Add (a platform-level section of the "Integration Configuration" page, visible to system administrators only). Each endpoint is configured independently: name, callback URL, signing secret, subscribed event set (checkboxes), and on/off switch.
+**Configure**: System → Integration Configuration → Webhook → Add (a section of the "Integration Configuration" page, isolated per tenant; both tenant admins and platform admins can manage it). Each endpoint is configured independently: name, callback URL, signing secret, subscribed event set (checkboxes), and on/off switch.
 
 **Event set**:
 
@@ -262,7 +262,7 @@ if not constant_time_eq(expected, headers["X-GFlow-Signature"]):
 - The response code and failure reason of every attempt are kept in the delivery log; failed rows that exhausted their retries can be redelivered by hand from "Delivery Records" on the management page, with the original payload;
 - Callback URLs must be `http` / `https` addresses that resolve to public IPs (loopback, private-network addresses, and domains resolving to private networks are rejected), and the actual connected IP is checked again at dial time.
 
-**Management API** (permissions `system:config:list` / `system:config:edit`):
+**Management API** (either `system:config:list/edit` or `system:integration:config:list/edit`):
 
 | Method | Path | Description |
 | --- | --- | --- |

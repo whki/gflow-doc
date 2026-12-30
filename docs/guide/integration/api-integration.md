@@ -54,7 +54,7 @@ curl -X POST http://localhost:8080/api/v1/auth/login \
 
 服务间集成的推荐方式：一个 key 一个服务身份，不共享密码、可独立停用。
 
-**创建**：系统管理 → 集成配置 → API-Key → 创建（Webhook 与 API-Key 是「集成配置」页内的两个平台级区块，仅系统管理员可见）。填名称、绑定一个服务用户，创建成功返回 `gk_` 前缀的完整 key——**明文只显示这一次**，请立即存入你的密钥管理（列表页此后只展示前缀、绑定用户与启停状态）。
+**创建**：系统管理 → 集成配置 → API-Key → 创建（Webhook 与 API-Key 是「集成配置」页内的两个区块，按租户隔离，租户管理员与平台管理员均可管理本租户的端点与凭证）。填名称、绑定一个服务用户，创建成功返回 `gk_` 前缀的完整 key——**明文只显示这一次**，请立即存入你的密钥管理（列表页此后只展示前缀、绑定用户与启停状态）。
 
 **换发 token**：
 
@@ -77,7 +77,7 @@ curl -X POST http://localhost:8080/api/v1/auth/exchange/api-key \
 
 **安全语义**：key 明文不落库（只存哈希）；连续错误的 key 会被锁定（防爆破）；key 可随时停用或删除，绑定用户被停用时换发立即失败。
 
-**管理 API**（权限 `system:config:list` / `system:config:edit`）：
+**管理 API**（权限 `system:config:list/edit` 或 `system:integration:config:list/edit` 任一）：
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
@@ -196,7 +196,7 @@ curl -H "Authorization: Bearer $TOKEN" \
 
 ### Webhook 订阅
 
-**配置**：系统管理 → 集成配置 → Webhook → 添加（「集成配置」页内的平台级区块，仅系统管理员可见）。每个端点独立配置：名称、回调 URL、签名 secret、订阅事件集（勾选）、启停。
+**配置**：系统管理 → 集成配置 → Webhook → 添加（「集成配置」页内的区块，按租户隔离，租户管理员与平台管理员均可管理）。每个端点独立配置：名称、回调 URL、签名 secret、订阅事件集（勾选）、启停。
 
 **事件集**：
 
@@ -262,7 +262,7 @@ if not constant_time_eq(expected, headers["X-GFlow-Signature"]):
 - 每次投递的对端响应码与失败原因留存在投递日志中，重试耗尽的失败行可在管理页「投递记录」按原文手动重发；
 - 回调 URL 仅接受 `http` / `https` 且解析到公网 IP 的地址（环回、内网地址与解析到内网的域名会被拒绝），拨号时还会按实际连接 IP 二次校验。
 
-**管理 API**（权限 `system:config:list` / `system:config:edit`）：
+**管理 API**（权限 `system:config:list/edit` 或 `system:integration:config:list/edit` 任一）：
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
