@@ -17,7 +17,7 @@ const T = computed(() =>
         slides: [
           { src: '/images/screens/d-dashboard.webp', title: 'Workbench', desc: 'Today’s pending tasks, recent activity and quick actions at a glance' },
           { src: '/images/screens/d-todo.webp', title: 'Approval Inbox', desc: 'Inbox-style to-do list: summary cards, batch actions, keyboard navigation' },
-          { src: '/images/screens/d-detail.webp', title: 'Approval Detail', desc: 'Form, flow canvas and timeline — with every upcoming approver predicted' },
+          { src: '/images/screens/d-detail.webp', title: 'Approval Detail', desc: 'Form, approval timeline and attachments in one view — every approver and comment on record' },
           { src: '/images/screens/d-create.webp', title: 'New Request', desc: 'Pick a template, fill the form, submit — done in one minute' },
           { src: '/images/screens/d-designer.webp', title: 'Process Designer', desc: 'Tree-style designer: approvers, approval mode and fallback rules in one drawer' },
           { src: '/images/screens/d-formdesigner.webp', title: 'Form Designer', desc: 'Drag-and-drop fields with field-level permissions' },
@@ -42,9 +42,9 @@ const T = computed(() =>
         slides: [
           { src: '/images/screens/d-dashboard.webp', title: '工作台', desc: '今日待办、最近活动、快捷操作，一屏掌握' },
           { src: '/images/screens/d-todo.webp', title: '审批中心 · 待办', desc: '收件箱式待办：摘要卡、批量操作、键盘流式处理' },
-          { src: '/images/screens/d-detail.webp', title: '审批详情', desc: '表单、流程画布、时间线，后续每个环节谁来审一目了然' },
+          { src: '/images/screens/d-detail.webp', title: '审批详情', desc: '表单、审批时间线、附件一屏尽览，每一任办理人与审批意见全程留痕' },
           { src: '/images/screens/d-create.webp', title: '发起申请', desc: '选模板、填表单、提交，一分钟发起' },
-          { src: '/images/screens/d-designer.webp', title: '流程设计器', desc: '树形设计器：审批人、审批方式、驳回规则集中一处配置' },
+          { src: '/images/screens/d-designer.webp', title: '流程设计器', desc: '树形设计器：审批人、审批方式、审批人为空兜底集中一处配置' },
           { src: '/images/screens/d-formdesigner.webp', title: '表单设计器', desc: '拖拽字段搭建表单，支持字段级权限' },
         ],
         phones: [
