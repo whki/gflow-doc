@@ -41,7 +41,7 @@ Only Feishu: finish this section → [enter credentials in GFlow](#enter-credent
 
 1. Sign in at [open.feishu.cn](https://open.feishu.cn), open the developer console → create a custom enterprise app; collect **App ID, App Secret** on the "Credentials & basic info" page.
 2. App capabilities → Add capability → add the **bot** (messaging fails with 230006 without it).
-3. In "Permission management", search and enable (four of the five contact scopes are required — "Get user basic info" only matters when auto-provisioning is on; Feishu enforces field-level permissions **silently — it returns the response without the field instead of raising an error**, so "sync succeeded" is not the same as "synced correctly"):
+3. In "Permission management", search and enable (four of the five contact scopes are required — "Get user basic info" only matters when auto-provisioning is on):
 
 | Permission (official name) | Used for | Symptom when missing |
 | --- | --- | --- |
@@ -243,7 +243,7 @@ When several tenants configure the same platform, the login link needs the enter
 | Symptom | Cause & fix |
 | --- | --- |
 | Switching platforms (e.g. DingTalk → Feishu) | Click "Switch to this platform" on the target platform's card, enter credentials and save; after confirming, the previous platform is disabled automatically and a sync starts on the new platform at once ("Sync now" re-runs it if needed): accounts auto-provisioned by the previous platform are taken over (login names unchanged) and members with matching mobile numbers bind directly — no need to recreate people. Once everyone has synced, purge the previous platform from its own card; taken-over accounts are never disabled |
-| Feishu sync succeeds but 0 departments / empty names | Feishu enforces field-level permissions silently: 0 departments means `contact:department.organize:readonly` is missing, empty names mean `contact:user.base:readonly` is missing — enable them, publish a version and retry |
+| Feishu sync succeeds but 0 departments / empty names | 0 departments means `contact:department.organize:readonly` is missing, empty names mean `contact:user.base:readonly` is missing — enable them, publish a version and retry |
 | Sync succeeds but "unmatched" equals everyone | Mobile-number permission not granted (DingTalk "employee mobile number" / Feishu "user phone number") — the platform returns no numbers |
 | The card shows "N permissions pending" after a sync | Field-level permission gaps on the platform (no name / mobile returned, department missing its name or parent): open the tag for the missing permissions' names, codes and where to enable them — grant them (publish a version on Feishu / DingTalk) and click "Re-sync" |
 | WeCom syncs 0 people / messages report invaliduser | WeCom app visible range not set to everyone |
