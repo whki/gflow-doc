@@ -70,11 +70,41 @@ The same form renders a different view at each node:
 { "amount": "r", "reason": "w", "salary": "h" }
 ```
 
-`r` read-only, `w` editable, `h` hidden. The approval detail page renders the form according to the current node's permissions. When a node configures a field-permission table, fields not listed in it are treated as read-only (default read-only); with no table configured there is no restriction.
+`r` read-only, `w` editable, `h` hidden. The approval detail page renders the form according to the current node's permissions. When an approval node configures a field-permission table, fields not listed in it are treated as read-only (default read-only); with no table configured there is no restriction — a field the approver should fill must be set to "editable" explicitly at that node.
 
-### Approver-only fields
+### Initiator Node Form Permissions
 
-The field property panel can set "Who fills this in" to **approver only**: the field cannot be filled at initiation or return-resubmission (on the optional-initiation page it shows read-only with an empty value rendered as "To be filled by the approver", or can be hidden entirely), while approval nodes keep it editable by default — and it can still be switched to read-only / hidden per node in the node's "Form permissions". Initiation, resubmission, and the variable APIs are all enforced server-side (filtered or rejected); template-referenced forms get the same treatment.
+The initiator node (the start of the process) has a "Form permissions" tab in its configuration drawer, controlling per field what the initiator can fill and see on the initiation page, in drafts, on return-resubmission and in the detail view. Every field defaults to "editable", so only the restricted ones need changing; the table is grouped by the field's container (card / tab / grid column / detail sub-form) with one-click "whole group" actions, plus a top-level "make all editable" button.
+
+| Initiator node | Initiation page | Return-resubmit page | Initiator detail / print | Submitted value |
+|---|---|---|---|---|
+| Editable (default) | can fill | can edit | visible | kept |
+| Read-only | not shown | shown read-only once the approver has filled it; not shown while empty | visible | stripped |
+| Hidden | not shown | not shown | not visible | stripped |
+
+- **Read-only** = the initiator cannot fill it, but sees what the approver filled; **hidden** = the initiator never sees it (confidential fields). Once configured, the node card shows an "N fields the initiator cannot fill" summary.
+- **Whole containers hide**: when every field inside a card, grid column or tab is invisible to the current viewer, the whole container is not rendered — no title, no empty column. Desktop, mobile and print behave the same.
+- **Approval nodes**: they default to read-only and need "editable" set explicitly. Fields set read-only / hidden at the initiator node carry an "initiator cannot fill" hint in the approval node's table.
+- **Enforced server-side**: initiation, drafts, return-resubmission and external API starts all strip read-only / hidden field values, and the variable APIs reject writes. Automation writes and subprocess writeback are not restricted, and subprocess start / writeback values are not stripped.
+- **Publish hint**: if a field the initiator cannot fill is not set to "editable" on any approval node, publishing shows a dialog listing those fields — they can only be written by automation, subprocesses or APIs. You can still continue publishing.
+
+Nine combinations of initiator × approval settings:
+
+| Initiator node | Approval node | Who fills | Approver to-do | Initiator detail | Typical use |
+|---|---|---|---|---|---|
+| Editable | Editable | initiator fills, approver may revise | editable | visible (approver's revised value) | approvers may correct what the initiator entered |
+| Editable | Read-only | initiator | read-only | visible | the ordinary case: approvers look, don't touch |
+| Editable | Hidden | initiator | not visible | visible | initiator fills, this approval level doesn't need to see it |
+| Read-only | Editable | approver | editable | visible | most common: approval comments, scores, approved amounts |
+| Read-only | Read-only | system | read-only | visible | filled by automation / a parent process writing back |
+| Read-only | Hidden | system | not visible | visible | same as above |
+| Hidden | Editable | approver | editable | not visible | confidential fields: salary changes, background checks |
+| Hidden | Read-only | system | read-only | not visible | approvers can see it, the initiator cannot |
+| Hidden | Hidden | system | not visible | not visible | only later nodes or statistics can see it |
+
+Example: expense reimbursement — "Payment voucher" and "Remarks" in the "Teller payment voucher" card are read-only at the initiator node and editable at the teller node: the whole card is hidden on the initiation page, visible and editable in the teller's to-do, and the initiator sees the voucher in the detail once payment is made. Set to "hidden", the initiator never sees it.
+
+> The "globally hidden / globally read-only" switches in the field property panel apply to everyone in every stage and override node permissions — marking the field "editable" at a node will not make it appear. To let a stage fill the field, remove the global setting in the form designer first; to restrict only the initiator, use the initiator node's form permissions.
 
 ## Publishing and Versioning
 
