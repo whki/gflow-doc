@@ -4,24 +4,7 @@
 Stop chasing approvers. To-dos, CCs and reminders are pushed in real time to DingTalk, WeCom and Feishu work notifications — tap the card, land on the approval form without signing in, approve on your phone, and the workflow moves on.
 </div>
 
-## What problem it solves
-
-Approval systems rarely die from missing features — they die because **approvals sit inside the system while people don't**. To-dos pile up unseen, requests stall for a day in someone's queue, finance chases, submitters wait, and someone ends up forwarding screenshots in a group chat.
-
-| Common pitfall | How GFlow handles it |
-| --- | --- |
-| To-dos live only inside the system; no ping, no action | Approval events are pushed as **work notifications** straight to the assignee's DingTalk / WeCom / Feishu |
-| Tapping a notification still demands a login, worse on mobile | The card link **lands on the form without signing in** — silent in-app login for DingTalk / WeCom containers |
-| Group-bot broadcasting puts approval links in a group — first tap wins, and nobody can tell who acted | Messages are **targeted to one person**; links carry a one-time ticket that dies when forwarded, and every action is taken inside the system with a full audit trail |
-| IM accounts and system accounts are two worlds, kept in sync by hand | **Directory sync** pulls the org tree automatically and binds members by mobile number; leavers are disabled automatically, re-running sync re-binds fixed records |
-| Three platforms, three protocols, three sets of credentials and rate-limit traps | One **admin page** for all credentials, effective immediately; built-in retries and rate limiting |
-| Messages vanish into the void — did anyone get it? | Every outbound message has a **delivery record** (sent / failed / skipped); failures retry automatically with the platform error surfaced |
-
-## Keep the habits, keep the data
-
-- **Zero learning curve for employees**: the approval entry lives inside DingTalk / WeCom / Feishu — no new app, no new password, no training. The notification arrives, they tap, they act. Work as usual.
-- **Data stays on your servers**: gflow is a self-hosted system — forms, attachments and audit trails never leave your machines. IM is just the doorbell: messages carry only the title and an action link; business details stay inside by default.
-- **No IM lock-in**: one configuration model for all three platforms. Switch from DingTalk to Feishu tomorrow and your workflows and documents stay untouched.
+> **Only configuring one platform?** Jump straight to its section: **[Feishu](#feishu-setup)** · **[DingTalk](#dingtalk-setup)** · **[WeCom](#wecom-setup)**. Each platform section is self-contained (scopes, credential fields, QR callback); afterwards continue with [enter credentials in GFlow](#enter-credentials-in-gflow-all-platforms) (the same for all three). If you don't sign in with your own system, the [generic directory source](#connect-your-own-system-generic-directory-source-optional) and [OAuth2 login](#sign-in-with-your-own-system-oauth2-optional) can be skipped entirely.
 
 ## Capability matrix
 
@@ -33,7 +16,7 @@ Approval systems rarely die from missing features — they die because **approva
 | Desktop QR-code login | ✅ (callback must be a domain, not an IP) | ✅ (ICP-filed trusted domain) | ✅ (redirect URLs, IPs fine) |
 | Per-tenant credentials | ✅ | ✅ | ✅ |
 
-Only **one IM platform is active at a time** (pick one of three, switch anytime — enabling a new platform automatically disables the current one and keeps its data); the two items under "Your own systems" enable independently. With no channel configured, outbound delivery stays off and in-app notifications are unaffected.
+Only **one IM platform is active at a time** (pick one of three, switch anytime — enabling a new platform automatically disables the current one and keeps its data); the two items under "Your own systems" enable independently. With no channel configured, outbound delivery stays off and in-app notifications are unaffected. DingTalk or Feishu is the quickest start (about 5–8 minutes each, no domain needed); WeCom messaging is just as easy, but its in-card login-free access needs an ICP-filed domain — configure WeCom last if you go that far.
 
 ## How it works
 
@@ -49,39 +32,12 @@ flowchart LR
 - **Targeted to a person**: each notification is delivered individually to the recipient's bound identity (DingTalk userid / WeCom userid / Feishu open_id). Unbound recipients are skipped on that channel; in-app notifications are unaffected.
 - **Link safety**: the embedded ticket is bound to the recipient, single-use, valid for 7 days — forwarded links simply don't open.
 - **Restrained content**: only the title and the action link go into the IM. Business details (amounts, reasons) stay out by default and can be opted in.
+- **Data stays on your servers**: forms, attachments and audit trails never leave your machines. IM is just the doorbell — messages carry only the title and an action link; business details stay inside by default.
+- **No IM lock-in**: one configuration model for all three platforms. Switch from DingTalk to Feishu tomorrow and your workflows and documents stay untouched.
 
-## Enable it in three steps
+## Feishu setup
 
-DingTalk or Feishu is the quickest start (about 5–8 minutes each, no domain needed); WeCom messaging is just as easy, but its in-card login-free access needs an ICP-filed domain — configure WeCom last if you go that far.
-
-### Step 1: create the enterprise app and grant permissions
-
-#### DingTalk (about 5 minutes)
-
-1. Sign in to the DingTalk developer console [open-dev.dingtalk.com](https://open-dev.dingtalk.com) → App development → Internal development → Create app.
-2. On the "Credentials & basic info" page, collect **AppKey, AppSecret, AgentId**; CorpID sits under "Enterprise info" in the top-right corner (it is not the AppKey).
-3. In "Permission management", search and enable:
-
-| Permission (official name) | Used for |
-| --- | --- |
-| Address book department info read | department sync |
-| Address book department member read | member sync |
-| Member info read | member details |
-| **Employee mobile number** | returns mobile numbers — without it nobody can auto-bind |
-| Personal identity info | account binding |
-
-4. Work notifications and in-container login are **enabled by default** for internal enterprise apps — nothing to apply for.
-
-#### WeCom (about 8 minutes)
-
-1. Sign in to the WeCom admin console [work.weixin.qq.com](https://work.weixin.qq.com) → App management → Self-built → Create app; collect **AgentId** and the app **Secret** (viewing it sends the value to the WeCom mobile app).
-2. My company → Enterprise info → copy the **enterprise ID** (CorpID).
-3. Set the app's **visible range to everyone**: directory reads and messaging are both bounded by it — an unopened range is the most common cause of "0 people synced / messages not delivered".
-4. Permissions: self-built apps are callable by default, **no per-scope grants needed**; leave gflow's "directory Secret" empty (that Secret mandates a trusted IP and only adds a failure point).
-5. Trusted IP: if API calls fail with 60020, add the gflow server's outbound IP to the app's "trusted IP" list (the entry unlocks after a receive-message URL or trusted domain is configured).
-6. In-card login-free access (optional): set a trusted domain under "Web authorization & JS-SDK" — the domain must be **ICP-filed** and pass ownership verification (upload the verification file to the domain root); IP addresses and intranet hosts won't work. Skip it if you have no filed domain — messaging is unaffected and links fall back to password login.
-
-#### Feishu (about 8 minutes)
+Only Feishu: finish this section → [enter credentials in GFlow](#enter-credentials-in-gflow-all-platforms) → [directory sync](#directory-sync-and-auto-binding-all-platforms). No domain needed.
 
 1. Sign in at [open.feishu.cn](https://open.feishu.cn), open the developer console → create a custom enterprise app; collect **App ID, App Secret** on the "Credentials & basic info" page.
 2. App capabilities → Add capability → add the **bot** (messaging fails with 230006 without it).
@@ -96,9 +52,47 @@ DingTalk or Feishu is the quickest start (about 5–8 minutes each, no domain ne
 | **Get user phone number `contact:user.phone:readonly`** | returns mobile numbers — without it nobody can auto-bind | everybody "unmatched" |
 | Get & send single/group messages `im:message` | bot message cards | messaging fails |
 
-4. On the same page set **Contact permission scope** to **all members** (GFlow walks the tree from the root department and fails on the root when the scope is narrower). App release → Availability → set to **all employees**, then Version management → create a version and apply to publish (self-built apps are approved by your own enterprise admins — usually the creator). **Without publishing, permissions and availability do not apply to employees** (errors 230013 / 40004). The delivery package ships a dedicated *Feishu / DingTalk Integration Guide* with the full permission matrix, callback setup and troubleshooting table.
+4. On the same page set **Contact permission scope** to **all members** (GFlow walks the tree from the root department and fails on the root when the scope is narrower). App release → Availability → set to **all employees**, then Version management → create a version and apply to publish (self-built apps are approved by your own enterprise admins — usually the creator). **Without publishing, permissions and availability do not apply to employees** (errors 230013 / 40004).
+5. **QR-code login callback** (optional): to enable desktop QR login, register the callback address copied from Login Settings under "Security settings → Redirect URLs" (add each one; IPs are fine).
 
-### Step 2: enter credentials in GFlow
+Watch out: 230006 = bot not added; 230013 / 40004 = not published or recipient outside availability; for the rest see [Troubleshooting](#troubleshooting). The delivery package ships a dedicated *Feishu / DingTalk Integration Guide* with the full permission matrix, callback setup and troubleshooting table.
+
+## DingTalk setup
+
+Only DingTalk: finish this section → [enter credentials in GFlow](#enter-credentials-in-gflow-all-platforms) → [directory sync](#directory-sync-and-auto-binding-all-platforms). No domain needed.
+
+1. Sign in to the DingTalk developer console [open-dev.dingtalk.com](https://open-dev.dingtalk.com) → App development → Internal development → Create app.
+2. On the "Credentials & basic info" page, collect **AppKey, AppSecret, AgentId**; CorpID sits under "Enterprise info" in the top-right corner (it is not the AppKey).
+3. In "Permission management", search and enable:
+
+| Permission (official name) | Used for |
+| --- | --- |
+| Address book department info read | department sync |
+| Address book department member read | member sync |
+| Member info read | member details |
+| **Employee mobile number** | returns mobile numbers — without it nobody can auto-bind |
+| Personal identity info | account binding |
+
+4. Work notifications and in-container login are **enabled by default** for internal enterprise apps — nothing to apply for.
+5. **QR-code login callback** (optional): to enable desktop QR login, register the callback **domain** under "Security settings → Login & sharing" — a domain only; IPs cannot be registered.
+
+Watch out: "sent" but nobody received = DingTalk sends asynchronously without validating the recipient; confirm the userid is inside the app's visible range.
+
+## WeCom setup
+
+Only WeCom: finish this section → [enter credentials in GFlow](#enter-credentials-in-gflow-all-platforms) → [directory sync](#directory-sync-and-auto-binding-all-platforms). Messaging needs no domain; in-card login-free access needs an ICP-filed domain — skip it if you have none.
+
+1. Sign in to the WeCom admin console [work.weixin.qq.com](https://work.weixin.qq.com) → App management → Self-built → Create app; collect **AgentId** and the app **Secret** (viewing it sends the value to the WeCom mobile app).
+2. My company → Enterprise info → copy the **enterprise ID** (CorpID).
+3. Set the app's **visible range to everyone**: directory reads and messaging are both bounded by it — an unopened range is the most common cause of "0 people synced / messages not delivered".
+4. Permissions: self-built apps are callable by default, **no per-scope grants needed**; leave gflow's "directory Secret" empty (that Secret mandates a trusted IP and only adds a failure point).
+5. Trusted IP: if API calls fail with 60020, add the gflow server's outbound IP to the app's "trusted IP" list (the entry unlocks after a receive-message URL or trusted domain is configured).
+6. In-card login-free access (optional): set a trusted domain under "Web authorization & JS-SDK" — the domain must be **ICP-filed** and pass ownership verification (upload the verification file to the domain root); IP addresses and intranet hosts won't work. Skip it if you have no filed domain — messaging is unaffected and links fall back to password login.
+7. **QR-code login callback** (optional): to enable desktop QR login, set the callback domain as the app's trusted domain (as above, ICP-filed).
+
+Watch out: 0 people synced / messaging fails with invaliduser = visible range not set to everyone; 60020 = trusted IP missing; 60111 = mobile reverse-lookup found nobody (outside visible range or mobile differs from the WeCom directory); redirect_uri / 50001 on login = the visited domain does not match the trusted domain (no port).
+
+## Enter credentials in GFlow (all platforms)
 
 Sign in to GFlow → **System Management → Integration Configuration** → the "Identity integration" card → the "IM platforms (pick one of three)" group → click **Configure** on an unconfigured platform card (or Edit on a configured one; while another platform is in use both entries read **Switch to this platform** and the card notes "Enabling replaces ××"), fill in per the table below and save.
 
@@ -130,7 +124,7 @@ Sign in to GFlow → **System Management → Integration Configuration** → the
 - **Purge data**: removes user bindings synced from that platform and disables its synced departments and auto-provisioned accounts (historical approvals are untouched; **accounts already taken over by another platform after a switch stay in use and are never disabled** — the result lists how many were kept); a re-sync rebuilds them from the current org chart. Purging is idempotent — once the data is disabled, purging again reports "Nothing to purge: no active synced data for this source (already purged or disabled by sync)"; disabled departments appear greyed out with a "Disabled" tag in the Organization tree.
 - **Tenant isolation**: each tenant sees and configures only its own credentials on this page — there is no globally shared default configuration, and tenants cannot see each other's setups.
 
-### Step 3: sync the directory, bind automatically
+## Directory sync and auto-binding (all platforms)
 
 On the active platform card (the green "Active" one), click **Sync now**; the summary line on the card shows the time and result of the latest run.
 
@@ -144,13 +138,13 @@ On the active platform card (the green "Active" one), click **Sync now**; the su
 - Leavers are disabled (never deleted — historical documents keep their references); their in-flight approvals are handed over automatically.
 - The platform's **direct manager** field is synced into the user's "Direct manager" (`users.manager_id`): Feishu `leader_user_id`, DingTalk `manager_userid`, WeCom `direct_leader` (first entry). Reconciliation only applies to synced auto-provisioned accounts (username prefixed `{platform}_`); local accounts matched by mobile are untouched. An omitted platform field keeps the current value; an empty string, an ID that cannot resolve to a local user, or a self-reference clears it.
 
-#### Field permissions decide the sync result
+### Field permissions decide the sync result
 
 Name and mobile number are **two separate authorizations** on DingTalk/Feishu (DingTalk "Employee mobile number", Feishu `contact:user.phone:readonly`; on Feishu the name comes with `contact:user.base:readonly` — `contact:contact.base:readonly` only yields the ID skeleton). Missing either one means the sync cannot read that field — when an existing configuration is saved, GFlow samples the directory and tells you on the spot what is missing and where to enable it; a first-time setup or a platform switch goes straight to a sync that carries the same hints, instead of leaving you to debug after the nightly sync. On the card summary, "Unmatched N" counts members found in the org but not matched to an account (mobile number not aligned, or the platform returns no name/mobile fields — the post-save preflight tells you which).
 
 After a sync, the card summary may carry a "**N permissions pending**" tag: open it for the missing permissions' names and codes with where to enable them, plus a "**Re-sync**" button — grant them and click it to re-run; when a sync fails, the same spot shows "**View failure reason**". When an existing configuration is edited, the sampling preflight on save uses the same dialog.
 
-#### Auto-provision unmatched members
+### Auto-provision unmatched members
 
 Members present in the org but absent in GFlow get an account automatically during sync when "Auto-provision unmatched members" is on (**enabled by default for new configurations**; existing configurations keep whatever they saved), and the account gets the role chosen in the "**Default role for synced accounts**" dropdown (default: the **"普通用户" (regular user) role, code `USER`** — the account can start and process approvals right away; pick another tenant role or "No role" to turn it off):
 
@@ -199,7 +193,7 @@ Staff who open GFlow in a desktop browser can skip passwords and scan with the I
 | Login page | Click "Sign in with DingTalk / WeCom / Feishu" → the platform shows a QR code → confirm in the mobile app → signed in as yourself |
 | Following an approval link | Open the deep link while signed out → scan on the login page → land back on the original form |
 
-The account must already be **bound** (directory sync or mobile-number match) — run Step 3 first. Auto-provisioned accounts can sign in with their downloaded initial password; scanning is just as easy — no password to remember.
+The account must already be **bound** (directory sync or mobile-number match) — run [directory sync](#directory-sync-and-auto-binding-all-platforms) first. Auto-provisioned accounts can sign in with their downloaded initial password; scanning is just as easy — no password to remember.
 
 Two steps to enable:
 
