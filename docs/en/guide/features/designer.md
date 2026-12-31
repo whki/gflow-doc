@@ -104,7 +104,7 @@ Nine combinations of initiator × approval settings:
 
 Example: expense reimbursement — "Payment voucher" and "Remarks" in the "Teller payment voucher" card are read-only at the initiator node and editable at the teller node: the whole card is hidden on the initiation page, visible and editable in the teller's to-do, and the initiator sees the voucher in the detail once payment is made. Set to "hidden", the initiator never sees it.
 
-> The "globally hidden / globally read-only" switches in the field property panel apply to everyone in every stage and override node permissions — marking the field "editable" at a node will not make it appear. To let a stage fill the field, remove the global setting in the form designer first; to restrict only the initiator, use the initiator node's form permissions.
+> Field permissions are configured on process nodes only: the initiator node defaults to editable for every field (set read-only / hidden as needed), approval nodes default to read-only (set editable / hidden), and CC nodes default to read-only (set hidden). The form designer's field properties no longer offer a permission switch; when a form template is reused by several processes, each process configures its own nodes.
 
 ## Publishing and Versioning
 
