@@ -109,7 +109,9 @@ Sign in to GFlow → **System Management → Integration Configuration** → the
 | API base URL | empty (official) | empty (official) | empty (official) |
 
 - Takes effect **immediately**, no restart. Secrets are write-only — leaving them blank keeps the stored value; the remaining switches can stay at their defaults.
-- **Pick one of three**: only one IM platform is active at a time. Saving or enabling a new platform while another one is in use asks for a switch confirmation — after confirming, the previous platform is disabled automatically and directory sync and messaging move to the new platform. **A sync starts automatically after the switch** (click "Sync now" on the new platform's card to re-run it): members whose mobile numbers match bind to their existing accounts, and accounts auto-provisioned by the previous platform are taken over by the new one (login names unchanged, department membership follows the new platform) — no need to recreate people. The previous platform's synced departments, accounts and bindings are **kept** untouched; once everyone has synced on the new platform, use "Purge data" on its card — taken-over accounts are never disabled.
+- **Pick one of three**: only one IM platform is active at a time. Saving or enabling a new platform while another one is in use asks for a switch confirmation — after confirming, the previous platform is disabled automatically and sync and messaging move to the new platform.
+- **After a switch**: a sync starts automatically (click "Sync now" on the new platform's card to re-run it) — members whose mobile numbers match bind to their existing accounts; accounts auto-provisioned by the previous platform are taken over by the new one (login names unchanged, department membership follows the new platform).
+- **Previous platform's data**: its synced departments, accounts and bindings are kept untouched; once everyone has synced on the new platform, use "Purge data" on its card — taken-over accounts are never disabled.
 
 **Card states and buttons**:
 
@@ -121,7 +123,9 @@ Sign in to GFlow → **System Management → Integration Configuration** → the
 
 - **Enable / Switch to this platform**: puts the platform to work; a switch asks for confirmation first. If the secret is missing you'll be prompted to fill it first — otherwise sync and notifications won't work.
 - **Disable**: stops that platform's directory sync and message delivery; everything already synced (departments, accounts, bindings) is kept.
-- **Purge data**: removes user bindings synced from that platform and disables its synced departments and auto-provisioned accounts (historical approvals are untouched; **accounts already taken over by another platform after a switch stay in use and are never disabled** — the result lists how many were kept); a re-sync rebuilds them from the current org chart. Purging is idempotent — once the data is disabled, purging again reports "Nothing to purge: no active synced data for this source (already purged or disabled by sync)"; disabled departments appear greyed out with a "Disabled" tag in the Organization tree.
+- **Purge data**: removes user bindings synced from that platform and disables its synced departments and auto-provisioned accounts; a re-sync rebuilds them from the current org chart; historical approvals are untouched.
+- **Taken-over accounts stay**: accounts already taken over by another platform after a switch stay in use — purging never disables them (the result lists how many were kept).
+- **Idempotent**: once the data is disabled, purging again reports "Nothing to purge: no active synced data for this source"; disabled departments appear greyed out with a "Disabled" tag in the Organization tree.
 - **Tenant isolation**: each tenant sees and configures only its own credentials on this page — there is no globally shared default configuration, and tenants cannot see each other's setups.
 
 ## Directory sync and auto-binding (all platforms)
@@ -140,7 +144,11 @@ On the active platform card (the green "Active" one), click **Sync now**; the su
 
 ### Field permissions decide the sync result
 
-Name and mobile number are **two separate authorizations** on DingTalk/Feishu (DingTalk "Employee mobile number", Feishu `contact:user.phone:readonly`; on Feishu the name comes with `contact:user.base:readonly` — `contact:contact.base:readonly` only yields the ID skeleton). Missing either one means the sync cannot read that field — when an existing configuration is saved, GFlow samples the directory and tells you on the spot what is missing and where to enable it; a first-time setup or a platform switch goes straight to a sync that carries the same hints, instead of leaving you to debug after the nightly sync. On the card summary, "Unmatched N" counts members found in the org but not matched to an account (mobile number not aligned, or the platform returns no name/mobile fields — the post-save preflight tells you which).
+Name and mobile number are **two separate authorizations** on DingTalk/Feishu:
+
+- DingTalk: mobile needs "Employee mobile number". Feishu: mobile needs `contact:user.phone:readonly`, name needs `contact:user.base:readonly` (`contact:contact.base:readonly` only yields the ID skeleton).
+- Missing either one means the sync cannot read that field: saving an existing configuration samples the directory and tells you on the spot what is missing and where to enable it; a first-time setup or a platform switch goes straight to a sync that carries the same hints.
+- On the card summary, "Unmatched N" counts members found in the org but not matched to an account (mobile number not aligned, or the platform returns no name/mobile fields).
 
 After a sync, the card summary may carry a "**N permissions pending**" tag: open it for the missing permissions' names and codes with where to enable them, plus a "**Re-sync**" button — grant them and click it to re-run; when a sync fails, the same spot shows "**View failure reason**". When an existing configuration is edited, the sampling preflight on save uses the same dialog.
 
@@ -156,7 +164,12 @@ Members present in the org but absent in GFlow get an account automatically duri
 | Roles | The configured default role is attached at creation (the "普通用户" (`USER`) role by default, changeable or off); previously provisioned accounts that ended up with no role get the default role back on the next sync |
 | Leaving | Disabled automatically once absent from the org, with in-flight approvals handed over; restored automatically on return |
 
-Auto-provisioned accounts get a **12-character initial password** (plaintext is never stored): after a sync, the card summary shows "**Initial passwords: N**" (accounts from every sync in the last 30 minutes, so a later re-sync doesn't hide the entry) — click it, read the retention rule and confirm to download a CSV (username, initial password, name, mobile number, department, role, login URL, created at; opens straight in Excel). Initial passwords are kept for 30 minutes from the moment each account is created, then cleared automatically; only this list is cleared — the accounts themselves are unaffected. Hand the file out over a secure channel and ask users to change it at first login. Re-syncing never re-computes or overwrites a password the user has changed. Missed the window: have the user sign in via IM login-free entry or QR scan, or reset the password in Organization.
+Auto-provisioned accounts get a **12-character initial password** (only the hash is stored):
+
+- **Entry**: after a sync, the card summary shows "**Initial passwords: N**" — accounts from every sync in the last 30 minutes, so a later re-sync doesn't hide the entry; click it, read the notice and confirm to download a CSV (username, initial password, name, mobile number, department, role, login URL, created at; opens straight in Excel).
+- **Kept for 30 minutes**: counted from the moment each account is created, then cleared automatically; only this list is cleared — the accounts themselves are unaffected.
+- **Security**: the file is plaintext — hand it out over a secure channel and ask users to change the password at first login; re-syncing never overwrites a password the user has changed.
+- **Missed the window**: have the user sign in via IM login-free entry or QR scan, or reset the password in Organization.
 
 > Recommended rollout order: align existing accounts' mobile numbers with the IM directory first, then enable auto-provisioning — members whose number matches get "bound" rather than "provisioned", so nobody ends up with two accounts.
 
@@ -195,10 +208,24 @@ Staff who open GFlow in a desktop browser can skip passwords and scan with the I
 
 The account must already be **bound** (directory sync or mobile-number match) — run [directory sync](#directory-sync-and-auto-binding-all-platforms) first. Auto-provisioned accounts can sign in with their downloaded initial password; scanning is just as easy — no password to remember.
 
-Two steps to enable:
+### Step 1: register the callback address
 
-1. **Register the callback address**: the full address for each platform sits on the **System Configuration → Login settings** tab — copy it and register it with the platform: Feishu under "Security settings → Redirect URL", entry by entry (IP addresses work); DingTalk under "Login & sharing" as a callback **domain** (domains only — an IP cannot be registered); WeCom as the app's trusted domain (**ICP-filed**). When the callback address is an IP, the Login settings page shows a banner that DingTalk and WeCom require an ICP-filed domain.
-2. **Turn on the switch**: the switch is no longer in the IM integration drawer — it lives on the global **System Configuration → Login settings** tab (platform administrators only), one per platform. A switch never set by hand **follows the default tenant**: whichever platform the default tenant has enabled is on automatically; a manual on / off wins, with "Restore auto" next to it to go back to following. The tag "no tenant has ×× enabled" means no credentials are available yet — the entry won't appear even when on. Switching off hides the entry on the login page. The active platform's card in Integration Settings carries a "QR login" tag too; when off it reads "QR login off" — a platform admin clicks it to jump to Login Settings, everyone else is told to contact the admin.
+The full address for each platform sits on the **System Configuration → Login settings** page — copy it and register it with the platform:
+
+| Platform | Where to register | Requirement |
+| --- | --- | --- |
+| Feishu | Security settings → Redirect URL | add each one; IPs work |
+| DingTalk | Security settings → Login & sharing | domains only, IPs cannot be registered |
+| WeCom | Web authorization & JS-SDK → trusted domain | must be ICP-filed |
+
+When the callback address is an IP, the Login settings page shows a banner that DingTalk and WeCom require an ICP-filed domain. Each platform section above also lists the same spot under "QR-code login callback".
+
+### Step 2: turn on the switch
+
+- **Where**: the global **System Configuration → Login settings** page (platform administrators only), one switch per platform; switching it off hides the entry on the login page.
+- **Default rule**: a switch never set by hand **follows the default tenant** — whichever platform the default tenant has enabled is on automatically; a manual on / off wins, with "Restore auto" next to it to go back to following.
+- **Gray tag**: "no tenant has ×× enabled" means no credentials are available yet — the entry won't appear even when on.
+- **On the card**: the active platform's card in Integration Settings carries a "QR login" tag; when off it reads "QR login off" — a platform admin clicks it to jump to Login Settings, everyone else is told to contact the admin.
 
 <img src="/screenshots/im-login-settings.webp" alt="System Configuration → Login settings: one QR switch and callback address per platform" style="max-width:100%;border-radius:6px" />
 
@@ -283,11 +310,24 @@ Authorization: Bearer <token>
 | `manager_external_id` | Direct manager's user `external_id` (optional). Omitted/`null` leaves the current direct manager untouched; an empty string explicitly clears it; a non-empty value resolves through the binding and fills `users.manager_id` (unresolvable, self-reference, or cross-tenant clears it). Applies only to synced auto-provisioned accounts; local accounts matched by mobile are untouched |
 | `role_codes` | Role code list (optional). Omitted/`null` keeps the legacy behavior (zero-role synced accounts get the default role); an empty array clears the synced account's roles; a non-empty list is authoritative and replaces the roles as a whole. Codes match enabled tenant roles by `roles.code` exactly; unknown/disabled/protected (`SUPER_ADMIN`/`ADMIN`) codes are skipped without granting and counted as warnings; if none resolve, the default role is used. Applies only to synced auto-provisioned accounts; local accounts matched by mobile are never touched |
 
-**Role sync rules (optional)**: department-head / direct-manager approvals need no roles and no `role_codes` (once `leader_external_id` / `manager_external_id` are synced, just pick "Department head / Direct manager" in the process node); synced auto-provisioned accounts get the built-in "Regular user" role by default (start / todo / approve basics included). Only when a process uses a "by role" approver node or you need role-based permission isolation, create the matching roles in gflow's Role Management first (`code` identical to the snapshot, case-sensitive, trimmed and deduplicated) and configure their permissions there — the snapshot only syncs membership (user↔role), it never creates roles or changes role permissions. When `role_codes` is explicitly present, it is authoritative and replaces the synced account's (`generic_`-prefixed) roles as a whole; roles assigned manually to such accounts in gflow are overwritten on the next sync. When omitted/`null`, the "Default role for synced accounts" applies as before; unmatched codes are counted as "unmatched roles" and logged. A snapshot token holder can assign any non-protected tenant role to synced accounts (equivalent to a tenant admin) — keep the token safe.
+**Role sync rules (optional)**:
 
-On the "Generic directory source" card under "Your own systems", click Configure and enter the snapshot URL and access token; everything else matches the platform syncs — auto-provisioning and the default role for synced accounts are supported here too (default USER so a provisioned account can start approvals right away; "No role" turns it off; **the default role only applies when the snapshot does not return `role_codes` or none of its codes resolve**; snapshot cap 16MB — oversized or failing responses fail the whole run and skip disabling, so existing users are never hurt by a glitch).
+- **Works without it**: department-head / direct-manager approvals just use `leader_external_id` / `manager_external_id` — no `role_codes` needed; synced auto-provisioned accounts get the built-in "Regular user" role by default (start / todo / approve basics included).
+- **Only needed for role-based approval**: create the roles in gflow's Role Management first (`code` identical to the snapshot, case-sensitive, trimmed, deduplicated) and configure their permissions there — the snapshot only syncs membership (user↔role), it never creates roles or changes role permissions.
+- **When the snapshot carries `role_codes`**: authoritative — replaces the synced account's (`generic_`-prefixed) roles as a whole; roles assigned manually to such accounts are overwritten on the next sync; unmatched codes are counted as "unmatched roles" and logged.
+- **When omitted / `null`**: the "Default role for synced accounts" applies as before.
+- **Security**: a snapshot token holder can assign any non-protected tenant role to synced accounts (equivalent to a tenant admin) — keep the token safe.
 
-Bindings created by this sync are immediately usable by **JWT mutual trust** login (next section) — no manual binding import needed. The generic directory source and an IM platform can be **enabled at the same time**: people merge into one account by mobile number while the two department trees stay independent — "your own system owns the org, IM owns the messaging" is a common setup, and this source does not take part in the pick-one-of-three. For the full onboarding steps, role sync semantics, and FAQ, see [Own User System Integration](/en/guide/integration/own-user-system).
+On the "Generic directory source" card under "Your own systems", click Configure and enter the snapshot URL and access token:
+
+- **Token stays valid**: the nightly sync runs unattended — an expired token makes sync fail; leave it empty when the endpoint is unauthenticated on the intranet / IP allowlist.
+- **Everything else matches the platform syncs**: auto-provisioning and the default role for synced accounts are supported (default USER; "No role" turns it off; **the default role only applies when the snapshot does not return `role_codes` or none of its codes resolve**).
+- **Snapshot cap 16MB**: oversized or failing responses fail the whole run and skip disabling, so existing users are never hurt by a glitch.
+
+- **No manual import**: bindings created by this sync are immediately usable by **JWT mutual trust** login (next section).
+- **Runs alongside IM**: the generic directory source and an IM platform can be **enabled at the same time** — people merge into one account by mobile number while the two department trees stay independent, and this source does not take part in the pick-one-of-three.
+
+For the full onboarding steps, role sync semantics, and FAQ, see [Own User System Integration](/en/guide/integration/own-user-system).
 
 ## Sign in with your own system (OAuth2, optional)
 
