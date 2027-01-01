@@ -1,7 +1,7 @@
 # 总览：为什么只有 7 张表
 
 <div class="lead">
-Activiti 全家桶动辄二三十张表，GFlow Engine 只有 7 张。少不是偷懒——是把「状态」和「结构」放对了地方。
+Activiti / Flowable / Camunda 全家桶动辄二三十张表，GFlow Engine 只有 7 张。少不是偷懒——是把「状态」和「结构」放对了地方。
 </div>
 
 ## 建表清单

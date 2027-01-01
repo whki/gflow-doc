@@ -8,16 +8,16 @@ Choosing a solution comes down to three things: whether Chinese-style semantics 
 
 Legend: <b class="mk-yes">✓</b> supported · <b class="mk-part">△</b> partial / requires your own implementation · <b class="mk-no">✗</b> not supported
 
-| Dimension | GFlow Engine | Activiti / Flowable | DingTalk/Feishu Approval |
-|---|---|---|---|
-| **Chinese-style approval semantics** (countersign / add-sign / return / transfer / assist / withdraw) | <b class="mk-yes">✓</b> native, first-class | <b class="mk-part">△</b> requires extension development | <b class="mk-yes">✓</b> supported |
-| **Rule engine integration** (a process is a rule chain; automation invokes any chain) | <b class="mk-yes">✓</b> native | <b class="mk-no">✗</b> none | <b class="mk-no">✗</b> none |
-| **AI approval** (aiAgent node) | <b class="mk-yes">✓</b> built in | <b class="mk-part">△</b> integrate it yourself | <b class="mk-part">△</b> limited |
-| **Multi-tenant** | <b class="mk-yes">✓</b> tenant_id end to end | <b class="mk-part">△</b> do it yourself | <b class="mk-yes">✓</b> platform-level |
-| **Embedding into an existing system** (library + 7 tables) | <b class="mk-yes">✓</b> import one library | <b class="mk-no">✗</b> heavy middleware | <b class="mk-no">✗</b> not embeddable |
-| **Deployment form** | <b class="mk-yes">✓</b> single binary, no mandatory middleware | <b class="mk-part">△</b> JVM application | — SaaS |
-| Process definition format | RuleGo rule chain DSL (JSON) | BPMN 2.0 XML | Closed source |
-| Tech stack | Go | Java | SaaS, closed source |
+| Dimension | GFlow Engine | Activiti / Flowable | Camunda | DingTalk/Feishu Approval |
+|---|---|---|---|---|
+| **Chinese-style approval semantics** (countersign / add-sign / return / transfer / assist / withdraw) | <b class="mk-yes">✓</b> native, first-class | <b class="mk-part">△</b> requires extension development | <b class="mk-part">△</b> requires extension development | <b class="mk-yes">✓</b> supported |
+| **Rule engine integration** (a process is a rule chain; automation invokes any chain) | <b class="mk-yes">✓</b> native | <b class="mk-no">✗</b> none | <b class="mk-part">△</b> DMN decision tables only | <b class="mk-no">✗</b> none |
+| **AI approval** (aiAgent node) | <b class="mk-yes">✓</b> built in | <b class="mk-part">△</b> integrate it yourself | <b class="mk-part">△</b> integrate it yourself | <b class="mk-part">△</b> limited |
+| **Multi-tenant** | <b class="mk-yes">✓</b> tenant_id end to end | <b class="mk-part">△</b> do it yourself | <b class="mk-yes">✓</b> native tenant-id | <b class="mk-yes">✓</b> platform-level |
+| **Embedding into an existing system** (library + 7 tables) | <b class="mk-yes">✓</b> import one library | <b class="mk-no">✗</b> heavy middleware | <b class="mk-part">△</b> embeddable in Java, JVM-heavy | <b class="mk-no">✗</b> not embeddable |
+| **Deployment form** | <b class="mk-yes">✓</b> single binary, no mandatory middleware | <b class="mk-part">△</b> JVM application | <b class="mk-part">△</b> JVM application; 8 needs Zeebe cluster | — SaaS |
+| Process definition format | RuleGo rule chain DSL (JSON) | BPMN 2.0 XML | BPMN 2.0 XML (+ DMN) | Closed source |
+| Tech stack | Go | Java | Java | SaaS, closed source |
 
 ## Platform-Level Comparison: Customize, Build from Scratch, or Rent
 
@@ -45,7 +45,7 @@ BPMN is a standard designed for drawing diagrams, while the heart of Chinese-sty
 
 ## Why So Few Tables
 
- The full Activiti suite easily runs to twenty or thirty tables; GFlow Engine has only 7. The reasons are covered in [Data model: why only 7 tables](/en/guide/data-model/) — the ordering between tasks does not need a "transition table" to record it, because it is encoded in the rule chain's edges; candidate resolution needs no redundant expansion table — store the original references and expand them through the identity service at query time.
+ The full Activiti / Flowable / Camunda suite easily runs to twenty or thirty tables; GFlow Engine has only 7. The reasons are covered in [Data model: why only 7 tables](/en/guide/data-model/) — the ordering between tasks does not need a "transition table" to record it, because it is encoded in the rule chain's edges; candidate resolution needs no redundant expansion table — store the original references and expand them through the identity service at query time.
 
 ## Relationship with Commercial GFlow Edition
 

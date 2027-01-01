@@ -8,16 +8,16 @@
 
 图例：<b class="mk-yes">✓</b> 支持 · <b class="mk-part">△</b> 部分/需自行实现 · <b class="mk-no">✗</b> 不支持
 
-| 维度 | GFlow Engine | Activiti / Flowable | 钉钉/飞书审批 |
-|---|---|---|---|
-| **中国式审批语义**（会签/加签/退回/转办/协办/撤回） | <b class="mk-yes">✓</b> 原生一等公民 | <b class="mk-part">△</b> 需扩展开发 | <b class="mk-yes">✓</b> 支持 |
-| **规则引擎联动**（流程即规则链，automation 调任意链） | <b class="mk-yes">✓</b> 原生 | <b class="mk-no">✗</b> 无 | <b class="mk-no">✗</b> 无 |
-| **AI 审批**（aiAgent 节点） | <b class="mk-yes">✓</b> 内置 | <b class="mk-part">△</b> 自行集成 | <b class="mk-part">△</b> 有限 |
-| **多租户** | <b class="mk-yes">✓</b> 全链路 tenant_id | <b class="mk-part">△</b> 自行实现 | <b class="mk-yes">✓</b> 平台级 |
-| **嵌入现有系统**（库 + 7 张表） | <b class="mk-yes">✓</b> 引一个库 | <b class="mk-no">✗</b> 重中间件 | <b class="mk-no">✗</b> 不可嵌入 |
-| **部署形态** | <b class="mk-yes">✓</b> 单二进制，无必须中间件 | <b class="mk-part">△</b> JVM 应用 | — SaaS |
-| 流程定义格式 | RuleGo 规则链 DSL（JSON） | BPMN 2.0 XML | 闭源 |
-| 技术栈 | Go | Java | SaaS 闭源 |
+| 维度 | GFlow Engine | Activiti / Flowable | Camunda | 钉钉/飞书审批 |
+|---|---|---|---|---|
+| **中国式审批语义**（会签/加签/退回/转办/协办/撤回） | <b class="mk-yes">✓</b> 原生一等公民 | <b class="mk-part">△</b> 需扩展开发 | <b class="mk-part">△</b> 需扩展开发 | <b class="mk-yes">✓</b> 支持 |
+| **规则引擎联动**（流程即规则链，automation 调任意链） | <b class="mk-yes">✓</b> 原生 | <b class="mk-no">✗</b> 无 | <b class="mk-part">△</b> 仅 DMN 决策表 | <b class="mk-no">✗</b> 无 |
+| **AI 审批**（aiAgent 节点） | <b class="mk-yes">✓</b> 内置 | <b class="mk-part">△</b> 自行集成 | <b class="mk-part">△</b> 自行集成 | <b class="mk-part">△</b> 有限 |
+| **多租户** | <b class="mk-yes">✓</b> 全链路 tenant_id | <b class="mk-part">△</b> 自行实现 | <b class="mk-yes">✓</b> 原生 tenant-id | <b class="mk-yes">✓</b> 平台级 |
+| **嵌入现有系统**（库 + 7 张表） | <b class="mk-yes">✓</b> 引一个库 | <b class="mk-no">✗</b> 重中间件 | <b class="mk-part">△</b> Java 内嵌，JVM 重 | <b class="mk-no">✗</b> 不可嵌入 |
+| **部署形态** | <b class="mk-yes">✓</b> 单二进制，无必须中间件 | <b class="mk-part">△</b> JVM 应用 | <b class="mk-part">△</b> JVM 应用，8 需 Zeebe 集群 | — SaaS |
+| 流程定义格式 | RuleGo 规则链 DSL（JSON） | BPMN 2.0 XML | BPMN 2.0 XML（+ DMN） | 闭源 |
+| 技术栈 | Go | Java | Java | SaaS 闭源 |
 
 ## 平台层对比：二次开发，还是从零开发
 
@@ -45,7 +45,7 @@ BPMN 是为「画图」设计的标准，而中国式审批的核心是**任务�
 
 ## 为什么表这么少
 
- Activiti 全家桶动辄二三十张表；GFlow Engine 只有 7 张。原因见[数据模型：为什么只有 7 张表](/guide/data-model/)——任务间的先后关系不需要「转移表」来记录，它就编码在规则链的连线里；候选人解析不需要冗余展开表，存原始引用、查询时经身份服务展开即可。
+ Activiti / Flowable / Camunda 全家桶动辄二三十张表；GFlow Engine 只有 7 张。原因见[数据模型：为什么只有 7 张表](/guide/data-model/)——任务间的先后关系不需要「转移表」来记录，它就编码在规则链的连线里；候选人解析不需要冗余展开表，存原始引用、查询时经身份服务展开即可。
 
 ## 与 GFlow 商业版的关系
 
