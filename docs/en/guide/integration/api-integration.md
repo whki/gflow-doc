@@ -13,8 +13,8 @@ Embed GFlow approval capabilities into your own system: service-account authenti
 | **Directory sync** | GFlow periodically pulls an org-structure snapshot from your system and auto-binds accounts | The account system lives in a customer-built system, not DingTalk / WeCom / Feishu |
 
 - **Server-to-server API**: the main line of this page — authentication, idempotency, the approval loop, terminal-state awareness, troubleshooting, and code generation in turn.
-- **Login-free deep link**: IM card login-free access and SSO JWT mutual trust are covered in [IM Work Notifications](/en/guide/features/im-notify).
-- **Directory sync**: the generic directory source (org-snapshot endpoint, role sync, login-free wiring) is covered in [Own User System Integration](/en/guide/integration/own-user-system); contract details are in the last two sections of the [IM Work Notifications](/en/guide/features/im-notify) page.
+- **Login-free deep link**: IM card login-free access is covered in [IM Work Notifications & Card Login-Free Approval](/en/guide/features/im-notify); SSO JWT mutual trust in [Login & Single Sign-On](/en/guide/features/login).
+- **Directory sync**: the generic directory source (org-snapshot endpoint, role sync, login-free wiring) is covered in [Own User System Integration](/en/guide/integration/own-user-system).
 - Keeping forms in your own system with an iframe at initiation: see [External Forms](/en/guide/features/external-form).
 
 ## Authentication: Three Options
@@ -48,7 +48,7 @@ Your system signs a short-lived JWT with an **RS256 private key**; GFlow verifie
 - Validity **≤ 5 minutes** — a short, one-time ticket with a tiny leakage window;
 - Exchange: `POST /api/v1/auth/exchange/trusted`, body `{"external_jwt": "<the JWT you issued>"}`.
 
-Where to enter the public key (the "SSO JWT Trust" card) and binding precedence are in [IM Work Notifications](/en/guide/features/im-notify). JWT mutual trust is for "acting as a specific real user"; for unattended service accounts use an API-Key.
+Where to enter the public key (the "SSO JWT Trust" card) and binding precedence are in [Login & Single Sign-On](/en/guide/features/login). JWT mutual trust is for "acting as a specific real user"; for unattended service accounts use an API-Key.
 
 ### API-Key (service account)
 

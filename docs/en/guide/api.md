@@ -17,7 +17,7 @@ Approval action endpoints (claim / approve / reject / transfer / delegate / add-
 | POST | `/login` | Username/password login (`{username, password}`; the captcha field is optional) → `data.token` / `data.refreshToken` |
 | POST | `/refresh` | Refresh the token (send the old token in the Authorization header; within the grace period after expiry it can still be exchanged) → `data.token` |
 | POST | `/exchange/api-key` | **API-Key exchange**: body `{"apiKey": "gk_…"}` → `data.token`, for service accounts (see the [Integration Guide](/en/guide/integration/api-integration)) |
-| POST | `/exchange` · `/exchange/:provider` · `/exchange/trusted` | One-time ticket / IM container / SSO JWT mutual-trust login-free exchange (`exchange/trusted` body `{"external_jwt": "<JWT issued by your system>"}`; see [IM Work Notifications](/en/guide/features/im-notify)) |
+| POST | `/exchange` · `/exchange/:provider` · `/exchange/trusted` | One-time ticket / IM container / SSO JWT mutual-trust login-free exchange (`exchange/trusted` body `{"external_jwt": "<JWT issued by your system>"}`; see [Login & Single Sign-On](/en/guide/features/login), IM card login-free access in [IM Work Notifications & Card Login-Free Approval](/en/guide/features/im-notify)) |
 
 The complete path for external-system integration (choosing an authentication method, idempotent start, terminal-state webhooks, OpenAPI client generation) is in the [Integration Guide](/en/guide/integration/api-integration).
 

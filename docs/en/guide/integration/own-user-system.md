@@ -66,6 +66,7 @@ Everything else (account provisioning, identity binding, department reconciliati
 - When a phone number matches an existing GFlow local account, only a binding is created — **its profile and roles are never touched**;
 - Synced accounts missing from the snapshot are **disabled (not deleted)**; approval history is preserved and the account is restored when it reappears;
 - An identity binding is created for every user (`provider=generic`, `external_id` = your user ID), so login-free exchange resolves `sub` automatically.
+- Runs alongside IM: the generic directory source and an IM platform (pick one of three) are not mutually exclusive — people merge into one account by mobile number while the two department trees stay independent; "own system owns the org, IM delivers messages" is a common combination;
 
 **Notes**:
 
@@ -164,5 +165,5 @@ sequenceDiagram
 ## References
 
 - Server-to-server API integration (auth, idempotent start, approval loop, webhooks, Java samples): [External System Integration Guide](/en/guide/integration/api-integration)
-- IM card login-free access and generic directory contract details: [IM Work Notifications](/en/guide/features/im-notify)
+- IM work notifications and card login-free approval: [IM Work Notifications & Card Login-Free Approval](/en/guide/features/im-notify); desktop QR / own-system OAuth2 / SSO JWT sign-in: [Login & Single Sign-On](/en/guide/features/login)
 - Full field-level guide (`第三方系统集成指南.md`) and runnable samples (`examples/java-demo`): see the product repository

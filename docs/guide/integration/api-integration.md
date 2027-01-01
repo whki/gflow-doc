@@ -13,8 +13,8 @@
 | **身份源同步** | GFlow 定时拉取你系统的组织架构快照，自动建绑定 | 账号体系在客户自建系统，不在钉钉 / 企微 / 飞书 |
 
 - **服务间 API 集成**：本页主线，认证、幂等、审批闭环、终态感知、排错、代码生成依次展开。
-- **免登直达**：IM 卡片免登与 SSO JWT 互信见[IM 工作通知与免登审批](/guide/features/im-notify)。
-- **身份源同步**：通用身份源（组织快照接口、角色同步、免登衔接）见[自有用户体系接入说明](/guide/integration/own-user-system)；契约细节另见[IM 工作通知与免登审批](/guide/features/im-notify)末两节。
+- **免登直达**：IM 卡片免登见[IM 工作通知与卡片免登](/guide/features/im-notify)；SSO JWT 互信见[登录与单点登录](/guide/features/login)。
+- **身份源同步**：通用身份源（组织快照接口、角色同步、免登衔接）见[自有用户体系接入说明](/guide/integration/own-user-system)。
 - 表单留在自己系统、发起时 iframe 嵌入：见[外部表单接入](/guide/features/external-form)。
 
 ## 认证：三选一
@@ -48,7 +48,7 @@ curl -X POST http://localhost:8080/api/v1/auth/login \
 - 有效期 **≤ 5 分钟**——短票据、一次性消费，泄露窗口极小；
 - 换发：`POST /api/v1/auth/exchange/trusted`，请求体 `{"external_jwt": "<你签发的JWT>"}`。
 
-公钥录入入口（「SSO JWT 互信」卡片）与绑定优先级见[IM 工作通知与免登审批](/guide/features/im-notify)。JWT 互信面向「替某个真实用户操作」的场景；无人值守的服务账号请用 API-Key。
+公钥录入入口（「SSO JWT 互信」卡片）与绑定优先级见[登录与单点登录](/guide/features/login)。JWT 互信面向「替某个真实用户操作」的场景；无人值守的服务账号请用 API-Key。
 
 ### API-Key（服务账号）
 

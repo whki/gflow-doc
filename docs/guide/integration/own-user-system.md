@@ -66,6 +66,7 @@ GFlow 与你方系统对接只需做两件事：
 - 手机号匹配你方在 GFlow 已有的账号时只建立绑定，**不改动本地账号的资料与角色**；
 - 快照中消失的同步自建账号会被**停用（不删除）**，历史审批记录保留；重新出现会自动恢复；
 - 为你方每个用户建立身份绑定（provider=`generic`，external_id=你方用户 ID），免登时按 `sub` 自动对应。
+- 可与 IM 同时启用：通用身份源与 IM 平台（三选一）互不排斥——人员按手机号合并到同一账号，部门树各自独立，「自有系统管组织、IM 管消息」是常见组合；
 
 **注意事项**：
 
@@ -164,5 +165,5 @@ sequenceDiagram
 ## 参考资料
 
 - 服务间 API 对接（认证、幂等发起、审批闭环、Webhook、Java 示例）：[外部系统对接指南](/guide/integration/api-integration)
-- IM 卡片免登与通用身份源契约细节：[IM 工作通知与免登审批](/guide/features/im-notify)
+- IM 工作通知与卡片免登：[IM 工作通知与卡片免登](/guide/features/im-notify)；电脑端扫码 / 自有系统 OAuth2 / SSO JWT 登录：[登录与单点登录](/guide/features/login)
 - 字段级完整对接指南（`第三方系统集成指南.md`）与可运行样例（`examples/java-demo`）：见产品仓库

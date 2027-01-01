@@ -36,6 +36,7 @@ export default withMermaid(defineConfig({
               { text: '智能体（AI 审批）', link: '/guide/features/ai-approval' },
               { text: '自动化编排', link: '/guide/features/automation' },
               { text: 'IM 工作通知', link: '/guide/features/im-notify' },
+              { text: '登录与单点登录', link: '/guide/features/login' },
               { text: '自有用户体系接入', link: '/guide/integration/own-user-system' },
               { text: '节点类型', link: '/guide/features/nodes' },
               { text: '流程 DSL', link: '/guide/dsl' },
@@ -96,6 +97,7 @@ export default withMermaid(defineConfig({
                 { text: '智能体（AI 审批）', link: '/guide/features/ai-approval' },
                 { text: '自动化编排', link: '/guide/features/automation' },
                 { text: 'IM 工作通知', link: '/guide/features/im-notify' },
+                { text: '登录与单点登录', link: '/guide/features/login' },
               ]
             }
           ],
@@ -200,6 +202,7 @@ export default withMermaid(defineConfig({
               { text: 'AI Agent (AI Approval)', link: '/en/guide/features/ai-approval' },
               { text: 'Automation', link: '/en/guide/features/automation' },
               { text: 'IM Work Notifications', link: '/en/guide/features/im-notify' },
+              { text: 'Login & Single Sign-On', link: '/en/guide/features/login' },
               { text: 'Own User System Integration', link: '/en/guide/integration/own-user-system' },
               { text: 'Node Types', link: '/en/guide/features/nodes' },
               { text: 'Process DSL', link: '/en/guide/dsl' },
@@ -260,6 +263,7 @@ export default withMermaid(defineConfig({
                 { text: 'AI Agent (AI Approval)', link: '/en/guide/features/ai-approval' },
                 { text: 'Automation', link: '/en/guide/features/automation' },
                 { text: 'IM Work Notifications', link: '/en/guide/features/im-notify' },
+                { text: 'Login & Single Sign-On', link: '/en/guide/features/login' },
               ]
             }
           ],

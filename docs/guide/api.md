@@ -17,7 +17,7 @@ JWT Bearer Token（`Authorization: Bearer <token>`），登录接口换取。所
 | POST | `/login` | 账密登录（`{username, password}`，验证码字段可选）→ `data.token` / `data.refreshToken` |
 | POST | `/refresh` | 刷新 token（旧 token 放 Authorization 头，过期后宽限期内仍可换新）→ `data.token` |
 | POST | `/exchange/api-key` | **API-Key 换发**：body `{"apiKey": "gk_…"}` → `data.token`，服务账号专用（见[外部系统对接指南](/guide/integration/api-integration)） |
-| POST | `/exchange` · `/exchange/:provider` · `/exchange/trusted` | 一次性票据 / IM 容器 / SSO JWT 互信免登换发（`exchange/trusted` 请求体 `{"external_jwt": "<客户系统签发的JWT>"}`；见[IM 工作通知与免登审批](/guide/features/im-notify)） |
+| POST | `/exchange` · `/exchange/:provider` · `/exchange/trusted` | 一次性票据 / IM 容器 / SSO JWT 互信免登换发（`exchange/trusted` 请求体 `{"external_jwt": "<客户系统签发的JWT>"}`；见[登录与单点登录](/guide/features/login)，IM 卡片免登见 [IM 工作通知与卡片免登](/guide/features/im-notify)） |
 
 外部系统对接的完整链路（认证选型、发起幂等、webhook 终态推送、OpenAPI 客户端生成）见[外部系统对接指南](/guide/integration/api-integration)。
 
