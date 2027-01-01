@@ -15,7 +15,7 @@ The fields largely mirror [wf_task](/en/guide/data-model/wf-task), with one extr
 | `end_reason` | Completion/return/termination reason |
 | `duration` | Task elapsed time (milliseconds) — for step-efficiency analysis |
 | `assignee` | Final handler |
-| `delegate_*` | Delegation snapshot (if any) |
+| `delegate_*` | Assist snapshot (if any) |
 | `prev_assignee` | Previous holder — whoever held this task right before a transfer, delegation return or reassignment |
 
 Every countersign participant task and every add-sign child task takes its own row here after ending, with `parent_id + sequence_order` preserving the chain structure.

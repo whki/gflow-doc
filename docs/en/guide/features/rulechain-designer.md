@@ -8,17 +8,16 @@ One of the four homegrown components of the Commercial Edition. Orchestrate Rule
 
 The `automation` node can invoke any RuleGo rule chain, but in the open-source edition rule chains can only be hand-written JSON. gflow closes that gap: **a rule chain is a process too — and can be dragged out just like one**.
 
-```
-Process Designer: how the approval flows (people + routing)
-Rule Chain Designer: what the system does (automated actions)
-The two connect seamlessly through the automation node
+```mermaid
+flowchart LR
+    d1["Process Designer<br/>how the approval flows (people + routing)"] -- "automation node" --> d2["Rule Chain Designer<br/>what the system does (automated actions)"]
 ```
 
 ## Designer Capabilities
 
 - **Drag-and-drop orchestration**: node palette → canvas connections, the same interaction model as the Process Designer
 - **Node ecosystem**: all RuleGo standard components are available — data transformation, scripts, databases, message queues, email, HTTP calls, and more (the time-series nodes include Apache IoTDB query / write, with built-in help docs)
-- **Single-chain focus**: the chain-level variables panel and cross-chain global search are opt-in capabilities (hosts must pass `workspace.varsPanel` / `workspace.globalSearch` explicitly); GFlow's single-chain editor hides both by default, and fields that support variable values show a "variable" toggle only when the chain declares instance variables
+- **Single-chain focus**: the GFlow single-chain editor is scoped to orchestrating one chain; the chain-level variables panel and cross-chain global search are hidden by default; fields that take variables carry a "Variable" toggle and appear once instance variables are declared on the chains single-chain editor hides both by default, and fields that support variable values show a "variable" toggle only when the chain declares instance variables
 - **Online debugging**: validate instantly via the rule chain test API — feed in a sample message and inspect each node's output
 - **Deployment toggle**: the `disabled` flag controls whether a rule chain takes effect, updated on save; the list page shows versions and run records
 - **Tenant isolation**: rule chains are isolated by `tenant_id`, consistent with the process engine's execution pools

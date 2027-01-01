@@ -83,22 +83,26 @@ components.Services.Register(components.ServiceFuncDef{
 
 ## 典型组合
 
-```
-发起 → 部门负责人 → 条件分支
-                      ├─ msg.amount ≤ 5000 → automation(入账) → 抄送财务 → 结束
-                      └─ 默认 → 部门经理会签 → aiAgent(风险预审)
-                                   ├─ low  → automation(入账)   → 结束
-                                   └─ high → 财务总监 → httpCall(ERP) → 结束
+费用报销——金额分流 + AI 预审：
+
+```mermaid
+flowchart TB
+    s((发起)) --> d[部门负责人审批] --> c{"条件分支"}
+    c -- "amount ≤ 5000" --> a1["automation：自动入账"] --> cc[抄送财务] --> e((结束))
+    c -- "默认" --> m[部门经理会签] --> ai["aiAgent：风险预审"]
+    ai -- "low" --> a2["automation：自动入账"] --> e
+    ai -- "high" --> f[财务总监审批] --> h["httpCall：回写 ERP"] --> e
 ```
 
 时间维度的组合（试用期转正）：
 
-```
-发起(入职) → HR 审批 → delay(90 天) → 直属上级(转正评估)
-                         ├─ 通过 → httpCall(开通 IT 账号) → automation(同步花名册 + 通知) → 结束
-                         └─ 驳回(toStarter) → 发起人修改后重新提交
+```mermaid
+flowchart TB
+    s((发起 · 入职)) --> hr[HR 审批] --> dl["delay：90 天"] --> mg[直属上级 · 转正评估]
+    mg -- "通过" --> it["httpCall：开通 IT 账号"] --> au["automation：同步花名册 + 通知"] --> e((结束))
+    mg -- "驳回 toStarter" --> back["发起人修改后重新提交"]
 ```
 
 ## 事件回调
 
-gflow 把任务生命周期事件（分配/完成/拒绝等）经 `TaskEventListener` 分发给宿主应用，内置站内通知与审计日志；需要 Webhook 回写业务系统或事件触发规则链时，宿主在监听器里自行扩展。
+gflow 把任务生命周期事件（分配/完成/拒绝等）经 `TaskEventListener` 分发给宿主应用，内置站内通知与审计日志；需要把审批终态推送到业务系统时，直接用内置的 Webhook 订阅（事件集、HMAC 签名与投递重试见[外部系统对接指南](/guide/integration/api-integration)），任务粒度的定制推送才需要在监听器里自行扩展。

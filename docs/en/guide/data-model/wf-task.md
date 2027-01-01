@@ -1,7 +1,7 @@
 # wf_task Runtime Task Table
 
 <div class="lead">
-One "thing that needs a human to handle" = one row. OR-sign, countersign, add-sign, and delegate all close the loop on this single table — it keeps only in-progress tasks, and only the minimal field set needed to handle them.
+One "thing that needs a human to handle" = one row. OR-sign, countersign, add-sign, and assist all close the loop on this single table — it keeps only in-progress tasks, and only the minimal field set needed to handle them.
 </div>
 
 ## Table Structure
@@ -24,7 +24,7 @@ One "thing that needs a human to handle" = one row. OR-sign, countersign, add-si
 |---|---|
 | `status` | Full set: `created` / `assigned` / `waiting` / `pending` / `active` / `delegated` / `completed` / `returned` / `withdrawn` / `suspended` / `terminated`. Initial value depends on the creation scenario: designated assignee → `active`; candidate-group mode → `pending` (`active` after claim); CC task → `completed` right away |
 | `assignee` | Current handler |
-| `owner` | Owner (the original handler **before delegation**) |
+| `owner` | Owner (the original handler **before assist**) |
 | `claimed_at` | Claim time (empty = not yet claimed; used for claim/grab) |
 
 ### Countersign and Add-Sign (Core)
@@ -45,9 +45,9 @@ One "thing that needs a human to handle" = one row. OR-sign, countersign, add-si
 | `due_date` | Due time (gflow periodically scans for tasks whose `due_date` is overdue and sends in-app reminders) |
 | `priority` | Priority, used for to-do sorting |
 
-### Delegation and Transfer Audit Trail
+### Assist and Transfer Audit Trail
 
-- **Delegate**: `delegate_from` / `delegate_reason` / `delegate_time` land in the table directly as three columns
+- **Assist**: `delegate_from` / `delegate_reason` / `delegate_time` land in the table directly as three columns
 - **Transfer**: `transfer_from` / `transfer_reason` / `transfer_time` are written into `variables`
 
 ### Completion Fields

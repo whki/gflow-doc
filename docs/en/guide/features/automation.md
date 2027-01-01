@@ -78,28 +78,32 @@ Suspends for a specified duration after the node is reached, then continues (e.g
 | Call an external HTTP API and bring the response back into the process | `httpCall` | After procurement approval, call the ERP ordering API and map the returned `orderNo` into process variables for downstream nodes |
 | Embed an independent approval loop inside an approval | `subProcess` | A main "Procurement Request" process with a "Contract Countersign" sub-process that has its own form and approvers, returning on completion |
 | Wait a period of time at a node | `delay` | Probation confirmation: automatically continue to the review node 90 days after onboarding |
-| Drive notifications/audit from the task lifecycle (not a node) | Event callbacks | `TaskEventListener` writes in-app notifications and audit logs; Webhook write-back is extended by the host |
+| Drive notifications/audit from the task lifecycle (not a node) | Event callbacks | `TaskEventListener` writes in-app notifications and audit logs; built-in Webhooks cover terminal-state pushes to business systems |
 
 Rule of thumb: **reuse across flows → automation; lightweight in-process → serviceTask; need the external result → httpCall; humans still in the loop → subProcess; need to wait → delay**.
 
 ## Typical Composition
 
-```
-Initiate → Department head → Conditional branch
-                      ├─ msg.amount ≤ 5000 → automation(book entry) → CC Finance → End
-                      └─ default → Department manager countersign → aiAgent(risk pre-screen)
-                                   ├─ low  → automation(book entry) → End
-                                   └─ high → Finance director → httpCall(ERP) → End
+Expense claim — amount-based split plus AI pre-screening:
+
+```mermaid
+flowchart TB
+    s((Initiate)) --> d[Department head approval] --> c{"Conditional branch"}
+    c -- "amount ≤ 5000" --> a1["automation: auto booking"] --> cc[CC Finance] --> e((End))
+    c -- "default" --> m[Department manager countersign] --> ai["aiAgent: risk pre-screen"]
+    ai -- "low" --> a2["automation: auto booking"] --> e
+    ai -- "high" --> f[Finance director approval] --> h["httpCall: write back to ERP"] --> e
 ```
 
 A time-driven composition (probation confirmation):
 
-```
-Initiate (onboarding) → HR approval → delay(90 days) → Direct manager (probation review)
-                         ├─ approved → httpCall(provision IT account) → automation(sync roster + notify) → End
-                         └─ rejected (toStarter) → initiator revises and resubmits
+```mermaid
+flowchart TB
+    s((Initiate · onboarding)) --> hr[HR approval] --> dl["delay: 90 days"] --> mg[Direct manager · probation review]
+    mg -- "approved" --> it["httpCall: provision IT account"] --> au["automation: sync roster + notify"] --> e((End))
+    mg -- "rejected (toStarter)" --> back["initiator revises and resubmits"]
 ```
 
 ## Event Callbacks
 
-gflow dispatches task lifecycle events (assignment/completion/rejection, etc.) to the host application via `TaskEventListener`, with built-in in-app notifications and audit logs; when you need Webhooks to write back to business systems or events to trigger rule chains, extend the listener in the host application yourself.
+gflow dispatches task lifecycle events (assignment/completion/rejection, etc.) to the host application via `TaskEventListener`, with built-in in-app notifications and audit logs; to push approval terminal states to business systems, use the built-in Webhook subscription (event set, HMAC signature, and delivery retries in [External System Integration](/en/guide/integration/api-integration)); task-granularity custom pushes require extending the listener in the host application yourself.

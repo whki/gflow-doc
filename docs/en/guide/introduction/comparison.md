@@ -10,7 +10,7 @@ Legend: <b class="mk-yes">✓</b> supported · <b class="mk-part">△</b> partia
 
 | Dimension | GFlow Engine | Activiti / Flowable | DingTalk/Feishu Approval |
 |---|---|---|---|
-| **Chinese-style approval semantics** (countersign / add-sign / return / transfer / delegate / withdraw) | <b class="mk-yes">✓</b> native, first-class | <b class="mk-part">△</b> requires extension development | <b class="mk-yes">✓</b> supported |
+| **Chinese-style approval semantics** (countersign / add-sign / return / transfer / assist / withdraw) | <b class="mk-yes">✓</b> native, first-class | <b class="mk-part">△</b> requires extension development | <b class="mk-yes">✓</b> supported |
 | **Rule engine integration** (a process is a rule chain; automation invokes any chain) | <b class="mk-yes">✓</b> native | <b class="mk-no">✗</b> none | <b class="mk-no">✗</b> none |
 | **AI approval** (aiAgent node) | <b class="mk-yes">✓</b> built in | <b class="mk-part">△</b> integrate it yourself | <b class="mk-part">△</b> limited |
 | **Multi-tenant** | <b class="mk-yes">✓</b> tenant_id end to end | <b class="mk-part">△</b> do it yourself | <b class="mk-yes">✓</b> platform-level |

@@ -17,14 +17,6 @@ Output: { "risk": "low|mid|high", "reason": "…" }
 
 When the AI explicitly rejects (REJECT), the process terminates or is sent back per the reject strategy; multi-level routing such as `low/mid/high` is implemented by a downstream conditional branch reading a mapped field (e.g. `msg.aiRisk`).
 
-### 2. Smart Form-Filling Assistance (Planned)
-
-At initiation, the AI suggests form values from a one-sentence description and checks consistency between the amount and the purpose (e.g. "entertainment expense of 50,000" triggers a large-amount alert).
-
-### 3. Approval Comment Summary (Planned)
-
-After countersign or multi-level approvals, the AI aggregates the comments from each node into a summary so the final approver can quickly grasp the points of contention.
-
 ## Node Configuration
 
 The `aiAgent` node invokes an AI agent rule chain (built on [rulego-components-ai](https://github.com/rulego/rulego-components-ai)). The node itself holds no LLM or prompt configuration — the model, systemPrompt, and tools are maintained in the **AI agent definition**; the node only selects the agent, assembles the context, and routes on the verdict output:

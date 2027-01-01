@@ -31,7 +31,7 @@ const runtime = computed(() =>
           name: 'wf_task',
           cn: 'Runtime task',
           fields: [
-            ['assignee / owner', 'handler / pre-delegation owner'],
+            ['assignee / owner', 'handler / pre-assist owner'],
             ['parent_id + sequence_order', 'parent-child chain for countersign & add-sign'],
             ['approval_type + approval_rule', 'OR-sign / countersign rules'],
           ],
@@ -78,7 +78,7 @@ const runtime = computed(() =>
           name: 'wf_task',
           cn: '运行时任务',
           fields: [
-            ['assignee / owner', '办理人 / 委托前拥有人'],
+            ['assignee / owner', '办理人 / 协办前拥有人'],
             ['parent_id + sequence_order', '会签、加签的父子链'],
             ['approval_type + approval_rule', '或签 / 会签规则'],
           ],

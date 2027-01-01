@@ -21,6 +21,7 @@ When a handler opens a document under "My Approvals", the high-frequency **Appro
 | Withdraw | Initiator | Instance in flight | Instance terminates; the form can be revised and resubmitted |
 | Resubmit / Abandon | Initiator (returned request) | Document parked as "Needs revision" | Resubmit restarts approval from the top; Abandon ends it as withdrawn |
 | Urge | Initiator / admin | urge enabled in designer | The handler gets a reminder; status unchanged |
+| Awaken | Handler | awaken enabled in designer; task is suspended | A suspended task becomes actionable again |
 
 Approve / Reject / Return comments can also carry [comment attachments](#comment-attachments) (requires the node's "Upload attachment" action permission in the designer).
 
@@ -121,3 +122,10 @@ On leave, on a business trip, or away for an extended period: set a delegation r
 - When the rule ends or expires, new tasks return to you; already-transferred tasks stay put
 - When an employee leaves, the admin performs "Disable and hand over": the system creates a long-term delegation rule, transfers in-flight tasks, and new tasks fall back to the department head or tenant admin — nothing is left dangling
 - Unlike [Transfer](#transfer-vs-assist), out-of-office delegation routes **new tasks automatically by person + time window**; transfer only moves the one task at hand
+
+## Suspend and Awaken
+
+When a request needs to be frozen temporarily, the initiator hits "Pause" on the detail page (`suspend` switch): all unhandled tasks of the instance are suspended together and handlers cannot act on them; resume with "Awaken".
+
+- **Awaken** (the `awaken` switch, which must be enabled for the node in the designer) makes suspended tasks actionable again and the flow continues from where it stopped; completed votes and terminated instances are not in scope
+- Engine-level suspend / resume semantics are in [Approval Semantics · Instance-Level Operations](/en/guide/features/approval-semantics#instance-level-operations)

@@ -10,7 +10,7 @@
 
 | 维度 | GFlow Engine | Activiti / Flowable | 钉钉/飞书审批 |
 |---|---|---|---|
-| **中国式审批语义**（会签/加签/退回/转办/委托/撤回） | <b class="mk-yes">✓</b> 原生一等公民 | <b class="mk-part">△</b> 需扩展开发 | <b class="mk-yes">✓</b> 支持 |
+| **中国式审批语义**（会签/加签/退回/转办/协办/撤回） | <b class="mk-yes">✓</b> 原生一等公民 | <b class="mk-part">△</b> 需扩展开发 | <b class="mk-yes">✓</b> 支持 |
 | **规则引擎联动**（流程即规则链，automation 调任意链） | <b class="mk-yes">✓</b> 原生 | <b class="mk-no">✗</b> 无 | <b class="mk-no">✗</b> 无 |
 | **AI 审批**（aiAgent 节点） | <b class="mk-yes">✓</b> 内置 | <b class="mk-part">△</b> 自行集成 | <b class="mk-part">△</b> 有限 |
 | **多租户** | <b class="mk-yes">✓</b> 全链路 tenant_id | <b class="mk-part">△</b> 自行实现 | <b class="mk-yes">✓</b> 平台级 |

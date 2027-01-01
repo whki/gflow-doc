@@ -51,7 +51,7 @@ const T = computed(() =>
           ['Day one', 'A demo that runs: submit, approve, pass', 'A complete platform people can log into and use'],
           [
             'Approval semantics',
-            'Countersign, add / remove-sign, return to any node, transfer, delegate, vote — one by one',
+            'Countersign, add / remove-sign, return to any node, transfer, assist, vote — one by one',
             '12+ Chinese-style approval actions out of the box, with documented semantics',
           ],
           [
@@ -118,7 +118,7 @@ const T = computed(() =>
           ['第一天', '一段能跑通的 Demo：发起、审批、通过', '一套能登录使用的完整平台'],
           [
             '审批语义',
-            '会签、加减签、任意退回、转办、委托、票签，逐个实现',
+            '会签、加减签、任意回退、转办、协办、票签，逐个实现',
             '12+ 个中国式审批动作开箱即用，语义有文档',
           ],
           ['权限与隔离', '多租户、角色、字段权限、按钮权限从零设计', '内置，服务端强制'],

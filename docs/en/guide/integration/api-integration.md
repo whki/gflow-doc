@@ -131,6 +131,23 @@ Idempotent returns make "timeout retries" and "message-queue replays" safe: when
 
 The typical loop for a service account driving approvals: **query to-dos → act → sense the terminal state**.
 
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Y as Your system (service account)
+    participant G as GFlow
+    participant W as Webhook receiver
+    Y->>G: POST /start (idempotent businessKey)
+    G-->>Y: instanceId
+    Y->>G: GET /todo (page)
+    G-->>Y: items[] with currentUserTaskId
+    Y->>G: POST /{taskId}/approve
+    G-->>Y: 200, flow advances
+    G->>W: terminal-state Webhook (HMAC-signed)
+    Note over W: dedupe by eventId, then process
+    Y->>G: query by businessKey (reconciliation fallback)
+```
+
 **Query my to-dos** (the recommended route, same as the Java demo):
 
 | Method | Path | Permission | Response notes |
@@ -260,7 +277,7 @@ if not constant_time_eq(expected, headers["X-GFlow-Signature"]):
 - **at-least-once**: failed deliveries retry automatically, up to 3 times, driven by a background task that never blocks the approval chain; permanent 4xx errors (404/403 etc., except 408/429) go straight to a terminal state with no retry;
 - Consumers must therefore **deduplicate by `X-GFlow-EventId` (or payload `eventId`)** — receiving a duplicate is normal; process it once;
 - The response code and failure reason of every attempt are kept in the delivery log; failed rows that exhausted their retries can be redelivered by hand from "Delivery Records" on the management page, with the original payload;
-- Callback URLs must be `http` / `https` addresses that resolve to public IPs (loopback, private-network addresses, and domains resolving to private networks are rejected), and the actual connected IP is checked again at dial time.
+- Callback URLs must be `http` / `https` addresses. Loopback and private-network addresses are allowed by default (config `webhook.allow_private_callback`, default `true`, handy for on-prem integration testing); set it to `false` to restrict callbacks to public IPs only (loopback, private-network addresses, and domains resolving to private networks are rejected), and the actual connected IP is checked again at dial time.
 
 **Management API** (either `system:config:list/edit` or `system:integration:config:list/edit`):
 
@@ -279,7 +296,7 @@ Create and update share one path (distinguished by whether `{name}` already exis
 - Request body `{ url, events, enabled, secret }`;
 - `secret` is write-only: **leaving it empty on update keeps the current value**; it is required on create and must be at least 16 characters;
 - The endpoint name is the `{name}` in the path: non-empty, up to 32 characters;
-- `url` accepts only `http` / `https` addresses; loopback and private-network addresses are rejected.
+- `url` accepts only `http` / `https` addresses; with `webhook.allow_private_callback: false`, loopback and private-network addresses are rejected.
 
 ## Errors and Troubleshooting
 
@@ -292,7 +309,7 @@ All endpoints share the `{code, data, message}` envelope, and the envelope `code
 | `429` login / exchange rate-limited | 5 consecutive wrong passwords or keys trigger a 15-minute lockout — retry later or contact the administrator |
 | `403` forbidden | The service account's dedicated role is missing a permission code: starting needs `workflow:instance:start`, approval actions need `approval:operate`, querying instances / to-dos needs `workflow:instance:view` (the `/todo` endpoint also accepts `approval:todo`) |
 | `409` on start | The same `businessKey` is held by an in-flight instance of another process definition: use a new number, or confirm which process this document should take |
-| Webhook pushes never arrive | Confirm the endpoint is enabled and the right events are checked; the URL must resolve to a public IP; call `/{name}/test` first to verify connectivity; failed deliveries do retry, and rows that exhausted retries can be found and redelivered under "Delivery Records" on the management page |
+| Webhook pushes never arrive | Confirm the endpoint is enabled and the right events are checked; the URL must be reachable over `http` / `https` (public IP required when `allow_private_callback: false`); call `/{name}/test` first to verify connectivity; failed deliveries do retry, and rows that exhausted retries can be found and redelivered under "Delivery Records" on the management page |
 | Webhook signature verification fails | The HMAC must be computed over the **raw request body bytes** (parsing and re-serializing changes the byte sequence and breaks verification); the secret must match the endpoint configuration |
 
 ## OpenAPI Client Generation

@@ -147,9 +147,28 @@ flowchart LR
 
 ## 办理中的动作
 
+| 动作 | 一句话语义 | 留痕 |
+|---|---|---|
+| 加签 | 中途插入新审批人先审，全审完自己再出结果 | `parent_id + sequence_order` 子任务链 |
+| 减签 | 移除**自己加签且未办理**的加签人 | 子任务 `sign_added_by` 标记 + `ReduceSign` 事件 |
+| 退回 | 退到任意已办的上游节点重办，表单与变量随行带回 | 票作废 `returned`，目标节点重建 |
+| 转办 | 彻底移交，原审批人出局 | `transfer_from` / `transfer_reason` / `transfer_time` |
+| 协办 | 他人先行把关，原审批人终审 | `owner` / `delegate_from`，归还通知 |
+| 意见附件 | 通过 / 驳回 / 回退随意见附凭证 | `wf_task_comment.attachments` |
+| 签收 / 抢单 | 角色 / 部门候选池先到先得 | `claimed_at` |
+| 收回 | 撤回自己最近投出的一票重新待审 | 票标记 `recalled`，时间轴「已收回」 |
+| 撤回（发起人） | 整单撤回，在途任务全部作废 | `end_reason` 带 `withdrawn` 前缀 |
+
 ### 加签 / 减签
 
 审批中途动态插入审批人（加签）或移除未办理的加签人（减签）。加签为**前加签**语义：新加签人先审，加签子任务全部完成后原审批人再出结果。引擎通过 `wf_task.parent_id + sequence_order` 维护任务父子链，加签产生子任务，主任务等待链上任务全部完成。
+
+```mermaid
+flowchart TB
+    m["主任务 · 张三<br/>（按钮置灰等待）"] --> c1["子任务 · 李四"]
+    c1 --> c2["子任务 · 王五"]
+    c2 --> m2["链上全部完成<br/>张三出结果，流程继续"]
+```
 
 减签只允许移除**自己加签且尚未办理**的子任务：加签时引擎在子任务变量写入 `sign_added_by` 留痕（引擎保留键，审批提交 / 变量 API 同名键一律剥离，无法伪造），减签时要求标记等于操作人。流程配置产生的会签 / 票签子任务没有该标记，不能通过减签移除——单个参与人不能改写表决分母，把全员会签减成通过或减光终止实例；调整配置审批人由管理员改派或发起人撤回重提。已出结果的审批人不可移除。减签后按剩余票重算，已满足阈值则直接出结果流转；减签不能把节点减到 0 人（校验拒绝并回滚）。减签经 `ReduceSign` 事件留痕（审计 / 通知用）。
 
@@ -198,11 +217,19 @@ flowchart LR
 
 ## 超时（timeout）
 
-节点的 `configuration.timeout`（`dueInMinutes` 截止时长 + `action` 动作）决定逾期处理方式，时长**相对每个任务创建时刻**计算，由宿主的逾期巡检执行（gflow 平台每 30 分钟定时扫描 `wf_task.due_date` 已超期的在途任务）：
+节点的 `configuration.timeout`（`dueInMinutes` 截止时长 + `action` 动作 + 提醒调度键）决定催办与逾期处理方式，时长**相对每个任务创建时刻**计算，由宿主的逾期巡检执行（gflow 平台每 30 分钟定时扫描 `wf_task.due_date` 已超期的在途任务）：
 
 - `remind`（默认）：经内置通知中心发站内提醒，不改变任务状态
 - `autoApprove`：以系统身份自动通过逾期任务，流程继续
 - `autoReject`：以系统身份自动拒绝，按节点驳回配置流转
+
+提醒调度三键（v1.6.0 起，设计器超时区直接配置，非法组合部署期拒绝）：
+
+| 键 | 行为 | 约束 |
+|---|---|---|
+| `remindLeadMinutes` | 到期前 N 分钟先预警一次（`due_soon` 提醒） | 须小于 `dueInMinutes`，且不超出引擎扫描窗口上限；与 `remindDailyAt` 互斥 |
+| `remindDailyAt` | 每日定点提醒（`HH:mm`），从现在到到期每天一次 | 与 `remindLeadMinutes` 互斥 |
+| `remindRepeat` | 到期后按间隔重复提醒（正整数 + `s/m/h/d`，如 `4h`） | 仅 `action: remind` 有重复语义 |
 
 `due_date` 也可经 `TaskService.SetDueDate` Go API 手工设置。多实例节点（顺序审批）的每个后续子任务按**各自创建时刻**重新求值 `dueInMinutes`，避免整条链共用同一个静态截止时间。直接嵌引擎（无 gflow 平台）时，巡检逻辑需宿主自行实现（参考 gflow 的逾期扫描器）。
 
@@ -212,6 +239,19 @@ flowchart LR
 
 ```json
 { "strategy": "toNode", "target": "node_supplement" }
+```
+
+四种去向一目了然：
+
+```mermaid
+flowchart LR
+    r((审批人拒绝)) --> s{"reject.strategy"}
+    s -- "terminate（缺省）" --> t[实例终止]
+    s -- "toStarter" --> a["发起人「待修改」任务<br/>改表单重新提交或放弃"]
+    s -- "toPrev" --> p[上一审批节点重办]
+    s -- "toNode" --> n[target 指定的已办上游节点]
+    p --> o((重审后继续流转))
+    n --> o
 ```
 
 | strategy | 行为 |

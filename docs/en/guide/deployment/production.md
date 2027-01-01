@@ -4,6 +4,16 @@
 gflow is a single Go binary plus frontend static assets — 2 vCPU / 2 GB RAM is enough to get started. Bare-metal deployment with systemd is recommended; Docker Compose can also bring up the full stack in one command.
 </div>
 
+## Deployment Options at a Glance
+
+| | Bare metal / systemd | Docker Compose | Multi-replica cluster (Commercial Edition) |
+|---|---|---|---|
+| Best for | single-machine production (recommended) | quick trials / demos / small scale | zero-downtime rollouts, process-level HA |
+| Components | single gflow-server binary (frontend embedded) | postgres + redis + gflow containers | shared database + Redis + load balancer + ≥2 replicas |
+| Database | bring your own PostgreSQL / MySQL / DM8 | compose-provided postgres | shared PostgreSQL / MySQL |
+| Prerequisites | systemd + make release build (or delivery-package binary) | Node + Docker to build the image | Redis (AOF recommended) + HTTP health-check load balancer |
+| Upgrades | swap the binary and restart, schema migrates automatically | swap the image and restart | rolling per-replica replacement |
+
 ## Bare Metal / systemd (Recommended)
 
 ```bash
@@ -132,7 +142,7 @@ database:
 - Chinese sort order may differ from MySQL (ordering differences when lists sort by name).
 - Empty string vs NULL behaves the same as PostgreSQL / MySQL (`''` is not NULL).
 
-**Upgrades**: the versioned startup migration framework has a dedicated Dameng implementation (lock, ledger; V1/V2 already have DM files). From V3 on, every migration version ships one file per dialect — mysql / postgres / dm. At startup only the files for the **currently connected database's** dialect are required: a DM database refuses to start if its dialect's file for a pending version is missing (that database cannot be auto-upgraded); three-dialect completeness is enforced by tests and does not affect startup for other dialects — see [Upgrade & Auto-Migration](#upgrade-auto-migration) below.
+**Upgrades**: DM8 databases use the same versioned startup auto-migration; see the DM-specific implementation notes under [Upgrade & Auto-Migration](#upgrade-auto-migration) below.
 
 **Verification status**: the existing engine and host unit tests and end-to-end cases pass on both case-sensitive and case-insensitive instances; performance benchmarks have not yet been re-run on Dameng, so run your own load tests against your instance for capacity planning. The Dameng path is also in real production use — GFlow runs with DM8 as its database in production today.
 

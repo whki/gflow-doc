@@ -131,6 +131,23 @@ curl -X POST http://localhost:8080/api/v1/workflow/process-instances/start \
 
 服务账号驱动审批的典型循环：**查待办 → 执行动作 → 感知终态**。
 
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Y as 你的系统（服务账号）
+    participant G as GFlow
+    participant W as Webhook 接收端
+    Y->>G: POST /start（businessKey 幂等）
+    G-->>Y: instanceId
+    Y->>G: GET /todo（currentPage）
+    G-->>Y: items[] 附 currentUserTaskId
+    Y->>G: POST /{taskId}/approve
+    G-->>Y: 200，流程推进
+    G->>W: 实例终态 Webhook（HMAC 签名）
+    Note over W: 按 eventId 幂等去重后处理
+    Y->>G: 查 businessKey 对账（兜底）
+```
+
 **查我的待办**（推荐路线，与 Java demo 一致）：
 
 | 方法 | 路径 | 权限 | 响应要点 |
@@ -260,7 +277,7 @@ if not constant_time_eq(expected, headers["X-GFlow-Signature"]):
 - **at-least-once**：投递失败自动重试，最多 3 次，由后台任务驱动，不阻塞审批主链路；4xx 永久错误（404/403 等，除 408/429）不重试直接终态化；
 - 因此消费方必须**按 `X-GFlow-EventId`（或载荷 `eventId`）幂等去重**——收到重复事件是正常情况，处理一次即可；
 - 每次投递的对端响应码与失败原因留存在投递日志中，重试耗尽的失败行可在管理页「投递记录」按原文手动重发；
-- 回调 URL 仅接受 `http` / `https` 且解析到公网 IP 的地址（环回、内网地址与解析到内网的域名会被拒绝），拨号时还会按实际连接 IP 二次校验。
+- 回调 URL 仅接受 `http` / `https` 地址。默认放行环回与内网地址（配置 `webhook.allow_private_callback`，缺省 `true`，私有化联调常用）；显式配置为 `false` 后收紧为仅公网地址（环回、内网地址与解析到内网的域名会被拒绝），拨号时还会按实际连接 IP 二次校验。
 
 **管理 API**（权限 `system:config:list/edit` 或 `system:integration:config:list/edit` 任一）：
 
@@ -279,7 +296,7 @@ if not constant_time_eq(expected, headers["X-GFlow-Signature"]):
 - 请求体 `{ url, events, enabled, secret }`；
 - `secret` 只写不读：**更新时留空 = 保留原值**；创建时必填，且不少于 16 字符；
 - 端点名即路径中的 `{name}`：非空且不超过 32 字符；
-- `url` 仅接受 `http` / `https` 地址，环回与内网地址会被拒绝。
+- `url` 仅接受 `http` / `https` 地址；`webhook.allow_private_callback: false` 时环回与内网地址会被拒绝。
 
 ## 错误码与排错
 
@@ -292,7 +309,7 @@ if not constant_time_eq(expected, headers["X-GFlow-Signature"]):
 | `429` 登录 / 换发被限流 | 账密或 API-Key 连续错误 5 次触发锁定（15 分钟），稍后再试或联系管理员 |
 | `403` 权限不足 | 服务账号专用角色漏配权限码：发起要 `workflow:instance:start`，审批动作要 `approval:operate`，查实例 / 待办要 `workflow:instance:view`（`/todo` 端点亦可用 `approval:todo`） |
 | `409` 发起冲突 | 同 `businessKey` 被另一流程定义的进行中实例占用：换单号，或确认该单应走哪个流程 |
-| webhook 收不到推送 | 确认端点已启用且勾选了对应事件；URL 为解析到公网 IP 的地址；先调 `/{name}/test` 验证连通；投递失败有重试，重试耗尽的失败行在管理页「投递记录」可查并手动重发 |
+| webhook 收不到推送 | 确认端点已启用且勾选了对应事件；URL 可达且 `http` / `https`（`allow_private_callback: false` 时须为公网地址）；先调 `/{name}/test` 验证连通；投递失败有重试，重试耗尽的失败行在管理页「投递记录」可查并手动重发 |
 | webhook 签名校验不过 | 校验对象必须是**原始请求体字节**（解析再序列化会改变字节序列导致验签失败）；secret 与端点配置一致 |
 
 ## OpenAPI 客户端生成

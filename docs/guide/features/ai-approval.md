@@ -17,14 +17,6 @@
 
 AI 明确拒绝（REJECT）时按拒绝策略终止/退回；`low/mid/high` 等多级分流由下游条件分支读映射字段（如 `msg.aiRisk`）实现。
 
-### 2. 智能填写辅助（规划中）
-
-发起时 AI 根据一句话描述自动建议表单值、检查金额与事由的一致性（如「招待费 5 万元」触发大额预警）。
-
-### 3. 审批意见摘要（规划中）
-
-会签/多级审批后，AI 汇总各节点意见生成摘要，供终审人快速了解争议点。
-
 ## 节点配置
 
 `aiAgent` 节点调用智能体规则链（基于 [rulego-components-ai](https://github.com/rulego/rulego-components-ai)）。节点本身不配置 LLM 与提示词——模型、systemPrompt、工具都在**智能体定义**里维护，节点只负责选定智能体、组装上下文、裁决路由输出：
@@ -113,6 +105,8 @@ flowchart LR
 
 ## gflow 中的体验
 
+<img src="/images/screens/d-agent.webp" alt="智能体管理：多页签弹窗集中配置基础 / 模型 / 提示词 / 工具 / 技能" style="max-width:100%;border-radius:6px" />
+
 商业版内置完整的智能体管理（四大自研部件之一）：
 
 - **智能体与技能管理**：每个智能体独立配置模型（provider/model/端点/API Key/温度等）、提示词模板、知识库技能与工具调用；模型供应商在「模型供应商」页维护（`llm_providers` 表，经 `GET /api/v1/llm/catalog` 获取可选模型目录），全局默认 LLM 连接在 `configs/config.yaml` 的 `llm.url / llm.api_key / llm.model`（或环境变量 `GFLOW_LLM_URL` / `GFLOW_LLM_API_KEY` / `GFLOW_LLM_MODEL`）
@@ -124,8 +118,17 @@ flowchart LR
 智能体能用哪些工具由平台配置统一决定，不在前端写死：
 
 - **工具目录接口**：`GET /api/v1/ai/tools` 返回当前用户可用的工具清单（智能体弹窗与画布 AI 节点共用），服务端按注册表与策略过滤，未注册或未开放的工具不会出现
-- **策略配置**：`ai.tenant`（租户能否编排智能体，false 时非系统管理员不显示智能体/技能菜单、保存一律拒绝）、`ai.tools`（系统管理员可用工具）、`ai.tenant_tools`（租户可用上限）、`ai.tools_deny`（强制禁用，优先级最高）。工具取值：skill / subagent / rulechain / mcp / read / write / edit / bash / glob / grep。默认管理员为 skill / subagent / rulechain / mcp，租户为 skill / subagent / rulechain（不含 mcp）；文件与命令行工具（read / write / edit / bash / glob / grep）须在 `ai.tools` 中显式列出才会开放
-- **内置文件与命令工具**：read / write / edit / bash / glob / grep 未开放时在启动期禁用——目录不显示、保存校验拒绝、存量链加载报错；配置变更需重启生效
+
+**策略配置**（四把钥匙，配置变更需重启生效）：
+
+| 配置键 | 控制什么 | 缺省 |
+|---|---|---|
+| `ai.tenant` | 租户能否编排智能体；`false` 时非系统管理员不显示智能体 / 技能菜单，保存一律拒绝 | — |
+| `ai.tools` | 系统管理员可用的工具集 | skill / subagent / rulechain / mcp |
+| `ai.tenant_tools` | 租户可用的工具上限 | skill / subagent / rulechain（不含 mcp） |
+| `ai.tools_deny` | 强制禁用清单，优先级最高 | 空 |
+
+工具取值：skill / subagent / rulechain / mcp / read / write / edit / bash / glob / grep。文件与命令行工具（read / write / edit / bash / glob / grep）须在 `ai.tools` 中显式列出才会开放；未开放时在启动期禁用——目录不显示、保存校验拒绝、存量链加载报错。
 - **Bash 全局命令策略**：`ai.bash.allow` / `ai.bash.deny`——全局 allow 非空时智能体白名单只能取其子集（不能再改用黑名单模式），deny 恒拒合并；另有规则链 exec 节点白名单 `exec.allow`（默认空 = 全部禁止）
 - **租户硬规则**：不能使用命令行 MCP（仅 http(s) 地址）、模型地址与故障转移地址须引用平台全局配置（`${...}`）、模板禁止 `include(...)` 与越权 `${global.*}` 引用；违规在保存校验（桥接层 DSL 守卫）直接拒绝
 - **全局智能体**：`additionalInfo.scope=global` 仅系统管理员可设置；全局智能体对所有租户可见可调用但只读（改 / 删 / 部署 / 实例 / 配置一律 403）

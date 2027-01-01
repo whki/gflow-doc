@@ -204,6 +204,14 @@ The node's `configuration.timeout` (`dueInMinutes` deadline duration + `action`)
 - `autoApprove`: auto-approves the overdue task as the system and the process continues
 - `autoReject`: auto-rejects as the system and routes according to the node's reject configuration
 
+Three reminder-scheduling keys (since v1.6.0, configured directly in the designer's timeout area; invalid combinations are rejected at deploy time):
+
+| Key | Behavior | Constraints |
+|---|---|---|
+| `remindLeadMinutes` | Warn once N minutes before the deadline (`due_soon` reminder) | Must be smaller than `dueInMinutes` and within the engine's scan window; mutually exclusive with `remindDailyAt` |
+| `remindDailyAt` | Daily fixed-time reminder (`HH:mm`) until the deadline | Mutually exclusive with `remindLeadMinutes` |
+| `remindRepeat` | Repeat reminders after the deadline at an interval (positive integer + `s/m/h/d`, e.g. `4h`) | Only meaningful for `action: remind` |
+
 `due_date` can also be set manually via the `TaskService.SetDueDate` Go API. For multi-instance nodes (sequential approval), each subsequent subtask re-evaluates `dueInMinutes` based on **its own creation time**, so the whole chain never shares a single static deadline. When embedding the engine directly (without the gflow platform), the host must implement the scan logic itself (refer to gflow's overdue scanner).
 
 ## Reject (reject)

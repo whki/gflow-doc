@@ -5,164 +5,157 @@ import { useI18n } from '../composables/useI18n'
 
 const { isEn } = useI18n()
 
+// 六组按用户问题组织（与 v1.6.0 新闻稿「平台特性」同口径），每组一张卡 + 若干子项
 const caps = computed(() =>
   isEn.value
     ? [
         {
-          icon: '✦',
-          red: true,
-          title: 'AI Approval',
-          desc: 'The aiAgent node hands requests to an LLM: it recognizes amount/reason risk, auto-approves low risk and escalates high risk to humans.',
-          tags: ['aiAgent', 'auto-approve'],
-        },
-        {
           icon: '☑',
           red: false,
-          title: 'Countersign · OR-sign',
-          desc: 'Parallel or sequential countersigning, unanimous or by ratio; with OR-sign the first approval settles it. Rules are stored as JSON on the task row.',
-          tags: ['countersign', 'single', 'unanimous/majority'],
+          title: 'Chinese-style approvals, built in',
+          desc: 'Countersign, OR-sign, vote, sequential approval, add/remove-sign, transfer, assist, return to any node, return to initiator, withdraw, recall, out-of-office delegation, timeout reminders — all native nodes, no second development.',
+          subs: [
+            ['Approval modes', 'single / OR-sign / countersign (one-vote veto) / sequential / vote (majority · ratio · count)'],
+            ['Approvers', 'members, roles, departments, department heads, direct managers and multi-level chains, or picked by the initiator'],
+            ['Mid-flight actions', 'add/remove-sign, transfer, assist, return to any upstream node, recall your own vote'],
+            ['Fallbacks', 'empty approver pool → tenant admin / auto-approve / park; initiator-as-approver → auto-approve or hand to manager'],
+          ],
+          tags: ['multi-tenant', 'versioned definitions'],
         },
         {
-          icon: '✚',
-          red: false,
-          title: 'Dynamic add-sign / remove-sign',
-          desc: 'Insert approvers before or after mid-flight, or remove extra countersigners — the parent-child task chain maintains itself.',
-          tags: ['parent_id', 'sequence_order'],
-        },
-        {
-          icon: '↩',
+          icon: '✦',
           red: true,
-          title: 'Return & return-to-initiator',
-          desc: 'Return to any completed upstream node for rework; when materials need fixing, a reject can return the request to the initiator — it stops on their "needs revision" task for a resubmit or abandon, on desktop and mobile alike.',
-          tags: ['returned', 'return to initiator'],
+          title: 'AI pre-screens, humans see what matters',
+          desc: 'An LLM sits as a node in the flow and reads the request first — it flags amount/reason risk, lets low risk pass straight through and escalates high risk to people.',
+          subs: [
+            ['Never silent', 'call failures and undecidable output fall back to a human task automatically'],
+            ['Fully traceable', 'every verdict and its reason is written to the instance and visible on the approval detail'],
+            ['Centrally managed', 'model, prompt, tools and skills live in one agent definition'],
+          ],
+          tags: ['aiAgent node', 'audit trail'],
         },
         {
-          icon: '⇄',
+          icon: '⚙',
           red: false,
-          title: 'Transfer · Delegate',
-          desc: 'Hand a task to someone else; after delegation the original owner stays traceable — every delegate step is recorded.',
-          tags: ['owner', 'delegate_from'],
-        },
-        {
-          icon: '⚑',
-          red: false,
-          title: 'Claim / Race-to-claim',
-          desc: 'Tasks in the candidate pool (roles/departments) are claimed first-come-first-served, with claim time and handler fully recorded.',
-          tags: ['claimed_at', 'candidate'],
-        },
-        {
-          icon: '⌫',
-          red: false,
-          title: 'Withdraw · Retrieve',
-          desc: 'Initiators can withdraw in-flight requests; completed tasks can be retrieved for rework before the next node acts on them.',
-          tags: ['withdrawn', 'cancelled'],
+          title: 'Approved, then it just runs',
+          desc: 'Approval, automation and AI are peer nodes in the same flow. The moment a request is approved, booking, access grants, notifications and ERP write-back have already started.',
+          subs: [
+            ['One canvas', 'conditional / parallel / inclusive branches sit next to approval nodes'],
+            ['Compose freely', 'HTTP call, service task, sub-process, delay — pick what the step needs'],
+            ['Reliable by default', 'transient failures retry automatically; idempotency keys prevent double execution'],
+          ],
+          tags: ['automation node', 'rule chains'],
         },
         {
           icon: '◎',
           red: false,
-          title: 'CC · Communication',
-          desc: 'The ccTask node produces CC records; listeners call back into the host app to drive in-app and email notifications.',
-          tags: ['ccTask', 'CCTaskCreatedListener'],
-        },
-        {
-          icon: '⑂',
-          red: false,
-          title: 'Conditional · Parallel · Inclusive',
-          desc: 'jsSwitch gates branch on form variables; fork/join runs branches in parallel; inclusive activates only the matching subset.',
-          tags: ['jsSwitch', 'fork', 'inclusive'],
+          title: 'Lightweight — one file and it runs',
+          desc: 'A single Go binary with the frontend embedded. No JVM, no mandatory message queue. Runs on one machine, scales to a multi-replica cluster.',
+          subs: [
+            ['Three databases out of the box', 'PostgreSQL / MySQL / DM8 — domestic databases become an install option, not a development item'],
+            ['Only 7 core tables', 'private deployment, your data stays on your servers'],
+            ['2C2G to start', 'with multiple replicas, an in-flight flow is auto-rescued if a replica dies'],
+          ],
+          tags: ['single binary', 'DM8', '7 tables'],
         },
         {
           icon: '✉',
           red: true,
-          title: 'IM Work Notifications',
-          desc: 'To-dos and CCs pushed straight into DingTalk / WeCom / Feishu; tap the card, land login-free, approve on the phone. Directory sync binds accounts automatically.',
-          tags: ['dingtalk-work', 'wecom-work', 'feishu-work'],
+          title: 'Plugs into your existing systems',
+          desc: 'To-dos and CCs are pushed to DingTalk / WeCom / Feishu in real time. Tap the card, land login-free, approve on the phone.',
+          subs: [
+            ['Directory sync', 'accounts bind automatically by phone number; direct managers are filled in as part of sync'],
+            ['Business systems', 'REST API / Webhook / JWT trust, with a runnable Java example'],
+            ['Keep your own forms', 'embed via iframe and post the data back — the engine only runs the flow'],
+          ],
+          tags: ['login-free', 'API', 'Webhook'],
         },
         {
           icon: '▦',
           red: false,
-          title: 'Form Data Statistics',
-          desc: 'Pick a process and a full statistics dashboard appears automatically: sums and averages for numeric fields, option distributions, pivots by department, submitter or month — zero config, one-click report export.',
-          tags: ['zero-config', 'pivot', 'report export'],
+          title: 'Business changed? Change it yourself',
+          desc: 'Process, form, rule-chain and agent designers — all self-built. A business admin configures the first flow in 30 minutes.',
+          subs: [
+            ['Field permissions follow nodes', 'one form, a different view at every node'],
+            ['Statistics with zero config', 'form data statistics and process statistics dashboards, one-click export'],
+            ['Full source delivered', 'customize on a finished product instead of building from scratch'],
+          ],
+          tags: ['four designers', 'full source'],
         },
       ]
     : [
         {
-          icon: '✦',
-          red: true,
-          title: 'AI 智能审批',
-          desc: 'aiAgent 节点对接大模型审单：金额/事由风险识别，低风险自动通过，高风险转人工。',
-          tags: ['aiAgent', '自动通过'],
-        },
-        {
           icon: '☑',
           red: false,
-          title: '会签 · 或签',
-          desc: '并行/顺序会签，全票或按比例通过；或签一人通过即过。规则 JSON 化存储于任务行。',
-          tags: ['countersign', 'single', '全票/多数'],
+          title: '中国式审批，原生支持',
+          desc: '会签、或签、票签、顺序审批、加签减签、转办、协办、退回任意节点、退回发起人、撤回、收回、离岗代审、超时催办——都是原生节点，不用二次开发。',
+          subs: [
+            ['审批方式', '单人 / 或签 / 会签（一票否决）/ 顺序 / 票签（过半 · 比例 · 票数）'],
+            ['审批人', '指定成员、角色、部门、部门负责人、直属上级及连续多级，或发起人自选'],
+            ['办理中动作', '加签减签、转办、协办、回退任意上游节点、收回自己的一票'],
+            ['兜底', '审批人为空转管理员 / 自动通过 / 挂起；发起人兼审批人自动通过或转上级'],
+          ],
+          tags: ['多租户隔离', '多版本共存'],
         },
         {
-          icon: '✚',
-          red: false,
-          title: '动态加签 / 减签',
-          desc: '审批中途插入前置/后置审批人，或移除多余会签人，任务父子链自动维护。',
-          tags: ['parent_id', 'sequence_order'],
-        },
-        {
-          icon: '↩',
+          icon: '✦',
           red: true,
-          title: '退回与退回发起人',
-          desc: '回退可退到任一已完成的上游节点重办；需要改材料时驳回可「退回发起人」——单据停在发起人的「待修改」待办，修改表单重新提交或放弃，桌面端与移动端同步。',
-          tags: ['returned', '退回发起人'],
+          title: 'AI 先审，人只看该看的',
+          desc: '大模型作为流程节点先审单，识别金额、事由等风险；低风险自动直通、高风险转人工。',
+          subs: [
+            ['不静默放行', '调用失败或判定不出时自动转人工兜底'],
+            ['全程留痕', '每一次判断与理由写入实例，审批详情可查可复核'],
+            ['集中管理', '模型、提示词、工具、技能在智能体定义里统一维护'],
+          ],
+          tags: ['aiAgent 节点', '全程留痕'],
         },
         {
-          icon: '⇄',
+          icon: '⚙',
           red: false,
-          title: '转办 · 委托',
-          desc: '任务转办给他人；委托后原拥有人保留追溯，delegate 全程留痕。',
-          tags: ['owner', 'delegate_from'],
-        },
-        {
-          icon: '⚑',
-          red: false,
-          title: '签收 / 抢单',
-          desc: '候选人池（角色/部门）任务先到先签收，签收时间与办理人完整记录。',
-          tags: ['claimed_at', 'candidate'],
-        },
-        {
-          icon: '⌫',
-          red: false,
-          title: '撤回 · 拿回',
-          desc: '发起人撤回在途申请；已办任务在后续节点未处理前可拿回重办。',
-          tags: ['withdrawn', 'cancelled'],
+          title: '签完自动办，批完即执行',
+          desc: '审批、自动化、AI 是同一条流程里的平级节点；审批通过那一刻，入账、开权限、发通知、回写业务系统已经开始执行。',
+          subs: [
+            ['同一画布', '条件 / 并行 / 包容分支与审批节点一起编排'],
+            ['按需组合', 'HTTP 调用、服务任务、子流程、延迟等待'],
+            ['默认可靠', '瞬时故障自动重试，幂等键防重复执行'],
+          ],
+          tags: ['automation 节点', '规则链'],
         },
         {
           icon: '◎',
           red: false,
-          title: '抄送 · 沟通',
-          desc: 'ccTask 节点生成抄送记录，经监听器回调宿主应用驱动站内信/邮件通知。',
-          tags: ['ccTask', 'CCTaskCreatedListener'],
-        },
-        {
-          icon: '⑂',
-          red: false,
-          title: '条件 · 并行 · 包容',
-          desc: 'jsSwitch 条件网关引用表单变量；fork/join 并行分支；inclusive 部分激活包容分支。',
-          tags: ['jsSwitch', 'fork', 'inclusive'],
+          title: '轻量，一个文件就能跑',
+          desc: 'Go 单二进制内嵌前端，无 JVM、无必须的消息队列；单机即用，也支持多副本集群。',
+          subs: [
+            ['三库开箱即用', 'PostgreSQL / MySQL / 达梦 DM8，信创从二次开发项变成安装选项'],
+            ['只有 7 张核心表', '私有化部署，数据在自己手里'],
+            ['2C2G 起步', '多副本时任一副本崩溃，在途流程自动救援'],
+          ],
+          tags: ['单二进制', '国产数据库', '7 张表'],
         },
         {
           icon: '✉',
           red: true,
-          title: 'IM 工作通知',
-          desc: '待办、抄送实时推送到钉钉 / 企微 / 飞书，点卡片免登直达单据，手机上点开就批；通讯录同步自动绑定。',
-          tags: ['dingtalk-work', 'wecom-work', 'feishu-work'],
+          title: '接得进现有系统',
+          desc: '待办、抄送实时推送到钉钉 / 企业微信 / 飞书，点卡片免登直达单据，手机上点开就批。',
+          subs: [
+            ['通讯录同步', '按手机号自动绑定账号，直属上级随同步回填'],
+            ['业务系统对接', 'REST API / Webhook / JWT 互信，附可运行的 Java 示例'],
+            ['沿用自有表单', 'iframe 嵌入 + postMessage 回传，引擎只管流程'],
+          ],
+          tags: ['免登直达', 'API', 'Webhook'],
         },
         {
           icon: '▦',
           red: false,
-          title: '表单数据统计',
-          desc: '选一个流程自动生成整版统计看板：数字字段合计/均值、选项字段占比、按部门/发起人/月份分组透视，零配置，一键导出统计报告。',
-          tags: ['零配置', '分组透视', '导出报告'],
+          title: '业务变了，自己就能改',
+          desc: '流程、表单、规则链、智能体四大设计器全部自研；业务管理员 30 分钟配置出第一个流程。',
+          subs: [
+            ['字段权限跟节点走', '同一张表单，不同节点看到不同视图'],
+            ['统计零配置', '表单数据统计 + 流程统计一键出看板、导出报告'],
+            ['全源码交付', '在成品上二次开发，不用从零写'],
+          ],
+          tags: ['四大设计器', '全源码交付'],
         },
       ]
 )
@@ -216,10 +209,15 @@ const head = computed(() =>
       </div>
 
       <div class="gf-grid cols-3">
-        <div v-for="c in caps" :key="c.title" class="gf-card">
+        <div v-for="c in caps" :key="c.title" class="gf-card cap-card">
           <div class="cap-icon" :class="{ red: c.red }">{{ c.icon }}</div>
           <h3><span class="ok-tick" aria-hidden="true">✓</span>{{ c.title }}</h3>
-          <p>{{ c.desc }}</p>
+          <p class="cap-desc">{{ c.desc }}</p>
+          <ul class="cap-sub">
+            <li v-for="[k, v] in c.subs" :key="k">
+              <b>{{ k }}</b><span>{{ v }}</span>
+            </li>
+          </ul>
           <div class="cap-tags">
             <span v-for="t in c.tags" :key="t" class="cap-tag">{{ t }}</span>
           </div>
@@ -321,5 +319,59 @@ const head = computed(() =>
   font-size: 10.5px;
   font-weight: 700;
   vertical-align: 1px;
+}
+
+/* 六组能力卡：卡片等高、子项列表撑满、标签贴底 */
+.cap-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.cap-desc {
+  margin-bottom: 12px !important;
+}
+
+.cap-sub {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  border-top: 1px dashed rgba(0, 0, 0, 0.08);
+}
+
+.cap-sub li {
+  display: flex;
+  gap: 8px;
+  padding: 7px 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.08);
+}
+
+.cap-sub li:last-child {
+  border-bottom: 0;
+}
+
+.cap-sub b {
+  flex: 0 0 auto;
+  color: #04784f;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cap-sub span {
+  opacity: 0.72;
+}
+
+:global(html.dark) .cap-sub {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+:global(html.dark) .cap-sub li {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+:global(html.dark) .cap-sub b {
+  color: #8fe3c2;
 }
 </style>

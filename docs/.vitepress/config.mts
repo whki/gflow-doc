@@ -28,6 +28,7 @@ export default withMermaid(defineConfig({
             items: [
               { text: '审批语义', link: '/guide/features/approval-semantics' },
               { text: '审批动作指南', link: '/guide/features/approval-actions' },
+              { text: '流程统计', link: '/guide/features/process-stats' },
               { text: '表单数据统计', link: '/guide/features/form-data-stats' },
               { text: '流程设计器', link: '/guide/features/designer' },
               { text: '表单设计器', link: '/guide/features/form-engine' },
@@ -68,6 +69,7 @@ export default withMermaid(defineConfig({
               text: '快速开始',
               items: [
                 { text: '环境要求', link: '/guide/getting-started/requirements' },
+                { text: 'GFlow 极风工作流平台体验', link: '/guide/getting-started/gflow-quickstart' },
                 { text: 'GFlow Engine 三分钟入门', link: '/guide/getting-started/quickstart' },
               ]
             }
@@ -87,6 +89,7 @@ export default withMermaid(defineConfig({
               items: [
                 { text: '流程设计器', link: '/guide/features/designer' },
                 { text: '表单设计器', link: '/guide/features/form-engine' },
+                { text: '流程统计', link: '/guide/features/process-stats' },
                 { text: '表单数据统计', link: '/guide/features/form-data-stats' },
                 { text: '外部表单接入', link: '/guide/features/external-form' },
                 { text: '规则链设计器', link: '/guide/features/rulechain-designer' },
@@ -189,6 +192,7 @@ export default withMermaid(defineConfig({
               { text: 'Screenshots', link: '/en/screenshots' },
               { text: 'Approval Semantics', link: '/en/guide/features/approval-semantics' },
               { text: 'Approval Actions Guide', link: '/en/guide/features/approval-actions' },
+              { text: 'Process Statistics', link: '/en/guide/features/process-stats' },
               { text: 'Form Data Statistics', link: '/en/guide/features/form-data-stats' },
               { text: 'Process Designer', link: '/en/guide/features/designer' },
               { text: 'Form Designer', link: '/en/guide/features/form-engine' },
@@ -229,6 +233,7 @@ export default withMermaid(defineConfig({
               text: 'Getting Started',
               items: [
                 { text: 'Requirements', link: '/en/guide/getting-started/requirements' },
+                { text: 'Try the GFlow Workflow Platform', link: '/en/guide/getting-started/gflow-quickstart' },
                 { text: 'GFlow Engine in Three Minutes', link: '/en/guide/getting-started/quickstart' },
               ]
             }
@@ -248,6 +253,7 @@ export default withMermaid(defineConfig({
               items: [
                 { text: 'Process Designer', link: '/en/guide/features/designer' },
                 { text: 'Form Designer', link: '/en/guide/features/form-engine' },
+                { text: 'Process Statistics', link: '/en/guide/features/process-stats' },
                 { text: 'Form Data Statistics', link: '/en/guide/features/form-data-stats' },
                 { text: 'External Forms', link: '/en/guide/features/external-form' },
                 { text: 'Rule Chain Designer', link: '/en/guide/features/rulechain-designer' },

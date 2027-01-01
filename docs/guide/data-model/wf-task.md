@@ -1,7 +1,7 @@
 # wf_task 运行时任务表
 
 <div class="lead">
-一次「需要人来办的事」= 一行。或签、会签、加签、委托全部在这一张表上闭环——只保留进行中任务，只留办理所需的最小字段集。
+一次「需要人来办的事」= 一行。或签、会签、加签、协办全部在这一张表上闭环——只保留进行中任务，只留办理所需的最小字段集。
 </div>
 
 ## 表结构
@@ -24,7 +24,7 @@
 |---|---|
 | `status` | 全集：`created` / `assigned` / `waiting` / `pending` / `active` / `delegated` / `completed` / `returned` / `withdrawn` / `suspended` / `terminated`。初值按创建场景：指定办理人 → `active`；候选组模式 → `pending`（签收后 `active`）；抄送任务 → 直接 `completed` |
 | `assignee` | 当前办理人 |
-| `owner` | 拥有人（**委托前**的原办理人） |
+| `owner` | 拥有人（**协办前**的原办理人） |
 | `claimed_at` | 签收时间（空 = 未签收，用于签收/抢单） |
 
 ### 会签与加签（核心）
@@ -45,9 +45,9 @@
 | `due_date` | 截止时间（gflow 定时巡检 `due_date` 已超期的任务并发站内提醒） |
 | `priority` | 优先级，待办排序用 |
 
-### 委托与转办留痕
+### 协办与转办留痕
 
-- **委托**：`delegate_from` / `delegate_reason` / `delegate_time` 三列直接落表
+- **协办**：`delegate_from` / `delegate_reason` / `delegate_time` 三列直接落表
 - **转办**：写入 `variables` 的 `transfer_from` / `transfer_reason` / `transfer_time`
 
 ### 结束字段
